@@ -349,38 +349,44 @@ class CarQueryService
                     'created_at' => $log->created_at?->toIso8601String(),
                 ]);
 
-        // Money received for this car: payment events on its reservations.
-        $reservations = Reservation::query()
-            ->where('car_id', $car->id)
-            ->get(['id', 'reservation_number']);
-        $paymentNumbers = $reservations->pluck('reservation_number', 'id');
-        $paymentReservations = $reservations->pluck('id', 'id');
-        $paymentIds = $paymentReservations->isEmpty()
-            ? collect()
-            : Payment::query()->whereIn('reservation_id', $paymentReservations)->pluck('id');
+// Money received for this car: payment events on its reservations.
+$reservations = Reservation::query()
+    ->where('car_id', $car->id)
+    ->get(['id', 'reservation_number']);
 
-        $paymentActivity = $paymentIds->isEmpty()
-            ? collect()
-            : ActivityLog::query()
-                ->where('module', 'payments')
-                ->where('entity_type', (new Payment)->getMorphClass())
-                ->whereIn('entity_id', $paymentIds)
-                ->when($ranged, $window)
-                ->tap($withUser)
-                ->get()
-                ->map(fn (ActivityLog $log) => [
-                    'id' => 'payment-'.$log->id,
-                    'source' => 'payment',
-                    'action' => $log->action,
-                    'payment' => [
-                        'id' => (int) $log->entity_id,
-                        'reservation_id' => $paymentReservations->get((int) $log->entity_id),
-                        'reservation_number' => $paymentNumbers->get((int) $log->entity_id),
-                    ],
-                    'changes' => $this->diffChanges('payments', $log->action, $log->old_values, $log->new_values),
-                    'user' => $this->entryUser($log->user),
-                    'created_at' => $log->created_at?->toIso8601String(),
-                ]);
+$payments = $reservations->isEmpty()
+    ? collect()
+    : Payment::query()
+        ->whereIn('reservation_id', $reservations->modelKeys())
+        ->with('reservation:id,reservation_number')
+        ->get(['id', 'reservation_id']);
+
+$paymentReservations = $payments->keyBy('id');
+
+$paymentIds = $payments->modelKeys();
+
+$paymentActivity = $paymentIds === []
+    ? collect()
+    : ActivityLog::query()
+        ->where('module', 'payments')
+        ->where('entity_type', (new Payment)->getMorphClass())
+        ->whereIn('entity_id', $paymentIds)
+        ->when($ranged, $window)
+        ->tap($withUser)
+        ->get()
+        ->map(fn (ActivityLog $log) => [
+            'id' => 'payment-'.$log->id,
+            'source' => 'payment',
+            'action' => $log->action,
+            'payment' => [
+                'id' => (int) $log->entity_id,
+                'reservation_id' => $paymentReservations->get((int) $log->entity_id)?->reservation_id,
+                'reservation_number' => $paymentReservations->get((int) $log->entity_id)?->reservation?->reservation_number,
+            ],
+            'changes' => $this->diffChanges('payments', $log->action, $log->old_values, $log->new_values),
+            'user' => $this->entryUser($log->user),
+            'created_at' => $log->created_at?->toIso8601String(),
+        ]);
 
         // Business changes recorded on the car's reservations (pricing edits,
         // extensions, status moves...) with their field-level detail.
