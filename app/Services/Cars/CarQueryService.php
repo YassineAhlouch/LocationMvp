@@ -357,13 +357,13 @@ $reservations = Reservation::query()
 $payments = $reservations->isEmpty()
     ? collect()
     : Payment::query()
-        ->whereIn('reservation_id', $reservations->modelKeys())
+        ->whereIn('reservation_id', $reservations->pluck('id'))
         ->with('reservation:id,reservation_number')
         ->get(['id', 'reservation_id']);
 
 $paymentReservations = $payments->keyBy('id');
 
-$paymentIds = $payments->modelKeys();
+$paymentIds = $payments->pluck('id');
 
 $paymentActivity = $paymentIds === []
     ? collect()
