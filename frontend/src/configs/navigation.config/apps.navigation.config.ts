@@ -363,6 +363,23 @@ const appsNavigationConfig: NavigationTree[] = [
                         subMenu: [],
                     },
                     {
+                        key: 'gestion.finances.depenses.agence',
+                        path: `${APPS_PREFIX_PATH}/finances/depenses-agence`,
+                        title: 'Agency expenses',
+                        translateKey: 'nav.gestion.financesDepensesAgence',
+                        icon: 'gestionFinances',
+                        type: NAV_ITEM_TYPE_ITEM,
+                        authority: [ADMIN, USER],
+                        meta: {
+                            description: {
+                                translateKey:
+                                    'nav.gestion.financesDepensesAgenceDesc',
+                                label: 'Overhead expenses',
+                            },
+                        },
+                        subMenu: [],
+                    },
+                    {
                         key: 'gestion.finances.paiements',
                         path: `${APPS_PREFIX_PATH}/finances/paiements`,
                         title: 'Payments',

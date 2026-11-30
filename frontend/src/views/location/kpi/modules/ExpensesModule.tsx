@@ -7,7 +7,13 @@ import { BarChart, PieChart } from '@/components/shared/Chart'
 import useDirection from '@/utils/hooks/useDirection'
 import useTranslation from '@/utils/hooks/useTranslation'
 import classNames from '@/utils/classNames'
-import { expenseStatusTone, expenseTypeOptions, money, tagToneClass } from '../../shared'
+import {
+    agencyExpenseTypeOptions,
+    expenseStatusTone,
+    expenseTypeOptions,
+    money,
+    tagToneClass,
+} from '../../shared'
 import {
     KpiBreakdownTable,
     KpiEmpty,
@@ -44,7 +50,25 @@ const ExpensesModule = ({
     const { t } = useTranslation()
     const [direction] = useDirection()
 
-    const typeLabel = useMemo(() => labelMap(expenseTypeOptions), [])
+    const carTypeLabel = useMemo(() => labelMap(expenseTypeOptions), [])
+    const agencyTypeLabel = useMemo(
+        () => labelMap(agencyExpenseTypeOptions),
+        [],
+    )
+    // One expenses KPI covers both ledgers, so the pie and the rows must be
+    // able to label a car type and an overhead type alike.
+    const typeLabel = useMemo(
+        () => (key: string) => {
+            const carLabel = carTypeLabel(key)
+
+            if (carLabel !== key) {
+                return t(`expenses.type.${key}`, carLabel)
+            }
+
+            return t(`agencyExpenses.type.${key}`, agencyTypeLabel(key))
+        },
+        [agencyTypeLabel, carTypeLabel, t],
+    )
 
     const chartData = useMemo(() => {
         if (!detail) {

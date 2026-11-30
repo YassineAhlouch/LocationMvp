@@ -33,6 +33,8 @@
             "financesDesc": "Gestion financière",
             "financesDepenses": "Dépenses",
             "financesDepensesDesc": "Dépenses véhicules",
+            "financesDepensesAgence": "Dépenses agence",
+            "financesDepensesAgenceDesc": "Loyer, internet, abonnements et autres frais généraux",
             "financesPaiements": "Paiements",
             "financesPaiementsDesc": "Paiements clients",
             "reservationsNouvelle": "Nouvelle réservation",
@@ -1143,6 +1145,82 @@
             "titleRequired": "Le titre est requis",
             "amountRequired": "Le montant est requis",
             "dueDateRequired": "La date d’échéance est requise pour ce type de dépense"
+        }
+    },
+    "agencyExpenses": {
+        "title": "Dépenses agence",
+        "subtitle": "Loyer, internet, téléphones, abonnements et autres frais généraux — séparés des coûts véhicules.",
+        "count": "{{n}} dépenses",
+        "addExpense": "Ajouter une dépense agence",
+        "search": "Rechercher les dépenses agence…",
+        "allTypes": "Tous les types",
+        "allRecurrences": "Toutes les récurrences",
+        "actions": {
+            "edit": "Modifier"
+        },
+        "tabs": {
+            "all": "Toutes les dépenses"
+        },
+        "columns": {
+            "expense": "Dépense",
+            "type": "Type",
+            "recurrence": "Récurrence",
+            "vendor": "Fournisseur",
+            "due": "Échéance",
+            "nextDue": "Prochaine échéance",
+            "amount": "Montant",
+            "status": "Statut"
+        },
+        "type": {
+            "internet": "Internet",
+            "phones": "Téléphones",
+            "subscriptions": "Abonnements",
+            "rent": "Loyer",
+            "utilities": "Services (eau, électricité)",
+            "salaries": "Salaires",
+            "marketing": "Marketing",
+            "accounting": "Comptabilité",
+            "office_supplies": "Fournitures de bureau",
+            "other_overhead": "Autre frais général"
+        },
+        "recurrence": {
+            "none": "Ponctuel",
+            "monthly": "Mensuel",
+            "quarterly": "Trimestriel",
+            "yearly": "Annuel"
+        },
+        "toast": {
+            "updated": "Dépense agence mise à jour avec succès !",
+            "created": "Dépense agence ajoutée avec succès !",
+            "error": "Une erreur s’est produite"
+        },
+        "form": {
+            "editTitle": "Modifier la dépense agence",
+            "addTitle": "Ajouter une dépense agence",
+            "type": "Type",
+            "recurrence": "Récurrence",
+            "title": "Titre",
+            "amount": "Montant",
+            "vendor": "Fournisseur",
+            "status": "Statut",
+            "startDate": "Date de début",
+            "dueDate": "Date d’échéance",
+            "nextDueDate": "Prochaine échéance",
+            "paidDate": "Date de paiement",
+            "description": "Description",
+            "placeholderType": "Sélectionner un type",
+            "placeholderTitle": "ex. Loyer du bureau",
+            "placeholderVendor": "Nom du fournisseur",
+            "placeholderDescription": "Description",
+            "saveChanges": "Enregistrer les modifications",
+            "addExpense": "Ajouter la dépense",
+            "recurrenceHint": "Simple rappel — enregistrez chaque paiement comme une dépense distincte."
+        },
+        "validation": {
+            "typeRequired": "Le type est requis",
+            "titleRequired": "Le titre est requis",
+            "amountRequired": "Le montant est requis",
+            "nextDueRequired": "La prochaine échéance est requise pour une dépense récurrente"
         }
     },
     "payments": {

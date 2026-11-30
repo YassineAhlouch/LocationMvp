@@ -33,6 +33,8 @@
             "financesDesc": "Finances management",
             "financesDepenses": "Expenses",
             "financesDepensesDesc": "Car expenses",
+            "financesDepensesAgence": "Agency expenses",
+            "financesDepensesAgenceDesc": "Rent, internet, subscriptions and other overheads",
             "financesPaiements": "Payments",
             "financesPaiementsDesc": "Customer payments",
             "reservationsNouvelle": "New reservation",
@@ -1143,6 +1145,82 @@
             "titleRequired": "Title is required",
             "amountRequired": "Amount is required",
             "dueDateRequired": "Due date is required for this expense type"
+        }
+    },
+    "agencyExpenses": {
+        "title": "Agency expenses",
+        "subtitle": "Rent, internet, phones, subscriptions and other overheads — separate from vehicle costs.",
+        "count": "{{n}} expenses",
+        "addExpense": "Add agency expense",
+        "search": "Search agency expenses…",
+        "allTypes": "All types",
+        "allRecurrences": "All recurrences",
+        "actions": {
+            "edit": "Edit"
+        },
+        "tabs": {
+            "all": "All expenses"
+        },
+        "columns": {
+            "expense": "Expense",
+            "type": "Type",
+            "recurrence": "Recurrence",
+            "vendor": "Vendor",
+            "due": "Due",
+            "nextDue": "Next due",
+            "amount": "Amount",
+            "status": "Status"
+        },
+        "type": {
+            "internet": "Internet",
+            "phones": "Phones",
+            "subscriptions": "Subscriptions",
+            "rent": "Rent",
+            "utilities": "Utilities",
+            "salaries": "Salaries",
+            "marketing": "Marketing",
+            "accounting": "Accounting",
+            "office_supplies": "Office supplies",
+            "other_overhead": "Other overhead"
+        },
+        "recurrence": {
+            "none": "One-off",
+            "monthly": "Monthly",
+            "quarterly": "Quarterly",
+            "yearly": "Yearly"
+        },
+        "toast": {
+            "updated": "Agency expense updated successfully!",
+            "created": "Agency expense added successfully!",
+            "error": "Something went wrong"
+        },
+        "form": {
+            "editTitle": "Edit agency expense",
+            "addTitle": "Add agency expense",
+            "type": "Type",
+            "recurrence": "Recurrence",
+            "title": "Title",
+            "amount": "Amount",
+            "vendor": "Vendor",
+            "status": "Status",
+            "startDate": "Start date",
+            "dueDate": "Due date",
+            "nextDueDate": "Next due date",
+            "paidDate": "Paid date",
+            "description": "Description",
+            "placeholderType": "Select type",
+            "placeholderTitle": "e.g. Office rent",
+            "placeholderVendor": "Provider name",
+            "placeholderDescription": "Description",
+            "saveChanges": "Save changes",
+            "addExpense": "Add expense",
+            "recurrenceHint": "Reminder only — record each payment as a separate expense."
+        },
+        "validation": {
+            "typeRequired": "Type is required",
+            "titleRequired": "Title is required",
+            "amountRequired": "Amount is required",
+            "nextDueRequired": "Next due date is required for recurring expenses"
         }
     },
     "payments": {

@@ -145,6 +145,11 @@ class Agency extends Model
         return $this->hasMany(CarExpense::class);
     }
 
+    public function agencyExpenses(): HasMany
+    {
+        return $this->hasMany(AgencyExpense::class);
+    }
+
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);

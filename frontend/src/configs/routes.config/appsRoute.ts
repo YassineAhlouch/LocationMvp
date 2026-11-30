@@ -236,6 +236,17 @@ const appsRoute: Routes = [
         },
     },
     {
+        key: 'gestion.finances.depenses.agence',
+        path: `${APPS_PREFIX_PATH}/finances/depenses-agence`,
+        component: lazy(() => import('@/views/location/AgencyExpenses')),
+        authority: [ADMIN, USER],
+        access: 'protected',
+        meta: {
+            pageContainerType: 'contained',
+            footer: false,
+        },
+    },
+    {
         key: 'gestion.finances.paiements',
         path: `${APPS_PREFIX_PATH}/finances/paiements`,
         component: lazy(() => import('@/views/location/Payments')),

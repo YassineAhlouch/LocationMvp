@@ -33,6 +33,8 @@
             "financesDesc": "الإدارة المالية",
             "financesDepenses": "المصاريف",
             "financesDepensesDesc": "مصاريف السيارات",
+            "financesDepensesAgence": "مصاريف الوكالة",
+            "financesDepensesAgenceDesc": "الإيجار والإنترنت والاشتراكات وغيرها من المصاريف العامة",
             "financesPaiements": "المدفوعات",
             "financesPaiementsDesc": "مدفوعات العملاء",
             "reservationsNouvelle": "حجز جديد",
@@ -1114,6 +1116,82 @@
             "titleRequired": "العنوان مطلوب",
             "amountRequired": "المبلغ مطلوب",
             "dueDateRequired": "تاريخ الاستحقاق مطلوب لهذا النوع من المصروفات"
+        }
+    },
+    "agencyExpenses": {
+        "title": "مصاريف الوكالة",
+        "subtitle": "الإيجار والإنترنت والهاتف والاشتراكات وغيرها من المصاريف العامة — منفصلة عن تكاليف المركبات.",
+        "count": "{{n}} مصروف",
+        "addExpense": "إضافة مصروف للوكالة",
+        "search": "البحث في مصاريف الوكالة…",
+        "allTypes": "كل الأنواع",
+        "allRecurrences": "كل الدورات",
+        "actions": {
+            "edit": "تعديل"
+        },
+        "tabs": {
+            "all": "كل المصروفات"
+        },
+        "columns": {
+            "expense": "المصروف",
+            "type": "النوع",
+            "recurrence": "الدورية",
+            "vendor": "المورد",
+            "due": "الاستحقاق",
+            "nextDue": "الاستحقاق القادم",
+            "amount": "المبلغ",
+            "status": "الحالة"
+        },
+        "type": {
+            "internet": "الإنترنت",
+            "phones": "الهاتف",
+            "subscriptions": "الاشتراكات",
+            "rent": "الإيجار",
+            "utilities": "المرافق (ماء، كهرباء)",
+            "salaries": "الرواتب",
+            "marketing": "التسويق",
+            "accounting": "المحاسبة",
+            "office_supplies": "المواد المكتبية",
+            "other_overhead": "مصروف عام آخر"
+        },
+        "recurrence": {
+            "none": "لمرة واحدة",
+            "monthly": "شهري",
+            "quarterly": "ربع سنوي",
+            "yearly": "سنوي"
+        },
+        "toast": {
+            "updated": "تم تحديث مصروف الوكالة بنجاح!",
+            "created": "تمت إضافة مصروف الوكالة بنجاح!",
+            "error": "حدث خطأ ما"
+        },
+        "form": {
+            "editTitle": "تعديل مصروف الوكالة",
+            "addTitle": "إضافة مصروف للوكالة",
+            "type": "النوع",
+            "recurrence": "الدورية",
+            "title": "العنوان",
+            "amount": "المبلغ",
+            "vendor": "المورد",
+            "status": "الحالة",
+            "startDate": "تاريخ البدء",
+            "dueDate": "تاريخ الاستحقاق",
+            "nextDueDate": "الاستحقاق القادم",
+            "paidDate": "تاريخ الدفع",
+            "description": "الوصف",
+            "placeholderType": "اختر النوع",
+            "placeholderTitle": "مثال: إيجار المكتب",
+            "placeholderVendor": "اسم المورد",
+            "placeholderDescription": "الوصف",
+            "saveChanges": "حفظ التعديلات",
+            "addExpense": "إضافة المصروف",
+            "recurrenceHint": "للتنبيه فقط — سجّل كل دفع كمصروف منفصل."
+        },
+        "validation": {
+            "typeRequired": "النوع مطلوب",
+            "titleRequired": "العنوان مطلوب",
+            "amountRequired": "المبلغ مطلوب",
+            "nextDueRequired": "الاستحقاق القادم مطلوب للمصروف الدوري"
         }
     },
     "payments": {

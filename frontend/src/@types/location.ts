@@ -69,6 +69,18 @@ export type ExpenseType =
     | 'customer_compensation'
     | 'fines'
     | 'other'
+export type AgencyExpenseType =
+    | 'internet'
+    | 'phones'
+    | 'subscriptions'
+    | 'rent'
+    | 'utilities'
+    | 'salaries'
+    | 'marketing'
+    | 'accounting'
+    | 'office_supplies'
+    | 'other_overhead'
+export type AgencyExpenseRecurrence = 'none' | 'monthly' | 'quarterly' | 'yearly'
 export type TransmissionType = 'manual' | 'automatic'
 export type FuelType = 'diesel' | 'petrol' | 'hybrid' | 'electric'
 export type PaymentMethod = 'cash' | 'card' | 'transfer'
@@ -765,6 +777,39 @@ export type ExpensePayload = {
     status?: 'pending' | 'paid'
 }
 
+export type AgencyExpense = {
+    id: number
+    type: AgencyExpenseType
+    title: string
+    description: string | null
+    amount: number
+    vendor: string | null
+    recurrence: AgencyExpenseRecurrence
+    start_date: string | null
+    due_date: string | null
+    next_due_date: string | null
+    paid_date: string | null
+    status: ExpenseStatus
+    is_overdue: boolean
+    created_by: { id: number; first_name: string; last_name: string } | null
+    created_at?: string | null
+    updated_at?: string | null
+}
+
+export type AgencyExpensePayload = {
+    type: AgencyExpenseType
+    title: string
+    description?: string | null
+    amount: number
+    vendor?: string | null
+    recurrence?: AgencyExpenseRecurrence
+    start_date?: string | null
+    due_date?: string | null
+    next_due_date?: string | null
+    paid_date?: string | null
+    status?: 'pending' | 'paid'
+}
+
 export type DashboardSummary = {
     period: { from: string; to: string }
     revenue: { paid: number; pending: number; refunded: number; net: number }
@@ -837,7 +882,7 @@ export type KpiPaymentRow = {
 export type KpiExpenseRow = {
     id: number
     title: string | null
-    type: ExpenseType | null
+    type: ExpenseType | AgencyExpenseType | null
     status: ExpenseStatus | null
     amount: number
     due_date: string | null

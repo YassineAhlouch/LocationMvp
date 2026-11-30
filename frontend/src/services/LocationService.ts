@@ -3,6 +3,8 @@ import { SUBSCRIPTION_SWR_KEY } from '@/constants/billing.constant'
 import type {
     ActivityLog,
     Agency,
+    AgencyExpense,
+    AgencyExpensePayload,
     AppNotification,
     AppNotificationPayload,
     Brand,
@@ -493,6 +495,38 @@ export const apiCreateExpense = (data: ExpensePayload) =>
 export const apiUpdateExpense = (id: number, data: Partial<ExpensePayload>) =>
     ApiService.fetchDataWithAxios<Expense>({
         url: `/v1/expenses/${id}`,
+        method: 'patch',
+        data,
+    })
+
+// ---- Agency expenses (overhead, no car attached) -------------------------
+
+export const apiGetAgencyExpenses = (params?: Record<string, unknown>) =>
+    ApiService.fetchDataWithAxios<Paginated<AgencyExpense>>({
+        url: '/v1/agency-expenses',
+        method: 'get',
+        params,
+    })
+
+export const apiGetAgencyExpense = (id: number) =>
+    ApiService.fetchDataWithAxios<AgencyExpense>({
+        url: `/v1/agency-expenses/${id}`,
+        method: 'get',
+    })
+
+export const apiCreateAgencyExpense = (data: AgencyExpensePayload) =>
+    ApiService.fetchDataWithAxios<AgencyExpense>({
+        url: '/v1/agency-expenses',
+        method: 'post',
+        data,
+    })
+
+export const apiUpdateAgencyExpense = (
+    id: number,
+    data: Partial<AgencyExpensePayload>,
+) =>
+    ApiService.fetchDataWithAxios<AgencyExpense>({
+        url: `/v1/agency-expenses/${id}`,
         method: 'patch',
         data,
     })

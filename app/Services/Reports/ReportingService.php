@@ -7,6 +7,7 @@ use App\Enums\ExpenseStatus;
 use App\Enums\KpiMetric;
 use App\Enums\PaymentRecordStatus;
 use App\Enums\ReservationStatus;
+use App\Models\AgencyExpense;
 use App\Models\Car;
 use App\Models\CarExpense;
 use App\Models\Client;
@@ -67,14 +68,35 @@ final class ReportingService
                 ->sum('amount'),
         );
 
+        // Agency overhead uses the same cash basis but never enters per-car
+        // profitability. Adding it here makes the dashboard's expenses card
+        // and net figure reflect the whole business.
+        $agencyExpensesPaid = $this->money(
+            AgencyExpense::query()
+                ->where('status', ExpenseStatus::Paid)
+                ->whereBetween('paid_date', $range)
+                ->sum('amount'),
+        );
+
+        $agencyExpensesPending = $this->money(
+            AgencyExpense::query()
+                ->where('status', ExpenseStatus::Pending)
+                ->whereBetween('created_at', $range)
+                ->sum('amount'),
+        );
+
         $expenses = [
-            'paid' => $expensesPaid,
-            'pending' => $expensesPending,
-            'total' => round($expensesPaid + $expensesPending, 2),
+            'paid' => round($expensesPaid + $agencyExpensesPaid, 2),
+            'pending' => round($expensesPending + $agencyExpensesPending, 2),
+            'total' => round($expensesPaid + $agencyExpensesPaid + $expensesPending + $agencyExpensesPending, 2),
             'overdue_count' => CarExpense::query()
                 ->where('status', ExpenseStatus::Pending)
                 ->whereDate('due_date', '<', today())
-                ->count(),
+                ->count()
+                + AgencyExpense::query()
+                    ->where('status', ExpenseStatus::Pending)
+                    ->whereDate('due_date', '<', today())
+                    ->count(),
         ];
 
         $fleet = $this->fleet();
@@ -696,12 +718,27 @@ final class ReportingService
             ->whereBetween('created_at', $range)
             ->get();
 
+        $agencyPaid = AgencyExpense::query()
+            ->where('status', ExpenseStatus::Paid)
+            ->whereBetween('paid_date', $range)
+            ->get();
+
+        $agencyPending = AgencyExpense::query()
+            ->where('status', ExpenseStatus::Pending)
+            ->whereBetween('created_at', $range)
+            ->get();
+
+        // One ledger for the report, while the per-car queries elsewhere stay
+        // car-only. The union is read-only and never persisted.
+        $paidBills = $paid->concat($agencyPaid);
+        $pendingBills = $pending->concat($agencyPending);
+
         $labels = $this->dateLabels($range[0], $range[1]);
         $index = array_flip($labels);
         $paidTrend = array_fill(0, count($labels), 0.0);
         $pendingTrend = $paidTrend;
 
-        foreach ($paid as $expense) {
+        foreach ($paidBills as $expense) {
             $position = $index[$expense->paid_date?->toDateString() ?? ''] ?? null;
 
             if ($position !== null) {
@@ -709,7 +746,7 @@ final class ReportingService
             }
         }
 
-        foreach ($pending as $expense) {
+        foreach ($pendingBills as $expense) {
             $position = $index[$expense->created_at->toDateString()] ?? null;
 
             if ($position !== null) {
@@ -717,8 +754,8 @@ final class ReportingService
             }
         }
 
-        $paidTotal = $this->money($paid->sum('amount'));
-        $pendingTotal = $this->money($pending->sum('amount'));
+        $paidTotal = $this->money($paidBills->sum('amount'));
+        $pendingTotal = $this->money($pendingBills->sum('amount'));
 
         return [
             'headline' => [
@@ -728,10 +765,14 @@ final class ReportingService
                 'overdue_count' => CarExpense::query()
                     ->where('status', ExpenseStatus::Pending)
                     ->whereDate('due_date', '<', today())
-                    ->count(),
+                    ->count()
+                    + AgencyExpense::query()
+                        ->where('status', ExpenseStatus::Pending)
+                        ->whereDate('due_date', '<', today())
+                        ->count(),
             ],
-            'breakdown' => $paid->concat($pending)
-                ->groupBy(fn (CarExpense $expense): string => $expense->type?->value ?? 'other')
+            'breakdown' => $paidBills->concat($pendingBills)
+                ->groupBy(fn (CarExpense|AgencyExpense $expense): string => $expense->type?->value ?? 'other')
                 ->map(fn (Collection $group, string $key): array => [
                     'key' => $key,
                     'value' => $this->money((float) $group->sum('amount')),
@@ -745,13 +786,13 @@ final class ReportingService
                 'paid' => array_map(fn (float $value): float => round($value, 2), $paidTrend),
                 'pending' => array_map(fn (float $value): float => round($value, 2), $pendingTrend),
             ],
-            'rows' => $paid->concat($pending)
-                ->map(fn (CarExpense $expense): array => $this->expenseRow($expense))
+            'rows' => $paidBills->concat($pendingBills)
+                ->map(fn (CarExpense|AgencyExpense $expense): array => $this->expenseRow($expense))
                 ->sortByDesc('period_date')
                 ->values()
                 ->take(self::DETAIL_ROW_LIMIT)
                 ->all(),
-            'rows_total' => $paid->count() + $pending->count(),
+            'rows_total' => $paidBills->count() + $pendingBills->count(),
         ];
     }
 
@@ -1128,7 +1169,7 @@ final class ReportingService
     /**
      * @return array<string, mixed>
      */
-    private function expenseRow(CarExpense $expense): array
+    private function expenseRow(CarExpense|AgencyExpense $expense): array
     {
         return [
             'id' => $expense->id,
@@ -1142,7 +1183,9 @@ final class ReportingService
             'period_date' => ($expense->status === ExpenseStatus::Paid
                 ? $expense->paid_date
                 : $expense->created_at)?->toDateString(),
-            'car' => $expense->car?->registration_number,
+            'car' => $expense instanceof CarExpense
+                ? $expense->car?->registration_number
+                : null,
         ];
     }
 
@@ -1272,6 +1315,15 @@ final class ReportingService
         $totals = [];
 
         foreach (CarExpense::query()
+            ->where('status', ExpenseStatus::Paid)
+            ->whereNotNull('paid_date')
+            ->whereBetween('paid_date', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
+            ->get(['paid_date', 'amount']) as $expense) {
+            $month = $expense->paid_date->format('Y-m');
+            $totals[$month] = ($totals[$month] ?? 0.0) + (float) $expense->amount;
+        }
+
+        foreach (AgencyExpense::query()
             ->where('status', ExpenseStatus::Paid)
             ->whereNotNull('paid_date')
             ->whereBetween('paid_date', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])

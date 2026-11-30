@@ -3,6 +3,8 @@ import formatCurrency from '@/utils/formatCurrency'
 import { useCurrencyStore } from '@/store/currencyStore'
 import type { useTranslation } from '@/utils/hooks/useTranslation'
 import type {
+    AgencyExpenseRecurrence,
+    AgencyExpenseType,
     CarStatus,
     ClientStatus,
     ExpenseStatus,
@@ -198,6 +200,28 @@ export const expenseTypesWithDates: ExpenseType[] = [
 export const expenseStatusOptions: SelectOption<'pending' | 'paid'>[] = [
     { value: 'pending', label: 'Pending' },
     { value: 'paid', label: 'Paid' },
+]
+
+/** Agency-only overhead categories — never mixed into car expense selects. */
+export const agencyExpenseTypeOptions: SelectOption<AgencyExpenseType>[] = [
+    { value: 'internet', label: 'Internet' },
+    { value: 'phones', label: 'Phones' },
+    { value: 'subscriptions', label: 'Subscriptions' },
+    { value: 'rent', label: 'Rent' },
+    { value: 'utilities', label: 'Utilities' },
+    { value: 'salaries', label: 'Salaries' },
+    { value: 'marketing', label: 'Marketing' },
+    { value: 'accounting', label: 'Accounting' },
+    { value: 'office_supplies', label: 'Office supplies' },
+    { value: 'other_overhead', label: 'Other overhead' },
+]
+
+/** Reminder metadata only — no automatic bill generation. */
+export const agencyExpenseRecurrenceOptions: SelectOption<AgencyExpenseRecurrence>[] = [
+    { value: 'none', label: 'One-off' },
+    { value: 'monthly', label: 'Monthly' },
+    { value: 'quarterly', label: 'Quarterly' },
+    { value: 'yearly', label: 'Yearly' },
 ]
 
 export const reservationStatusOptions: SelectOption<ReservationStatus>[] = [
