@@ -40,7 +40,9 @@ class StoreExpenseRequest extends FormRequest
             'amount' => ['required', 'numeric', 'min:0.01'],
             'vendor' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date'],
-            'due_date' => ['nullable', 'date'],
+            'due_date' => [
+                Rule::when($this->requiresDueDate(), ['required', 'date'], ['nullable', 'date']),
+            ],
             'paid_date' => ['nullable', 'date'],
             'attachment' => ['nullable', 'string', 'max:2048'],
             'status' => ['sometimes', Rule::in([
@@ -48,5 +50,12 @@ class StoreExpenseRequest extends FormRequest
                 ExpenseStatus::Paid->value,
             ])],
         ];
+    }
+
+    private function requiresDueDate(): bool
+    {
+        $type = $this->input('type');
+
+        return is_string($type) && ExpenseType::tryFrom($type)?->requiresDueDate() === true;
     }
 }

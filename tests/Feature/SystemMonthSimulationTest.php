@@ -793,7 +793,7 @@ class SystemMonthSimulationTest extends TestCase
 
         // ---- Expenses ------------------------------------------------------
         $this->expense('carA', ExpenseType::Insurance, 'Annual insurance premium', 1200, 'paid', [
-            'paid_date' => '2026-09-02', 'created_at' => '2026-09-01 10:00:00',
+            'paid_date' => '2026-09-02', 'due_date' => '2027-09-01', 'created_at' => '2026-09-01 10:00:00',
         ]);
         $this->expense('carA', ExpenseType::OilChange, 'Oil change', 400, 'paid', [
             'paid_date' => '2026-09-15', 'created_at' => '2026-09-15 10:00:00',
@@ -805,13 +805,13 @@ class SystemMonthSimulationTest extends TestCase
             'paid_date' => '2026-09-10', 'created_at' => '2026-09-10 10:00:00',
         ]);
         $this->expense('carB', ExpenseType::Inspection, 'Technical inspection', 300, 'paid', [
-            'paid_date' => '2026-09-18', 'created_at' => '2026-09-18 10:00:00',
+            'paid_date' => '2026-09-18', 'due_date' => '2027-09-18', 'created_at' => '2026-09-18 10:00:00',
         ]);
         $this->expense('carB', ExpenseType::Maintenance, 'Scheduled maintenance', 500, 'pending', [
             'due_date' => '2026-09-20', 'start_date' => '2026-09-19', 'created_at' => '2026-09-19 10:00:00',
         ]);
         $this->expense('carC', ExpenseType::Insurance, 'Insurance premium', 2000, 'paid', [
-            'paid_date' => '2026-09-05', 'created_at' => '2026-09-05 10:00:00',
+            'paid_date' => '2026-09-05', 'due_date' => '2027-09-05', 'created_at' => '2026-09-05 10:00:00',
         ]);
         $this->expense('carC', ExpenseType::Maintenance, 'Suspension service', 700, 'paid', [
             'paid_date' => '2026-09-25', 'start_date' => '2026-09-23', 'due_date' => '2026-09-26',

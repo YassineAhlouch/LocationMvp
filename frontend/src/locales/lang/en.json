@@ -1055,7 +1055,17 @@
             "tax": "Tax",
             "oil_change": "Oil change",
             "tires": "Tires",
-            "inspection": "Inspection"
+            "inspection": "Inspection",
+            "parts": "Spare Parts",
+            "fuel": "Fuel",
+            "washing": "Washing & Cleaning",
+            "registration": "Vehicle Registration",
+            "parking": "Parking & Tolls",
+            "towing": "Towing",
+            "transport": "Vehicle Transportation",
+            "customer_compensation": "Customer Compensation",
+            "fines": "Fines & Penalties",
+            "other": "Other"
         },
         "status": {
             "pending": "Pending",
@@ -1094,7 +1104,8 @@
             "carRequired": "Car is required",
             "typeRequired": "Type is required",
             "titleRequired": "Title is required",
-            "amountRequired": "Amount is required"
+            "amountRequired": "Amount is required",
+            "dueDateRequired": "Due date is required for this expense type"
         }
     },
     "payments": {

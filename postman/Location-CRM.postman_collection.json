@@ -989,7 +989,7 @@
               "query": [
                 { "key": "q", "value": "", "description": "search title, vendor, or car plate" },
                 { "key": "status", "value": "pending", "description": "pending | paid | overdue (overdue is derived: pending + due date passed)" },
-                { "key": "type", "value": "maintenance", "description": "insurance | maintenance | repair | tax | oil_change | tires | inspection" },
+                { "key": "type", "value": "maintenance", "description": "insurance | maintenance | repair | tax | oil_change | tires | inspection | parts | fuel | washing | registration | parking | towing | transport | customer_compensation | fines | other" },
                 { "key": "car_id", "value": "1" },
                 { "key": "due_from", "value": "" },
                 { "key": "due_to", "value": "" },

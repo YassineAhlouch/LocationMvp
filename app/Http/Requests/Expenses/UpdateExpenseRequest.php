@@ -37,7 +37,9 @@ class UpdateExpenseRequest extends FormRequest
             'amount' => ['sometimes', 'numeric', 'min:0.01'],
             'vendor' => ['nullable', 'string', 'max:255'],
             'start_date' => ['nullable', 'date'],
-            'due_date' => ['nullable', 'date'],
+            'due_date' => [
+                Rule::when($this->requiresDueDate(), ['required', 'date'], ['nullable', 'date']),
+            ],
             'paid_date' => ['nullable', 'date'],
             'attachment' => ['nullable', 'string', 'max:2048'],
             'status' => ['sometimes', Rule::in([
@@ -45,5 +47,17 @@ class UpdateExpenseRequest extends FormRequest
                 ExpenseStatus::Paid->value,
             ])],
         ];
+    }
+
+    private function requiresDueDate(): bool
+    {
+        // On update the type can be omitted, so fall back to the stored one.
+        $type = $this->input('type') ?? $this->route('expense')?->type;
+
+        if ($type instanceof ExpenseType) {
+            return $type->requiresDueDate();
+        }
+
+        return is_string($type) && ExpenseType::tryFrom($type)?->requiresDueDate() === true;
     }
 }

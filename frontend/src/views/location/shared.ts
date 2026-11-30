@@ -175,6 +175,24 @@ export const expenseTypeOptions: SelectOption<ExpenseType>[] = [
     { value: 'oil_change', label: 'Oil change' },
     { value: 'tires', label: 'Tires' },
     { value: 'inspection', label: 'Inspection' },
+    { value: 'parts', label: 'Spare Parts' },
+    { value: 'fuel', label: 'Fuel' },
+    { value: 'washing', label: 'Washing & Cleaning' },
+    { value: 'registration', label: 'Vehicle Registration' },
+    { value: 'parking', label: 'Parking & Tolls' },
+    { value: 'towing', label: 'Towing' },
+    { value: 'transport', label: 'Vehicle Transportation' },
+    { value: 'customer_compensation', label: 'Customer Compensation' },
+    { value: 'fines', label: 'Fines & Penalties' },
+    { value: 'other', label: 'Other' },
+]
+
+/** Renewal expenses need a start/due date; one-off expenses do not. */
+export const expenseTypesWithDates: ExpenseType[] = [
+    'insurance',
+    'inspection',
+    'registration',
+    'tax',
 ]
 
 export const expenseStatusOptions: SelectOption<'pending' | 'paid'>[] = [

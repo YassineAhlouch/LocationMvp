@@ -12,7 +12,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { apiCreateExpense, apiUpdateExpense, apiGetCars } from '@/services/LocationService'
 import type { Expense, ExpensePayload, ExpenseType } from '@/@types/location'
-import { currencyCode, expenseStatusOptions, expenseTypeOptions } from './shared'
+import {
+    currencyCode,
+    expenseStatusOptions,
+    expenseTypeOptions,
+    expenseTypesWithDates,
+} from './shared'
 import type { Translator } from './shared'
 import useTranslation from '@/utils/hooks/useTranslation'
 
@@ -36,29 +41,42 @@ export type DefaultExpenseCar = {
 }
 
 const expenseSchema = (t: Translator) =>
-    z.object({
-        car_id: z.number({
-            message: t('expenses.validation.carRequired', 'Car is required'),
-        }),
-        type: z
-            .string()
-            .min(1, t('expenses.validation.typeRequired', 'Type is required')),
-        title: z
-            .string()
-            .min(1, t('expenses.validation.titleRequired', 'Title is required')),
-        amount: z
-            .string()
-            .min(
-                1,
-                t('expenses.validation.amountRequired', 'Amount is required'),
-            ),
-        description: z.string().optional(),
-        vendor: z.string().optional(),
-        start_date: z.string().optional(),
-        due_date: z.string().optional(),
-        paid_date: z.string().optional(),
-        status: z.string().optional(),
-    })
+    z
+        .object({
+            car_id: z.number({
+                message: t('expenses.validation.carRequired', 'Car is required'),
+            }),
+            type: z
+                .string()
+                .min(1, t('expenses.validation.typeRequired', 'Type is required')),
+            title: z
+                .string()
+                .min(1, t('expenses.validation.titleRequired', 'Title is required')),
+            amount: z
+                .string()
+                .min(
+                    1,
+                    t('expenses.validation.amountRequired', 'Amount is required'),
+                ),
+            description: z.string().optional(),
+            vendor: z.string().optional(),
+            start_date: z.string().optional(),
+            due_date: z.string().optional(),
+            paid_date: z.string().optional(),
+            status: z.string().optional(),
+        })
+        .refine(
+            (values) =>
+                !expenseTypesWithDates.includes(values.type as ExpenseType) ||
+                Boolean(values.due_date),
+            {
+                path: ['due_date'],
+                message: t(
+                    'expenses.validation.dueDateRequired',
+                    'Due date is required for this expense type',
+                ),
+            },
+        )
 
 const defaultFormValues = (
     expense?: Expense | null,
@@ -76,18 +94,25 @@ const defaultFormValues = (
     status: expense?.status === 'paid' ? 'paid' : 'pending',
 })
 
-const buildPayload = (values: ExpenseFormValues): ExpensePayload => ({
-    car_id: values.car_id as number,
-    type: values.type as ExpenseType,
-    title: values.title.trim(),
-    description: values.description?.trim() || null,
-    amount: Number(values.amount),
-    vendor: values.vendor?.trim() || null,
-    start_date: values.start_date || null,
-    due_date: values.due_date || null,
-    paid_date: values.paid_date || null,
-    status: values.status ?? 'pending',
-})
+const buildPayload = (values: ExpenseFormValues): ExpensePayload => {
+    const hasDateFields = expenseTypesWithDates.includes(
+        values.type as ExpenseType,
+    )
+
+    return {
+        car_id: values.car_id as number,
+        type: values.type as ExpenseType,
+        title: values.title.trim(),
+        description: values.description?.trim() || null,
+        amount: Number(values.amount),
+        vendor: values.vendor?.trim() || null,
+        // Avoid sending stale dates when the type is changed to a one-off one.
+        start_date: hasDateFields ? values.start_date || null : null,
+        due_date: hasDateFields ? values.due_date || null : null,
+        paid_date: values.paid_date || null,
+        status: values.status ?? 'pending',
+    }
+}
 
 type ExpenseFormDialogProps = {
     open: boolean
@@ -350,40 +375,50 @@ const ExpenseFormDialog = ({
                             )}
                         />
                     </FormItem>
-                    <FormItem label={t('expenses.form.startDate', 'Start date')}>
-                        <Controller
-                            name="start_date"
-                            control={control}
-                            render={({ field }) => (
-                                <Input type="date" {...field} />
-                            )}
-                        />
-                    </FormItem>
-                    <FormItem label={t('expenses.form.dueDate', 'Due date')}>
-                        <Controller
-                            name="due_date"
-                            control={control}
-                            render={({ field }) => (
-                                <Input type="date" {...field} />
-                            )}
-                        />
-                        {selectedType === 'insurance' ? (
-                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                {t(
-                                    'expenses.form.dueDateInsuranceHint',
-                                    "For an insurance expense, the due date becomes the car's insurance expiry date.",
-                                )}
-                            </p>
-                        ) : null}
-                        {selectedType === 'inspection' ? (
-                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                {t(
-                                    'expenses.form.dueDateInspectionHint',
-                                    "For an inspection expense, the due date becomes the car's next technical inspection date.",
-                                )}
-                            </p>
-                        ) : null}
-                    </FormItem>
+                    {expenseTypesWithDates.includes(selectedType as ExpenseType) ? (
+                        <>
+                            <FormItem
+                                label={t('expenses.form.startDate', 'Start date')}
+                            >
+                                <Controller
+                                    name="start_date"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Input type="date" {...field} />
+                                    )}
+                                />
+                            </FormItem>
+                            <FormItem
+                                label={t('expenses.form.dueDate', 'Due date')}
+                                invalid={Boolean(errors.due_date)}
+                                errorMessage={errors.due_date?.message}
+                            >
+                                <Controller
+                                    name="due_date"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Input type="date" {...field} />
+                                    )}
+                                />
+                                {selectedType === 'insurance' ? (
+                                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'expenses.form.dueDateInsuranceHint',
+                                            "For an insurance expense, the due date becomes the car's insurance expiry date.",
+                                        )}
+                                    </p>
+                                ) : null}
+                                {selectedType === 'inspection' ? (
+                                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'expenses.form.dueDateInspectionHint',
+                                            "For an inspection expense, the due date becomes the car's next technical inspection date.",
+                                        )}
+                                    </p>
+                                ) : null}
+                            </FormItem>
+                        </>
+                    ) : null}
                     <FormItem label={t('expenses.form.paidDate', 'Paid date')}>
                         <Controller
                             name="paid_date"

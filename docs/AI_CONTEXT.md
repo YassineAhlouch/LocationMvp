@@ -253,7 +253,7 @@ PaymentRecordStatus:  pending | paid | refunded
 PaymentMethod:        cash | card | transfer
 ClientStatus:         normal | vip | blacklist
 ClientSource:         facebook | whatsapp | referral | phone | walk_in | other
-ExpenseType:          insurance | maintenance | repair | tax | oil_change | tires | inspection
+ExpenseType:          insurance | maintenance | repair | tax | oil_change | tires | inspection | parts | fuel | washing | registration | parking | towing | transport | customer_compensation | fines | other
 ExpenseStatus:        pending | paid | overdue
 InstallmentStatus:    pending | paid | overdue
 FuelType:             diesel | petrol | hybrid | electric

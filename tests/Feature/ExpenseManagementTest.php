@@ -13,6 +13,7 @@ use App\Models\CarModel;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ExpenseManagementTest extends TestCase
@@ -284,6 +285,142 @@ class ExpenseManagementTest extends TestCase
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['amount']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function carExpenseTypes(): array
+    {
+        return [
+            'parts' => ['parts'],
+            'fuel' => ['fuel'],
+            'washing' => ['washing'],
+            'registration' => ['registration'],
+            'parking' => ['parking'],
+            'towing' => ['towing'],
+            'transport' => ['transport'],
+            'customer compensation' => ['customer_compensation'],
+            'fines' => ['fines'],
+            'other' => ['other'],
+        ];
+    }
+
+    #[DataProvider('carExpenseTypes')]
+    public function test_store_accepts_each_car_expense_type(string $type): void
+    {
+        $actor = $this->actor(['expenses.*']);
+        $car = $this->car();
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/expenses', [
+                'car_id' => $car->id,
+                'type' => $type,
+                'title' => 'Car expense',
+                'amount' => 150.00,
+                'due_date' => now()->addYear()->toDateString(),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('type', $type)
+            ->assertJsonPath('car.id', $car->id);
+
+        $this->assertDatabaseHas('car_expenses', [
+            'agency_id' => $this->agency->id,
+            'car_id' => $car->id,
+            'type' => $type,
+        ]);
+    }
+
+    public function test_store_rejects_unknown_expense_type(): void
+    {
+        $actor = $this->actor(['expenses.*']);
+        $car = $this->car();
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/expenses', [
+                'car_id' => $car->id,
+                'type' => 'salaries',
+                'title' => 'Unknown type',
+                'amount' => 150.00,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['type']);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function renewalExpenseTypes(): array
+    {
+        return [
+            'insurance' => [ExpenseType::Insurance->value],
+            'inspection' => [ExpenseType::Inspection->value],
+            'registration' => [ExpenseType::Registration->value],
+            'tax' => [ExpenseType::Tax->value],
+        ];
+    }
+
+    #[DataProvider('renewalExpenseTypes')]
+    public function test_store_requires_due_date_for_renewal_types(string $type): void
+    {
+        $actor = $this->actor(['expenses.*']);
+        $car = $this->car();
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/expenses', [
+                'car_id' => $car->id,
+                'type' => $type,
+                'title' => 'Renewal without an expiry',
+                'amount' => 150.00,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['due_date']);
+    }
+
+    #[DataProvider('renewalExpenseTypes')]
+    public function test_store_accepts_renewal_types_with_due_date(string $type): void
+    {
+        $actor = $this->actor(['expenses.*']);
+        $car = $this->car();
+        $dueDate = now()->addYear()->toDateString();
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/expenses', [
+                'car_id' => $car->id,
+                'type' => $type,
+                'title' => 'Renewal with an expiry',
+                'amount' => 150.00,
+                'start_date' => today()->toDateString(),
+                'due_date' => $dueDate,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('due_date', $dueDate);
+
+        $this->assertDatabaseHas('car_expenses', [
+            'car_id' => $car->id,
+            'type' => $type,
+            'due_date' => $dueDate,
+        ]);
+    }
+
+    public function test_update_requires_due_date_for_stored_renewal_type(): void
+    {
+        $actor = $this->actor(['expenses.*']);
+        $car = $this->car();
+        $expense = $this->expense($car, [
+            'type' => ExpenseType::Insurance,
+            'due_date' => now()->addYear()->toDateString(),
+        ], $actor);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/expenses/'.$expense->id, ['due_date' => null])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['due_date']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/expenses/'.$expense->id, ['type' => ExpenseType::Fuel->value])
+            ->assertOk()
+            ->assertJsonPath('type', 'fuel');
     }
 
     public function test_update_marks_paid_and_logs_diff(): void

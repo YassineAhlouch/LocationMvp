@@ -1055,7 +1055,17 @@
             "tax": "Taxe",
             "oil_change": "Vidange",
             "tires": "Pneus",
-            "inspection": "Contrôle technique"
+            "inspection": "Contrôle technique",
+            "parts": "Pièces de rechange",
+            "fuel": "Carburant",
+            "washing": "Lavage et nettoyage",
+            "registration": "Immatriculation du véhicule",
+            "parking": "Stationnement et péages",
+            "towing": "Dépannage",
+            "transport": "Transport du véhicule",
+            "customer_compensation": "Dédommagement client",
+            "fines": "Amendes et pénalités",
+            "other": "Autre"
         },
         "status": {
             "pending": "En attente",
@@ -1094,7 +1104,8 @@
             "carRequired": "Le véhicule est requis",
             "typeRequired": "Le type est requis",
             "titleRequired": "Le titre est requis",
-            "amountRequired": "Le montant est requis"
+            "amountRequired": "Le montant est requis",
+            "dueDateRequired": "La date d’échéance est requise pour ce type de dépense"
         }
     },
     "payments": {

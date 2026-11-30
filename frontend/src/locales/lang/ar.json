@@ -1055,7 +1055,17 @@
             "tax": "الضريبة",
             "oil_change": "تغيير الزيت",
             "tires": "الإطارات",
-            "inspection": "الفحص التقني"
+            "inspection": "الفحص التقني",
+            "parts": "قطع الغيار",
+            "fuel": "الوقود",
+            "washing": "الغسل والتنظيف",
+            "registration": "تسجيل المركبة",
+            "parking": "الوقوف والرسوم",
+            "towing": "السحب",
+            "transport": "نقل المركبة",
+            "customer_compensation": "تعويض العميل",
+            "fines": "الغرامات والمخالفات",
+            "other": "أخرى"
         },
         "status": {
             "pending": "قيد الانتظار",
@@ -1094,7 +1104,8 @@
             "carRequired": "السيارة مطلوبة",
             "typeRequired": "النوع مطلوب",
             "titleRequired": "العنوان مطلوب",
-            "amountRequired": "المبلغ مطلوب"
+            "amountRequired": "المبلغ مطلوب",
+            "dueDateRequired": "تاريخ الاستحقاق مطلوب لهذا النوع من المصروفات"
         }
     },
     "payments": {
