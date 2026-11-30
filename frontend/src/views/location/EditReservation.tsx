@@ -3,20 +3,25 @@ import { useNavigate, useParams } from 'react-router'
 import Container from '@/components/shared/Container'
 import Button from '@/components/ui/Button'
 import Spinner from '@/components/ui/Spinner'
+import { LiCamera } from '@/icons'
 import ReservationForm from './forms/ReservationForm'
 import ReservationHistory from './ReservationHistory'
+import ReservationInspectionsDrawer from './ReservationInspectionsDrawer'
 import { apiGetReservation } from '@/services/LocationService'
 import { APPS_PREFIX_PATH } from '@/constants/route.constant'
+import useTranslation from '@/utils/hooks/useTranslation'
 import type { Reservation } from '@/@types/location'
 
 const EditReservation = () => {
     const { id } = useParams()
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const goToListe = () => navigate(`${APPS_PREFIX_PATH}/reservations/liste`)
 
     const [reservation, setReservation] = useState<Reservation | null>(null)
     const [loading, setLoading] = useState(true)
     const [failed, setFailed] = useState(false)
+    const [inspectionOpen, setInspectionOpen] = useState(false)
 
     useEffect(() => {
         if (!id) {
@@ -77,13 +82,35 @@ const EditReservation = () => {
     }
 
     return (
-        <ReservationForm
-            reservation={reservation}
-            isOpen
-            onCancel={goToListe}
-            onSaved={goToListe}
-            sidebar={<ReservationHistory reservationId={reservation.id} />}
-        />
+        <>
+            <ReservationForm
+                reservation={reservation}
+                isOpen
+                onCancel={goToListe}
+                onSaved={goToListe}
+                sidebar={
+                    <div className="space-y-4">
+                        <Button
+                            block
+                            variant="subtle"
+                            icon={<LiCamera />}
+                            onClick={() => setInspectionOpen(true)}
+                        >
+                            {t(
+                                'reservations.actions.inspections',
+                                'Inspection sheet',
+                            )}
+                        </Button>
+                        <ReservationHistory reservationId={reservation.id} />
+                    </div>
+                }
+            />
+            <ReservationInspectionsDrawer
+                reservation={reservation}
+                isOpen={inspectionOpen}
+                onClose={() => setInspectionOpen(false)}
+            />
+        </>
     )
 }
 

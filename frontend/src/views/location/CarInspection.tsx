@@ -14,6 +14,14 @@ import type {
     InspectionCondition,
     ReservationInspectionType,
 } from '@/@types/location'
+import {
+    inspectionAreaLabels,
+    inspectionAreaLayout,
+    inspectionConditionBorderTone,
+    inspectionConditionLabels,
+    inspectionConditionOptions,
+    inspectionConditionTone,
+} from './inspectionShared'
 
 /**
  * Optional car walk-around captured with a reservation transition: a diagram
@@ -45,37 +53,6 @@ type PhotoDraft = {
     previewUrl: string
 }
 
-const CONDITION_OPTIONS: { value: InspectionCondition; label: string }[] = [
-    { value: 'ok', label: 'OK' },
-    { value: 'minor', label: 'Minor wear' },
-    { value: 'damage', label: 'Damage' },
-]
-
-const AREA_LABELS: Record<InspectionArea, string> = {
-    front: 'Front',
-    rear: 'Rear',
-    left: 'Left side',
-    right: 'Right side',
-    interior: 'Interior',
-    dashboard: 'Dashboard',
-}
-
-/** Layout mirrors the car seen from above: sides flank the interior. */
-const AREA_LAYOUT: { area: InspectionArea; className: string }[] = [
-    { area: 'front', className: 'col-span-2 sm:col-span-3' },
-    { area: 'left', className: '' },
-    { area: 'interior', className: '' },
-    { area: 'right', className: '' },
-    { area: 'rear', className: 'col-span-2 sm:col-span-3' },
-    { area: 'dashboard', className: 'col-span-2 sm:col-span-3' },
-]
-
-const BADGE_TONE: Record<InspectionCondition, string> = {
-    ok: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
-    minor: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
-    damage: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
-}
-
 const emptyAreasFactory = (): Record<InspectionArea, AreaState> => ({
     front: { condition: '', notes: '' },
     rear: { condition: '', notes: '' },
@@ -98,11 +75,10 @@ const ConditionBadge = ({
         <span
             className={classNames(
                 'rounded-full px-2 py-0.5 text-[11px] font-semibold',
-                BADGE_TONE[condition],
+                inspectionConditionTone[condition],
             )}
         >
-            {CONDITION_OPTIONS.find((option) => option.value === condition)
-                ?.label ?? condition}
+            {inspectionConditionLabels[condition] ?? condition}
         </span>
     )
 }
@@ -236,7 +212,7 @@ const CarInspection = forwardRef<CarInspectionHandle, CarInspectionProps>(
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {AREA_LAYOUT.map(({ area, className }) => {
+                    {inspectionAreaLayout.map(({ area, className }) => {
                         const state = areas[area]
                         return (
                             <button
@@ -247,7 +223,9 @@ const CarInspection = forwardRef<CarInspectionHandle, CarInspectionProps>(
                                     'flex flex-col items-center justify-center gap-1 rounded-xl border-2 bg-white p-3 text-center transition dark:bg-gray-800',
                                     state.condition === ''
                                         ? 'border-gray-200 dark:border-gray-700'
-                                        : conditionBorder(state.condition),
+                                        : inspectionConditionBorderTone[
+                                              state.condition
+                                          ],
                                     activeArea === area &&
                                         'ring-2 ring-primary-500/40',
                                     className,
@@ -255,7 +233,7 @@ const CarInspection = forwardRef<CarInspectionHandle, CarInspectionProps>(
                                 aria-pressed={activeArea === area}
                             >
                                 <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                    {AREA_LABELS[area]}
+                                    {inspectionAreaLabels[area]}
                                 </span>
                                 <ConditionBadge
                                     condition={areas[area].condition}
@@ -275,20 +253,20 @@ const CarInspection = forwardRef<CarInspectionHandle, CarInspectionProps>(
                 <div className="mt-3 rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <p className="text-sm font-semibold dark:text-gray-100">
-                            {AREA_LABELS[activeArea]}
+                            {inspectionAreaLabels[activeArea]}
                         </p>
                         <Select
                             size="sm"
                             className="w-[150px]"
                             isSearchable={false}
                             placeholder="Condition"
-                            options={CONDITION_OPTIONS}
+                            options={inspectionConditionOptions}
                             value={
                                 areas[activeArea].condition
                                     ? {
                                           value: areas[activeArea].condition,
                                           label:
-                                              CONDITION_OPTIONS.find(
+                                              inspectionConditionOptions.find(
                                                   (option) =>
                                                       option.value ===
                                                       areas[activeArea]
@@ -326,7 +304,7 @@ const CarInspection = forwardRef<CarInspectionHandle, CarInspectionProps>(
                                 >
                                     <img
                                         src={photo.previewUrl}
-                                        alt={AREA_LABELS[activeArea]}
+                                        alt={inspectionAreaLabels[activeArea]}
                                         className="h-full w-full object-cover"
                                     />
                                     <button
@@ -376,14 +354,6 @@ const CarInspection = forwardRef<CarInspectionHandle, CarInspectionProps>(
 )
 
 CarInspection.displayName = 'CarInspection'
-
-/** Kept out of the JSX so the border colour reads from the condition table. */
-const conditionBorder = (condition: InspectionCondition): string =>
-    condition === 'ok'
-        ? 'border-emerald-300 dark:border-emerald-700'
-        : condition === 'minor'
-          ? 'border-amber-300 dark:border-amber-700'
-          : 'border-rose-300 dark:border-rose-700'
 
 /** "1 photo" / "2 photos" caption under a diagram tile. */
 const photoCount = (photos: PhotoDraft[], area: InspectionArea): string => {

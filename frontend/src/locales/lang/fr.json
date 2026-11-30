@@ -379,7 +379,36 @@
             "noShow": "Marquer absent",
             "cancel": "Annuler",
             "invoice": "Facture",
-            "edit": "Modifier"
+            "edit": "Modifier",
+            "inspections": "Fiche d'inspection"
+        },
+        "inspections": {
+            "title": "Fiche d'inspection",
+            "empty": "Aucune inspection enregistrée",
+            "emptyHint": "Les inspections sont facultatives et enregistrées lors de l'activation ou de la clôture de la réservation.",
+            "pickup": "Inspection de prise en charge",
+            "return": "Inspection de retour",
+            "pickupShort": "Prise en charge",
+            "returnShort": "Retour",
+            "mileage": "Kilométrage",
+            "fuel": "Niveau de carburant",
+            "notes": "Notes générales",
+            "areaTitle": "État par zone",
+            "photoTitle": "Photos",
+            "notChecked": "Non vérifié",
+            "area": {
+                "front": "Avant",
+                "rear": "Arrière",
+                "left": "Côté gauche",
+                "right": "Côté droit",
+                "interior": "Intérieur",
+                "dashboard": "Tableau de bord"
+            },
+            "condition": {
+                "ok": "OK",
+                "minor": "Usure légère",
+                "damage": "Dégât"
+            }
         },
         "form": {
             "title": "Nouvelle réservation",

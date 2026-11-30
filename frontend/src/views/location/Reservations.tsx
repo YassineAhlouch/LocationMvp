@@ -54,6 +54,7 @@ import ReservationForm from './forms/ReservationForm'
 import ClientForm from './forms/ClientForm'
 import CarInspection from './CarInspection'
 import type { CarInspectionHandle } from './CarInspection'
+import ReservationInspectionsDrawer from './ReservationInspectionsDrawer'
 import {
     money,
     currencyCode,
@@ -90,6 +91,7 @@ import {
     LiUserCross,
     LiReceipt,
     LiEdit,
+    LiCamera,
 } from '@/icons'
 
 const { TabNav, TabList } = Tabs
@@ -611,6 +613,7 @@ type ExpandableReservationDetailsProps = {
     onNoShow: (reservation: Reservation) => void
     onEdit: (reservation: Reservation) => void
     onInvoice: (reservation: Reservation) => void
+    onInspections: (reservation: Reservation) => void
 }
 
 const ExpandableReservationDetails = ({
@@ -624,6 +627,7 @@ const ExpandableReservationDetails = ({
     onNoShow,
     onEdit,
     onInvoice,
+    onInspections,
 }: ExpandableReservationDetailsProps) => {
     const { t } = useTranslation()
     const { can } = usePermissions()
@@ -875,6 +879,18 @@ const ExpandableReservationDetails = ({
                             size="sm"
                             variant="ghost"
                             className="text-primary hover:bg-primary-subtle"
+                            icon={<LiCamera />}
+                            onClick={() => onInspections(reservation)}
+                        >
+                            {t(
+                                'reservations.actions.inspections',
+                                'Inspection sheet',
+                            )}
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-primary hover:bg-primary-subtle"
                             onClick={() => onInvoice(reservation)}
                         >
                             {t('reservations.actions.invoice', 'Invoice')}
@@ -923,6 +939,8 @@ const Reservations = () => {
     const [noShowing, setNoShowing] = useState<Reservation | null>(null)
     const [activating, setActivating] = useState<Reservation | null>(null)
     const [completing, setCompleting] = useState<Reservation | null>(null)
+    const [inspectionReservation, setInspectionReservation] =
+        useState<Reservation | null>(null)
     const [editingClient, setEditingClient] = useState<Client | null>(null)
     const [clientDialogOpen, setClientDialogOpen] = useState(false)
 
@@ -1218,6 +1236,20 @@ const Reservations = () => {
                                         aria-label={t('reservations.actions.cancel', 'Cancel')}
                                         onClick={() =>
                                             setCancelling(reservation)
+                                        }
+                                    />
+                                </Tooltip>
+                            )}
+                            {can('reservations.view') && (
+                                <Tooltip title={t('reservations.actions.inspections', 'Inspection sheet')} placement="top">
+                                    <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        className="text-primary hover:bg-primary-subtle"
+                                        icon={<LiCamera />}
+                                        aria-label={t('reservations.actions.inspections', 'Inspection sheet')}
+                                        onClick={() =>
+                                            setInspectionReservation(reservation)
                                         }
                                     />
                                 </Tooltip>
@@ -1620,6 +1652,9 @@ const Reservations = () => {
                                                         `${APPS_PREFIX_PATH}/reservations/${res.id}/facture`,
                                                     )
                                                 }}
+                                                onInspections={
+                                                    setInspectionReservation
+                                                }
                                             />
                                         ),
                                     }}
@@ -1788,6 +1823,12 @@ const Reservations = () => {
                 reservation={completing}
                 onClose={() => setCompleting(null)}
                 onCompleted={fetchReservations}
+            />
+
+            <ReservationInspectionsDrawer
+                reservation={inspectionReservation}
+                isOpen={Boolean(inspectionReservation)}
+                onClose={() => setInspectionReservation(null)}
             />
 
             <ClientFormDialog

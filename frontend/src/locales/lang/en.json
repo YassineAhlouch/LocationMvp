@@ -379,7 +379,36 @@
             "noShow": "No show",
             "cancel": "Cancel",
             "invoice": "Invoice",
-            "edit": "Edit"
+            "edit": "Edit",
+            "inspections": "Inspection sheet"
+        },
+        "inspections": {
+            "title": "Inspection sheet",
+            "empty": "No inspection recorded",
+            "emptyHint": "Inspections are optional and captured when the reservation is activated or completed.",
+            "pickup": "Pickup inspection",
+            "return": "Return inspection",
+            "pickupShort": "Pickup",
+            "returnShort": "Return",
+            "mileage": "Mileage",
+            "fuel": "Fuel level",
+            "notes": "Overall notes",
+            "areaTitle": "Condition by area",
+            "photoTitle": "Photos",
+            "notChecked": "Not checked",
+            "area": {
+                "front": "Front",
+                "rear": "Rear",
+                "left": "Left side",
+                "right": "Right side",
+                "interior": "Interior",
+                "dashboard": "Dashboard"
+            },
+            "condition": {
+                "ok": "OK",
+                "minor": "Minor wear",
+                "damage": "Damage"
+            }
         },
         "form": {
             "title": "New reservation",
