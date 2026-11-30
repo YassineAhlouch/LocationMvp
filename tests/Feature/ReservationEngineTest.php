@@ -104,7 +104,7 @@ class ReservationEngineTest extends TestCase
     public function test_create_reservation_computes_pricing_and_snapshots_extras(): void
     {
         $actor = $this->actor(['reservations.*']);
-        $car = $this->car(['daily_price' => 300]);
+        $car = $this->car(['daily_price' => 300, 'franchise_amount' => 750]);
         $client = $this->client();
 
         $this->extra('GPS', PricingType::Fixed, 100);
@@ -139,6 +139,8 @@ class ReservationEngineTest extends TestCase
         $this->assertEqualsWithDelta(1700.0, $response->json('subtotal'), 0.001);
         $this->assertEqualsWithDelta(330.0, $response->json('tax_amount'), 0.001);
         $this->assertEqualsWithDelta(1980.0, $response->json('total_amount'), 0.001);
+        $this->assertEqualsWithDelta(1000.0, $response->json('deposit_amount'), 0.001);
+        $this->assertEqualsWithDelta(750.0, $response->json('franchise_amount'), 0.001);
 
         $reservationId = $response->json('id');
 
@@ -169,6 +171,36 @@ class ReservationEngineTest extends TestCase
 
         // A pending booking does not flip the car — only confirmation does.
         $this->assertSame(CarStatus::Available, $car->fresh()->status);
+    }
+
+    public function test_create_reservation_allows_franchise_override_without_touching_total(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $car = $this->car(['daily_price' => 300, 'franchise_amount' => 750]);
+        $client = $this->client();
+
+        $response = $this->actingAs($actor, 'sanctum')->postJson('/api/v1/reservations', $this->storePayload($car, $client, [
+            'franchise_amount' => 300,
+        ]));
+
+        $response->assertCreated()
+            ->assertJsonPath('franchise_amount', 300)
+            ->assertJsonPath('deposit_amount', 1000);
+
+        $reservationId = $response->json('id');
+
+        $this->assertDatabaseHas('reservations', [
+            'id' => $reservationId,
+            'franchise_amount' => 300,
+            'deposit_amount' => 1000,
+        ]);
+
+        // Caution and franchise are held/contingent amounts, never revenue.
+        $this->assertEqualsWithDelta(
+            (float) $response->json('subtotal') - (float) $response->json('discount_amount') + (float) $response->json('tax_amount'),
+            (float) $response->json('total_amount'),
+            0.001,
+        );
     }
 
     public function test_create_reservation_accepts_free_form_extras(): void

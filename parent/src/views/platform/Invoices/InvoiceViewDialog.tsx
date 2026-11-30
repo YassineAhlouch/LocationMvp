@@ -68,8 +68,12 @@ const InvoiceViewDialog = ({ invoice, onClose }: InvoiceViewDialogProps) => {
                     ]
                   : []),
               {
-                  label: 'Deposit',
+                  label: 'Caution (security deposit)',
                   value: formatAmount(invoice.deposit_amount, currency),
+              },
+              {
+                  label: 'Franchise (insurance excess)',
+                  value: formatAmount(invoice.franchise_amount, currency),
               },
           ]
         : []

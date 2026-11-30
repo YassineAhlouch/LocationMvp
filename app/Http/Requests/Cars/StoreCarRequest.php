@@ -50,6 +50,7 @@ class StoreCarRequest extends FormRequest
 
             'insurance_company' => ['nullable', 'string', 'max:255'],
             'insurance_policy_number' => ['nullable', 'string', 'max:255'],
+            'franchise_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'insurance_expiry_date' => ['nullable', 'date'],
             'technical_inspection_expiry' => ['nullable', 'date'],
 

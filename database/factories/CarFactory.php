@@ -39,6 +39,7 @@ class CarFactory extends Factory
             'fuel_type' => fake()->randomElement(FuelType::cases()),
             'daily_price' => fake()->randomFloat(2, 150, 800),
             'purchase_price' => fake()->randomFloat(2, 80000, 350000),
+            'franchise_amount' => 0,
             'initial_mileage' => $mileage,
             'current_mileage' => $mileage,
             'current_fuel_level' => 100,

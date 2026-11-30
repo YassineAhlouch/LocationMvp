@@ -50,6 +50,7 @@ class CarResource extends JsonResource
 
             'insurance_company' => $this->insurance_company,
             'insurance_policy_number' => $this->insurance_policy_number,
+            'franchise_amount' => $this->franchise_amount !== null ? (float) $this->franchise_amount : null,
             'insurance_expiry_date' => $this->insurance_expiry_date?->toDateString(),
             'technical_inspection_expiry' => $this->technical_inspection_expiry?->toDateString(),
 

@@ -62,6 +62,7 @@ class ReservationResource extends JsonResource
             'discount_reason' => $this->discount_reason,
             'tax_amount' => (float) $this->tax_amount,
             'deposit_amount' => (float) $this->deposit_amount,
+            'franchise_amount' => (float) $this->franchise_amount,
             'total_amount' => (float) $this->total_amount,
 
             'extras' => $this->whenLoaded('extras', fn () => $this->extras->map(fn ($extra) => [

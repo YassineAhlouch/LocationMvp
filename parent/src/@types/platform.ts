@@ -297,6 +297,7 @@ export type PlatformInvoice = {
     discount_reason: string | null
     tax_amount: number
     deposit_amount: number
+    franchise_amount: number
     total_amount: number
     paid_amount: number | null
     balance_amount: number | null

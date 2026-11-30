@@ -46,6 +46,7 @@ class PricingController extends Controller
             'base_daily_price' => (float) $car->daily_price,
             'daily_rate' => $dailyRate,
             'deposit_amount' => (float) ($validated['deposit_amount'] ?? 0),
+            'franchise_amount' => (float) ($validated['franchise_amount'] ?? $car->franchise_amount),
             'tax_rate' => (float) config('pricing.tax_rate'),
             'currency' => config('pricing.currency'),
         ], $quote));

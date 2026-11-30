@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'discount_amount',
     'discount_reason',
     'deposit_amount',
+    'franchise_amount',
     'remarks',
     'reported_issues',
     'created_by',
@@ -72,6 +73,7 @@ class Reservation extends Model
             'discount_amount' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'deposit_amount' => 'decimal:2',
+            'franchise_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
     }

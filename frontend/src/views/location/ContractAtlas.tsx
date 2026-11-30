@@ -367,6 +367,16 @@ const ContractAtlas = ({ contract }: { contract: ReservationContract }) => {
                         </td>
                     </tr>
                     <MainRow
+                        label="Caution"
+                        value={amount(reservation.deposit_amount, currencySymbol)}
+                        ar="مبلغ الضمان"
+                    />
+                    <MainRow
+                        label="Franchise"
+                        value={amount(reservation.franchise_amount, currencySymbol)}
+                        ar="مبلغ التحمل"
+                    />
+                    <MainRow
                         label="Montant Total"
                         value={amount(reservation.total_amount, currencySymbol)}
                         ar="المبلغ الإجمالي"

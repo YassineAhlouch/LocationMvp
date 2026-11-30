@@ -371,6 +371,7 @@ const ReservationInvoice = () => {
     const fraisLivraison = EMPTY
     const tva = amount(reservation.tax_amount)
     const caution = amount(reservation.deposit_amount)
+    const franchise = amount(reservation.franchise_amount)
     const total = amount(reservation.total_amount)
     const modeReglement = payments[0]
         ? (methodLabel[payments[0].method] ?? txt(payments[0].method))
@@ -647,6 +648,17 @@ const ReservationInvoice = () => {
                                         </span>
                                         <div className="dotted-fill">
                                             {caution}
+                                        </div>
+                                        <span className="dotted-dh">
+                                            {currencySymbol}
+                                        </span>
+                                    </div>
+                                    <div className="dotted-row">
+                                        <span className="line-lbl">
+                                            Franchise
+                                        </span>
+                                        <div className="dotted-fill">
+                                            {franchise}
                                         </div>
                                         <span className="dotted-dh">
                                             {currencySymbol}

@@ -45,6 +45,7 @@ class UpdateReservationAction
         'discount_amount',
         'discount_reason',
         'deposit_amount',
+        'franchise_amount',
         'remarks',
     ];
 

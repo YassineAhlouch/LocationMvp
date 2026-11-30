@@ -42,6 +42,7 @@ class ReservationFactory extends Factory
             'discount_amount' => 0,
             'tax_amount' => 0,
             'deposit_amount' => 1000,
+            'franchise_amount' => 0,
             'total_amount' => 900,
             'payment_status' => PaymentStatus::Unpaid,
             'status' => ReservationStatus::Pending,

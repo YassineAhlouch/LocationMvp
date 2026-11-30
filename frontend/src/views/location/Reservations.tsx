@@ -776,9 +776,15 @@ const ExpandableReservationDetails = ({
                                 </span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="font-medium">{t('reservations.deposit', 'Deposit')}</span>
+                                <span className="font-medium">{t('reservations.deposit', 'Caution')}</span>
                                 <span className="font-medium heading-text">
                                     {money(reservation.deposit_amount)}
+                                </span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                                <span className="font-medium">{t('reservations.franchise', 'Franchise')}</span>
+                                <span className="font-medium heading-text">
+                                    {money(reservation.franchise_amount)}
                                 </span>
                             </div>
                             <div className="border-t border-gray-200 dark:border-gray-600 pt-3">

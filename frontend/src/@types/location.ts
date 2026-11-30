@@ -139,6 +139,7 @@ export type PricingQuote = {
     base_daily_price: number
     daily_rate: number
     deposit_amount: number
+    franchise_amount: number
     tax_rate: number
     currency: string
     rental_days: number
@@ -197,6 +198,7 @@ export type Car = {
     current_fuel_level: number | null
     insurance_company: string | null
     insurance_policy_number: string | null
+    franchise_amount: number | null
     insurance_expiry_date: string | null
     technical_inspection_expiry: string | null
     next_service_mileage: number | null
@@ -229,6 +231,7 @@ export type CarPayload = {
     current_fuel_level?: number | null
     insurance_company?: string | null
     insurance_policy_number?: string | null
+    franchise_amount?: number | null
     insurance_expiry_date?: string | null
     technical_inspection_expiry?: string | null
     next_service_mileage?: number | null
@@ -466,6 +469,7 @@ export type Reservation = {
     discount_reason: string | null
     tax_amount: number
     deposit_amount: number
+    franchise_amount: number
     total_amount: number
     extras?: Array<{
         name: string
@@ -596,6 +600,7 @@ export type ReservationPayload = {
     discount_amount?: number | null
     discount_reason?: string | null
     deposit_amount?: number | null
+    franchise_amount?: number | null
     remarks?: string | null
     /**
      * Lifecycle status. On create only the startup statuses (pending default,

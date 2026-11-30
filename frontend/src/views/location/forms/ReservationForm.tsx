@@ -94,6 +94,7 @@ type ReservationFormValues = {
     daily_rate?: string
     discount_amount?: string
     deposit_amount?: string
+    franchise_amount?: string
     /** Lifecycle status; create shows startup choices only, edit allows moves. */
     status?: ReservationStatus
     /** Reason captured when moving to cancelled from the edit form. */
@@ -248,6 +249,7 @@ const reservationFormSectionList: {
             'daily_rate',
             'discount_amount',
             'deposit_amount',
+            'franchise_amount',
             'extras',
         ],
     },
@@ -325,6 +327,7 @@ const reservationSchema = (t: Translator) =>
         daily_rate: z.string().optional(),
         discount_amount: z.string().optional(),
         deposit_amount: z.string().optional(),
+        franchise_amount: z.string().optional(),
         status: z.enum(['pending', 'confirmed', 'reserved']).optional(),
         extras: z
             .array(
@@ -649,6 +652,10 @@ const buildPayload = (
     if (deposit) {
         payload.deposit_amount = Number(deposit)
     }
+    const franchise = values.franchise_amount?.trim()
+    if (franchise) {
+        payload.franchise_amount = Number(franchise)
+    }
 
     const extras = (values.extras ?? []).filter(
         (row) => row.name?.trim() !== '',
@@ -737,6 +744,9 @@ const defaultsFor = (
         deposit_amount: reservation?.deposit_amount
             ? String(reservation.deposit_amount)
             : '',
+        franchise_amount: reservation?.franchise_amount
+            ? String(reservation.franchise_amount)
+            : '0',
         status: reservation?.status ?? 'pending',
         status_reason: '',
         extras: (reservation?.extras ?? []).map((extra) => ({
@@ -825,6 +835,10 @@ const ReservationForm = ({
     // Car default prices, used only as the fallback estimate while a quote
     // is not resolved (the quote itself is authoritative).
     const carPrices = useRef(new Map<number, number>())
+
+    // Insurance excess defaults, copied into a new booking when its car is
+    // picked. An existing reservation keeps its own frozen snapshot.
+    const carFranchises = useRef(new Map<number, number>())
 
     // Labels for cars not present on the loaded page (e.g. an edited
     // reservation whose car was paginated out), so the field still shows it.
@@ -1111,6 +1125,10 @@ const ReservationForm = ({
             .then((res) => {
                 const options = res.data.map((car) => {
                     carPrices.current.set(car.id, Number(car.daily_price))
+                    carFranchises.current.set(
+                        car.id,
+                        Number(car.franchise_amount ?? 0),
+                    )
                     const label = `${car.registration_number} · ${
                         car.brand?.name ?? ''
                     } ${car.model?.name ?? ''}`.trim()
@@ -1632,9 +1650,19 @@ const ReservationForm = ({
                                 placeholder={t('reservations.form.selectCar', 'Select car')}
                                 options={carOptions}
                                 value={carOptionFor(field.value)}
-                                onChange={(option) =>
+                                onChange={(option) => {
                                     field.onChange(option?.value)
-                                }
+                                    if (option && !isEditing) {
+                                        setValue(
+                                            'franchise_amount',
+                                            String(
+                                                carFranchises.current.get(
+                                                    option.value,
+                                                ) ?? 0,
+                                            ),
+                                        )
+                                    }
+                                }}
                                 customInputDisplay={carInputDisplay}
                                 customOption={carOptionRenderer}
                             />
@@ -1966,7 +1994,7 @@ const ReservationForm = ({
                         title={t('reservations.form.ratesTitle', 'Rates')}
                         description={t(
                             'reservations.form.ratesDesc',
-                            'Daily rate, discount and deposit.',
+                            'Daily rate, discount, caution and franchise.',
                         )}
                     >
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1998,9 +2026,23 @@ const ReservationForm = ({
                         )}
                     />
                 </FormItem>
-                <FormItem label={`${t('reservations.form.depositMad', 'Deposit')} (${currencyCode()})`}>
+                <FormItem label={`${t('reservations.form.depositMad', 'Caution (security deposit)')} (${currencyCode()})`}>
                     <Controller
                         name="deposit_amount"
+                        control={control}
+                        render={({ field }) => (
+                            <Input
+                                type="number"
+                                step="0.01"
+                                placeholder="0"
+                                {...field}
+                            />
+                        )}
+                    />
+                </FormItem>
+                <FormItem label={`${t('reservations.form.franchiseMad', 'Franchise (insurance excess)')} (${currencyCode()})`}>
+                    <Controller
+                        name="franchise_amount"
                         control={control}
                         render={({ field }) => (
                             <Input
@@ -2298,6 +2340,22 @@ const ReservationForm = ({
                             </dt>
                             <dd className="text-gray-700 dark:text-gray-200">
                                 {money(effectiveTax)}
+                            </dd>
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <dt className="text-gray-500 dark:text-gray-400">
+                                {t('reservations.form.cautionHeld', 'Caution (held, not charged)')}
+                            </dt>
+                            <dd className="text-gray-700 dark:text-gray-200">
+                                {money(Number(tripValues.deposit_amount) || 0)}
+                            </dd>
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <dt className="text-gray-500 dark:text-gray-400">
+                                {t('reservations.form.franchiseHeld', 'Franchise (if damaged)')}
+                            </dt>
+                            <dd className="text-gray-700 dark:text-gray-200">
+                                {money(Number(tripValues.franchise_amount) || 0)}
                             </dd>
                         </div>
                         <div className="flex items-center justify-between border-t border-gray-200 pt-2.5 dark:border-gray-700">

@@ -33,6 +33,7 @@ const AMOUNT_FIELDS = new Set([
     'tax_amount',
     'discount_amount',
     'deposit_amount',
+    'franchise_amount',
     'total_amount',
     'amount',
     'paid_amount',

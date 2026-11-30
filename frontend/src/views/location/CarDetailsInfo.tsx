@@ -172,6 +172,11 @@ const CarDetailsInfo = ({ car }: CarDetailsInfoProps) => {
                     <InfoRow label={t('cars.info.policy', 'Policy')}>
                         {car.insurance_policy_number ?? '—'}
                     </InfoRow>
+                    <InfoRow label={t('cars.info.franchise', 'Franchise')}>
+                        {car.franchise_amount != null
+                            ? money(car.franchise_amount)
+                            : '—'}
+                    </InfoRow>
                     <InfoRow
                         label={t('cars.info.insuranceExpiry', 'Insurance expiry')}
                     >

@@ -70,6 +70,7 @@ class UpdateReservationRequest extends FormRequest
             'discount_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'discount_reason' => ['nullable', 'string', 'max:255'],
             'deposit_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
+            'franchise_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'remarks' => ['nullable', 'string', 'max:5000'],
 
             'extras' => ['sometimes', 'array', 'max:20'],

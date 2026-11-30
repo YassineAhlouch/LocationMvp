@@ -70,6 +70,7 @@ type CarFormValues = {
     current_fuel_level?: string
     insurance_company?: string
     insurance_policy_number?: string
+    franchise_amount?: string
     insurance_expiry_date?: string
     technical_inspection_expiry?: string
     next_service_mileage?: string
@@ -134,6 +135,7 @@ const carSchema = (t: Translator) =>
         current_fuel_level: z.string().optional(),
         insurance_company: z.string().optional(),
         insurance_policy_number: z.string().optional(),
+        franchise_amount: z.string().optional(),
         insurance_expiry_date: z.string().optional(),
         technical_inspection_expiry: z.string().optional(),
         next_service_mileage: z.string().optional(),
@@ -173,6 +175,7 @@ const defaultFormValues = (car?: Car | null): CarFormValues => ({
         : '',
     insurance_company: car?.insurance_company ?? '',
     insurance_policy_number: car?.insurance_policy_number ?? '',
+    franchise_amount: car?.franchise_amount ? String(car.franchise_amount) : '0',
     insurance_expiry_date: toDateInput(car?.insurance_expiry_date),
     technical_inspection_expiry: toDateInput(car?.technical_inspection_expiry),
     next_service_mileage: car?.next_service_mileage
@@ -208,6 +211,7 @@ const buildPayload = (
         current_fuel_level: toNumberOrNull(values.current_fuel_level),
         insurance_company: values.insurance_company?.trim() || null,
         insurance_policy_number: values.insurance_policy_number?.trim() || null,
+        franchise_amount: toNumberOrNull(values.franchise_amount) ?? 0,
         insurance_expiry_date: values.insurance_expiry_date || null,
         technical_inspection_expiry: values.technical_inspection_expiry || null,
         next_service_mileage: toNumberOrNull(values.next_service_mileage),
@@ -717,6 +721,27 @@ const CarForm = ({ car, isOpen = true, onCancel, onSaved }: CarFormProps) => {
                             <Input placeholder={t('cars.form.placeholderInsurance', 'Wafa Assurance')} {...field} />
                         )}
                     />
+                </FormItem>
+                <FormItem label={t('cars.form.franchise', 'Franchise (insurance excess)')}>
+                    <Controller
+                        name="franchise_amount"
+                        control={control}
+                        render={({ field }) => (
+                            <Input
+                                type="number"
+                                min={0}
+                                step="0.01"
+                                placeholder={t('cars.form.placeholderFranchise', '0.00')}
+                                {...field}
+                            />
+                        )}
+                    />
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        {t(
+                            'cars.form.franchiseHint',
+                            'Default excess copied to new rentals; each booking can override it.',
+                        )}
+                    </p>
                 </FormItem>
                 <FormItem label={t('cars.form.insuranceExpiry', 'Insurance expiry')}>
                     <Controller

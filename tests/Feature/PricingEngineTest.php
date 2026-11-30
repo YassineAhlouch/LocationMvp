@@ -125,6 +125,7 @@ class PricingEngineTest extends TestCase
             ->postJson('/api/v1/pricing/quote', $this->quotePayload($car, [
                 'discount_amount' => 50,
                 'deposit_amount' => 1000,
+                'franchise_amount' => 250,
                 'extras' => [['extra_id' => $gps->id, 'quantity' => 1]],
             ]));
 
@@ -142,10 +143,24 @@ class PricingEngineTest extends TestCase
         $this->assertEqualsWithDelta(250.0, $response->json('tax_amount'), 0.001);
         $this->assertEqualsWithDelta(1500.0, $response->json('total_amount'), 0.001);
         $this->assertEqualsWithDelta(1000.0, $response->json('deposit_amount'), 0.001);
+        $this->assertEqualsWithDelta(250.0, $response->json('franchise_amount'), 0.001);
         $this->assertEqualsWithDelta(300.0, $response->json('base_daily_price'), 0.001);
 
         $this->assertEqualsWithDelta(300.0, $response->json('days.0.day_rate'), 0.001);
         $this->assertSame([], $response->json('days.0.adjustments'));
+    }
+
+    public function test_quote_defaults_franchise_from_car_when_omitted(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $car = $this->car(['franchise_amount' => 750]);
+
+        $response = $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/pricing/quote', $this->quotePayload($car));
+
+        $response->assertOk()
+            ->assertJsonPath('deposit_amount', 0)
+            ->assertJsonPath('franchise_amount', 750);
     }
 
     public function test_season_rule_adjusts_day_rates(): void

@@ -41,6 +41,7 @@ const historyFieldLabels: Record<string, string> = {
     purchase_price: 'Purchase price',
     insurance_company: 'Insurer',
     insurance_policy_number: 'Policy number',
+    franchise_amount: 'Franchise',
     insurance_expiry_date: 'Insurance expiry',
     technical_inspection_expiry: 'Technical inspection',
     current_mileage: 'Mileage',

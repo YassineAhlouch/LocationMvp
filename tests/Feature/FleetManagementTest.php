@@ -254,6 +254,7 @@ class FleetManagementTest extends TestCase
 
         $response = $this->actingAs($actor, 'sanctum')
             ->postJson('/api/v1/cars', $this->storePayload($brand, $model, $category, [
+                'franchise_amount' => 750,
                 'images' => [
                     ['image' => 'cars/photo-a.jpg'],
                     ['image' => 'cars/photo-b.jpg', 'is_primary' => true],
@@ -267,6 +268,7 @@ class FleetManagementTest extends TestCase
             ->assertJsonPath('model.name', 'Clio')
             ->assertJsonPath('category.name', 'Economy')
             ->assertJsonPath('daily_price', 300)
+            ->assertJsonPath('franchise_amount', 750)
             ->assertJsonPath('images.0.image', 'cars/photo-a.jpg')
             ->assertJsonPath('images.0.is_primary', false)
             ->assertJsonPath('images.1.image', 'cars/photo-b.jpg')
@@ -427,9 +429,11 @@ class FleetManagementTest extends TestCase
                 'brand_id' => $renault->id,
                 'model_id' => $clio->id,
                 'daily_price' => 350,
+                'franchise_amount' => 500,
             ])
             ->assertOk()
-            ->assertJsonPath('daily_price', 350);
+            ->assertJsonPath('daily_price', 350)
+            ->assertJsonPath('franchise_amount', 500);
 
         // A Renault car cannot be moved onto a Dacia model.
         $this->actingAs($actor, 'sanctum')
