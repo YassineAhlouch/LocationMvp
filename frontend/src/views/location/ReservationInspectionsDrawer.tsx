@@ -13,7 +13,7 @@ import type {
     Reservation,
     ReservationInspection,
 } from '@/@types/location'
-import { formatDateTime, tagToneClass } from './shared'
+import { currencyCode, formatDateTime, money, tagToneClass } from './shared'
 import type { TagTone } from './shared'
 import {
     inspectionAreaLabels,
@@ -252,6 +252,206 @@ const InspectionCard = ({
     )
 }
 
+const ReservationSummary = ({
+    reservation,
+}: {
+    reservation: Reservation
+}) => {
+    const { t } = useTranslation()
+    const currency = currencyCode()
+    const isCompleted = reservation.status === 'completed'
+    const hasAccident = isCompleted && Boolean(reservation.accident_reported)
+    const yes = t('activity.yes', 'Yes')
+    const no = t('activity.no', 'No')
+
+    let returnState: string
+    if (isCompleted) {
+        returnState = hasAccident
+            ? t(
+                  'reservations.inspections.returnedWithAccident',
+                  'Returned after accident',
+              )
+            : t(
+                  'reservations.inspections.returnedGood',
+                  'Returned in good condition',
+              )
+    } else if (reservation.status === 'active') {
+        returnState = t('reservations.inspections.onRent', 'Still on rent')
+    } else if (reservation.status === 'cancelled' || reservation.status === 'no_show') {
+        returnState = t(`reservations.status.${reservation.status}`, reservation.status)
+    } else {
+        returnState = t('reservations.inspections.notReturned', 'Not returned yet')
+    }
+
+    const returned = Number(reservation.caution_returned_amount ?? 0)
+    const deducted = Number(reservation.caution_deducted_amount ?? 0)
+    const applied = Number(reservation.franchise_applied_amount ?? 0)
+
+    return (
+        <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-800">
+            <div className="grid grid-cols-2 gap-3">
+                <DetailRow
+                    label={`${t('reservations.deposit', 'Caution')} (${currency})`}
+                    value={money(reservation.deposit_amount)}
+                />
+                <DetailRow
+                    label={`${t('reservations.franchise', 'Franchise')} (${currency})`}
+                    value={money(reservation.franchise_amount)}
+                />
+            </div>
+
+            <div className="mt-3 border-t border-gray-200 pt-3 dark:border-gray-600">
+                <DetailRow
+                    label={t('reservations.inspections.returnState', 'Return state')}
+                    value={returnState}
+                />
+
+                {isCompleted && (
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                        <DetailRow
+                            label={t(
+                                'reservations.dialogs.cautionReturned',
+                                'Caution returned',
+                            )}
+                            value={money(returned)}
+                        />
+                        <DetailRow
+                            label={t(
+                                'reservations.dialogs.cautionExists',
+                                'Caution exists',
+                            )}
+                            value={reservation.caution_exists ? yes : no}
+                        />
+                        {deducted > 0 && (
+                            <DetailRow
+                                label={t(
+                                    'reservations.dialogs.cautionDeducted',
+                                    'Amount deducted from caution',
+                                )}
+                                value={money(deducted)}
+                            />
+                        )}
+                        <DetailRow
+                            label={t(
+                                'reservations.dialogs.franchiseExists',
+                                'Insurance excess exists',
+                            )}
+                            value={reservation.franchise_exists ? yes : no}
+                        />
+                        {applied > 0 && (
+                            <DetailRow
+                                label={t(
+                                    'reservations.dialogs.franchiseApplied',
+                                    'Franchise amount applied',
+                                )}
+                                value={money(applied)}
+                            />
+                        )}
+                    </div>
+                )}
+
+                {reservation.return_settlement_notes && (
+                    <div className="mt-3">
+                        <DetailRow
+                            label={t(
+                                'reservations.inspections.settlementNotes',
+                                'Settlement reason',
+                            )}
+                            value={
+                                <span className="whitespace-pre-wrap">
+                                    {reservation.return_settlement_notes}
+                                </span>
+                            }
+                        />
+                    </div>
+                )}
+
+                {reservation.reported_issues && (
+                    <div className="mt-3">
+                        <DetailRow
+                            label={t(
+                                'reservations.dialogs.reportedIssues',
+                                'Reported issues',
+                            )}
+                            value={
+                                <span className="whitespace-pre-wrap">
+                                    {reservation.reported_issues}
+                                </span>
+                            }
+                        />
+                    </div>
+                )}
+
+                {reservation.remarks && (
+                    <div className="mt-3">
+                        <DetailRow
+                            label={t('reservations.form.remarks', 'Remarks')}
+                            value={
+                                <span className="whitespace-pre-wrap">
+                                    {reservation.remarks}
+                                </span>
+                            }
+                        />
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}
+
+/**
+ * Older reservations were completed before mileage counted as inspection
+ * data, so the sheet falls back to the handover/return readings already on
+ * the reservation rather than claiming nothing was recorded.
+ */
+const fallbackInspections = (
+    reservation: Reservation | null,
+): ReservationInspection[] => {
+    if (!reservation) {
+        return []
+    }
+
+    const inspections: ReservationInspection[] = []
+    const hasPickupData =
+        ['active', 'completed'].includes(reservation.status) &&
+        (reservation.pickup_mileage !== null ||
+            reservation.pickup_fuel_level !== null)
+    const hasReturnData =
+        reservation.status === 'completed' &&
+        (reservation.return_mileage !== null ||
+            reservation.return_fuel_level !== null)
+
+    if (hasPickupData) {
+        inspections.push({
+            id: -1,
+            type: 'pickup',
+            mileage: reservation.pickup_mileage,
+            fuel_level: reservation.pickup_fuel_level,
+            condition_notes: null,
+            areas: {},
+            photos: [],
+            inspector: null,
+            inspected_at: reservation.pickup_datetime,
+        })
+    }
+
+    if (hasReturnData) {
+        inspections.push({
+            id: -2,
+            type: 'return',
+            mileage: reservation.return_mileage,
+            fuel_level: reservation.return_fuel_level,
+            condition_notes: null,
+            areas: {},
+            photos: [],
+            inspector: null,
+            inspected_at: reservation.actual_return_datetime,
+        })
+    }
+
+    return inspections
+}
+
 /**
  * Read-only inspection sheet for a reservation. The list endpoint omits
  * inspections, so the full reservation is fetched whenever the sheet opens.
@@ -299,6 +499,9 @@ const ReservationInspectionsDrawer = ({
         }
     }, [isOpen, reservationId])
 
+    const visibleInspections =
+        inspections.length > 0 ? inspections : fallbackInspections(reservation)
+
     return (
         <Drawer
             isOpen={isOpen}
@@ -308,10 +511,13 @@ const ReservationInspectionsDrawer = ({
         >
             <div className="space-y-4">
                 {reservation && (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                        {reservation.reservation_number} ·{' '}
-                        {reservation.car?.registration_number ?? '—'}
-                    </p>
+                    <>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {reservation.reservation_number} ·{' '}
+                            {reservation.car?.registration_number ?? '—'}
+                        </p>
+                        <ReservationSummary reservation={reservation} />
+                    </>
                 )}
 
                 {loading ? (
@@ -339,9 +545,9 @@ const ReservationInspectionsDrawer = ({
                             </div>
                         ))}
                     </div>
-                ) : inspections.length > 0 ? (
+                ) : visibleInspections.length > 0 ? (
                     <div className="space-y-4">
-                        {inspections.map((inspection) => (
+                        {visibleInspections.map((inspection) => (
                             <InspectionCard
                                 key={inspection.id}
                                 inspection={inspection}

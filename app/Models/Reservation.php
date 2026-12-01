@@ -74,6 +74,12 @@ class Reservation extends Model
             'tax_amount' => 'decimal:2',
             'deposit_amount' => 'decimal:2',
             'franchise_amount' => 'decimal:2',
+            'accident_reported' => 'boolean',
+            'caution_exists' => 'boolean',
+            'caution_returned_amount' => 'decimal:2',
+            'caution_deducted_amount' => 'decimal:2',
+            'franchise_exists' => 'boolean',
+            'franchise_applied_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
     }

@@ -20,8 +20,8 @@ class ReservationInspectionService
     private const PHOTO_DIRECTORY = 'inspections';
 
     /**
-     * A phase with no areas, notes or photos is not an inspection — the
-     * feature is optional, so an empty submission is simply skipped.
+     * Mileage and fuel are part of the snapshot even with no checklist or
+     * photos — a phase is skipped only when it holds no condition data at all.
      *
      * @param  array{condition_notes?: string|null, areas?: array<string, mixed>, photos?: array<int, array{area?: string, file?: UploadedFile|null}>}  $data
      */
@@ -34,18 +34,19 @@ class ReservationInspectionService
         $areas = $this->normaliseAreas($data['areas'] ?? []);
         $notes = $this->normaliseNotes($data['condition_notes'] ?? null);
         $photos = $this->validPhotos($data['photos'] ?? []);
+        $isPickup = $type === ReservationInspectionType::Pickup;
+        $mileage = $isPickup ? $reservation->pickup_mileage : $reservation->return_mileage;
+        $fuelLevel = $isPickup ? $reservation->pickup_fuel_level : $reservation->return_fuel_level;
 
-        if ($areas === [] && $notes === null && $photos === []) {
+        if ($areas === [] && $notes === null && $photos === [] && $mileage === null && $fuelLevel === null) {
             return null;
         }
-
-        $isPickup = $type === ReservationInspectionType::Pickup;
 
         $inspection = $reservation->inspections()->updateOrCreate(
             ['type' => $type->value],
             [
-                'mileage' => $isPickup ? $reservation->pickup_mileage : $reservation->return_mileage,
-                'fuel_level' => $isPickup ? $reservation->pickup_fuel_level : $reservation->return_fuel_level,
+                'mileage' => $mileage,
+                'fuel_level' => $fuelLevel,
                 'condition_notes' => $notes,
                 'areas' => $areas !== [] ? $areas : null,
                 'inspected_by' => $actor?->id,

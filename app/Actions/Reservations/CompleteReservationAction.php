@@ -22,6 +22,8 @@ class CompleteReservationAction
 
     private const LATE_RETURN_REASON = 'Returned after the grace period — extra calendar days charged.';
 
+    private const SETTLEMENT_REASON = 'Return settled at drop-off.';
+
     public function __construct(
         private readonly CarLifecycleService $lifecycle,
         private readonly PricingService $pricing,
@@ -34,7 +36,7 @@ class CompleteReservationAction
      * expected + pricing.late_grace_minutes is recharged for every extra
      * calendar day held, through the same engine as extend/update.
      *
-     * @param  array{return_mileage?: int, return_fuel_level?: int, actual_return_datetime?: string, reported_issues?: string, reason?: string, inspection?: array<string, mixed>}  $data
+     * @param  array{return_mileage?: int, return_fuel_level?: int, actual_return_datetime?: string, reported_issues?: string, reason?: string, accident_reported?: bool, caution_exists?: bool, caution_deducted_amount?: float, franchise_exists?: bool, franchise_applied_amount?: float, inspection?: array<string, mixed>}  $data
      */
     public function handle(Reservation $reservation, User $actor, array $data = []): Reservation
     {
@@ -60,12 +62,105 @@ class CompleteReservationAction
                     $fresh->reported_issues = $data['reported_issues'];
                 }
 
+                $this->settleReturn($fresh, $actor, $data);
+
                 $this->repriceLateReturn($fresh, $actor);
 
                 $this->lifecycle->onCompleted($car, $fresh, $actor);
 
                 $this->inspections->record($fresh, ReservationInspectionType::Return, $data['inspection'] ?? [], $actor);
             },
+        );
+    }
+
+    /**
+     * Caution and franchise stay outside revenue: a clean return gives the
+     * full caution back, an accident records the confirmed deduction and the
+     * excess applied before the status change is finalized.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function settleReturn(Reservation $reservation, User $actor, array $data): void
+    {
+        $accidentReported = (bool) ($data['accident_reported'] ?? false);
+        $cautionExists = $accidentReported
+            ? (bool) ($data['caution_exists'] ?? false)
+            : (float) $reservation->deposit_amount > 0;
+        $cautionDeducted = $accidentReported && $cautionExists
+            ? round((float) ($data['caution_deducted_amount'] ?? 0), 2)
+            : 0.0;
+        $cautionReturned = $cautionExists
+            ? round(max(0, (float) $reservation->deposit_amount - $cautionDeducted), 2)
+            : 0.0;
+        $franchiseExists = $accidentReported && (bool) ($data['franchise_exists'] ?? false);
+        $franchiseApplied = $franchiseExists
+            ? round((float) ($data['franchise_applied_amount'] ?? 0), 2)
+            : 0.0;
+        $settlementNotes = $accidentReported && ! empty($data['reason'])
+            ? trim((string) $data['reason'])
+            : null;
+
+        $oldValues = [
+            'accident_reported' => (bool) $reservation->getOriginal('accident_reported'),
+            'caution_exists' => (bool) $reservation->getOriginal('caution_exists'),
+            'caution_returned_amount' => number_format((float) $reservation->getOriginal('caution_returned_amount'), 2, '.', ''),
+            'caution_deducted_amount' => number_format((float) $reservation->getOriginal('caution_deducted_amount'), 2, '.', ''),
+            'franchise_exists' => (bool) $reservation->getOriginal('franchise_exists'),
+            'franchise_applied_amount' => number_format((float) $reservation->getOriginal('franchise_applied_amount'), 2, '.', ''),
+            'return_settlement_notes' => $reservation->getOriginal('return_settlement_notes'),
+        ];
+
+        $reservation->accident_reported = $accidentReported;
+        $reservation->caution_exists = $cautionExists;
+        $reservation->caution_returned_amount = $cautionReturned;
+        $reservation->caution_deducted_amount = $cautionDeducted;
+        $reservation->franchise_exists = $franchiseExists;
+        $reservation->franchise_applied_amount = $franchiseApplied;
+        $reservation->return_settlement_notes = $settlementNotes;
+
+        $newValues = [
+            'accident_reported' => $accidentReported,
+            'caution_exists' => $cautionExists,
+            'caution_returned_amount' => number_format($cautionReturned, 2, '.', ''),
+            'caution_deducted_amount' => number_format($cautionDeducted, 2, '.', ''),
+            'franchise_exists' => $franchiseExists,
+            'franchise_applied_amount' => number_format($franchiseApplied, 2, '.', ''),
+            'return_settlement_notes' => $settlementNotes,
+        ];
+
+        $reason = $settlementNotes ?? self::SETTLEMENT_REASON;
+
+        foreach ($newValues as $field => $newValue) {
+            if ($oldValues[$field] === $newValue) {
+                continue;
+            }
+
+            $this->recordChange(
+                $reservation,
+                $field,
+                ReservationChangeType::ReturnSettlement,
+                $oldValues[$field],
+                $newValue,
+                $reason,
+                $actor,
+            );
+        }
+
+        $this->logActivity(
+            module: 'reservations',
+            action: 'return_settled',
+            entity: $reservation,
+            actor: $actor,
+            description: $accidentReported
+                ? sprintf(
+                    'Return settled after accident — caution %s returned, %s deducted; franchise %s applied.',
+                    $newValues['caution_returned_amount'],
+                    $newValues['caution_deducted_amount'],
+                    $newValues['franchise_applied_amount'],
+                )
+                : sprintf('Return settled — caution %s returned in full.', $newValues['caution_returned_amount']),
+            oldValues: $oldValues,
+            newValues: $newValues,
         );
     }
 

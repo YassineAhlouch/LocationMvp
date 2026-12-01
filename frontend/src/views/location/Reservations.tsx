@@ -11,6 +11,7 @@ import Avatar from '@/components/ui/Avatar'
 import Dialog from '@/components/ui/Dialog'
 import Select from '@/components/ui/Select'
 import Input from '@/components/ui/Input'
+import Switcher from '@/components/ui/Switcher'
 import Pagination from '@/components/ui/Pagination'
 import Tabs from '@/components/ui/Tabs'
 import Dropdown from '@/components/ui/Dropdown'
@@ -494,16 +495,26 @@ const CompleteDialog = ({
     const [mileage, setMileage] = useState('')
     const [fuel, setFuel] = useState('')
     const [issues, setIssues] = useState('')
+    const [accidentReported, setAccidentReported] = useState(false)
+    const [cautionExists, setCautionExists] = useState(false)
+    const [cautionDeducted, setCautionDeducted] = useState('0')
+    const [franchiseExists, setFranchiseExists] = useState(false)
+    const [franchiseApplied, setFranchiseApplied] = useState('0')
+    const [settlementReason, setSettlementReason] = useState('')
     const [submitting, setSubmitting] = useState(false)
     const inspectionRef = useRef<CarInspectionHandle>(null)
 
     useEffect(() => {
-        if (!reservation) {
-            setMileage('')
-            setFuel('')
-            setIssues('')
-            inspectionRef.current?.reset()
-        }
+        setMileage('')
+        setFuel('')
+        setIssues('')
+        setAccidentReported(false)
+        setCautionExists(Number(reservation?.deposit_amount ?? 0) > 0)
+        setCautionDeducted('0')
+        setFranchiseExists(false)
+        setFranchiseApplied('0')
+        setSettlementReason('')
+        inspectionRef.current?.reset()
     }, [reservation])
 
     const handleComplete = async () => {
@@ -521,6 +532,14 @@ const CompleteDialog = ({
             }
             if (issues.trim()) {
                 formData.append('reported_issues', issues.trim())
+            }
+            formData.append('accident_reported', accidentReported ? '1' : '0')
+            formData.append('caution_exists', cautionExists ? '1' : '0')
+            formData.append('caution_deducted_amount', cautionDeducted.trim() || '0')
+            formData.append('franchise_exists', franchiseExists ? '1' : '0')
+            formData.append('franchise_applied_amount', franchiseApplied.trim() || '0')
+            if (settlementReason.trim()) {
+                formData.append('reason', settlementReason.trim())
             }
             inspectionRef.current?.appendTo(formData)
             await apiCompleteReservation(reservation.id, formData)
@@ -581,6 +600,70 @@ const CompleteDialog = ({
                         onChange={(e) => setIssues(e.target.value)}
                     />
                 </FormItem>
+
+                <FormItem label={t('reservations.dialogs.accidentReported', 'Accident occurred during the rental')}>
+                    <Switcher checked={accidentReported} onChange={setAccidentReported} />
+                </FormItem>
+
+                {!accidentReported ? (
+                    <p className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+                        {t('reservations.dialogs.cautionReturnedFull', {
+                            amount: money(reservation?.deposit_amount ?? 0),
+                            defaultValue: 'Caution returned in full: {{amount}}',
+                        })}
+                    </p>
+                ) : (
+                    <div className="grid gap-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+                        <p className="text-sm text-gray-400">
+                            {t('reservations.dialogs.accidentSettlementDesc', 'Confirm the caution and the insurance excess, then record what was applied or deducted.')}
+                        </p>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <FormItem label={t('reservations.dialogs.cautionExists', 'Caution exists')}>
+                                <Switcher checked={cautionExists} onChange={setCautionExists} />
+                            </FormItem>
+                            {cautionExists && (
+                                <FormItem label={t('reservations.dialogs.cautionDeducted', 'Amount deducted from caution')}>
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        max={reservation?.deposit_amount ?? 0}
+                                        step="0.01"
+                                        value={cautionDeducted}
+                                        onChange={(e) => setCautionDeducted(e.target.value)}
+                                    />
+                                </FormItem>
+                            )}
+                            <FormItem label={t('reservations.dialogs.franchiseExists', 'Insurance excess exists')}>
+                                <Switcher checked={franchiseExists} onChange={setFranchiseExists} />
+                            </FormItem>
+                            {franchiseExists && (
+                                <FormItem label={t('reservations.dialogs.franchiseApplied', 'Franchise amount applied')}>
+                                    <Input
+                                        type="number"
+                                        min={0}
+                                        step="0.01"
+                                        value={franchiseApplied}
+                                        onChange={(e) => setFranchiseApplied(e.target.value)}
+                                    />
+                                </FormItem>
+                            )}
+                        </div>
+                        <FormItem label={t('reservations.dialogs.reasonRequired', 'Reason (required)')}>
+                            <Input
+                                textArea
+                                placeholder={t('reservations.dialogs.settlementReasonPlaceholder', 'e.g. Rear bumper damage — deducted from caution')}
+                                value={settlementReason}
+                                onChange={(e) => setSettlementReason(e.target.value)}
+                            />
+                        </FormItem>
+                        <p className="text-sm text-gray-400">
+                            {t('reservations.dialogs.cautionReturnedNet', {
+                                amount: money(Math.max(0, Number(reservation?.deposit_amount ?? 0) - (cautionExists ? Number(cautionDeducted) || 0 : 0))),
+                                defaultValue: 'Caution returned: {{amount}}',
+                            })}
+                        </p>
+                    </div>
+                )}
 
                 <div className="mt-4 border-t border-gray-100 pt-4 dark:border-gray-700">
                     <CarInspection ref={inspectionRef} type="return" />
@@ -787,6 +870,48 @@ const ExpandableReservationDetails = ({
                                     {money(reservation.franchise_amount)}
                                 </span>
                             </div>
+                            {(reservation.status === 'completed' || reservation.accident_reported) && (
+                                <div className="grid gap-1 border-t border-gray-100 pt-3 text-sm dark:border-gray-700">
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-gray-400">
+                                            {t('reservations.dialogs.accidentReported', 'Accident occurred during the rental')}
+                                        </span>
+                                        <span className="font-medium heading-text">
+                                            {reservation.accident_reported
+                                                ? t('activity.yes', 'Yes')
+                                                : t('activity.no', 'No')}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-gray-400">
+                                            {t('reservations.dialogs.cautionReturned', 'Caution returned')}
+                                        </span>
+                                        <span className="font-medium heading-text">
+                                            {money(reservation.caution_returned_amount ?? 0)}
+                                        </span>
+                                    </div>
+                                    {Boolean(reservation.caution_deducted_amount) && (
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-gray-400">
+                                                {t('reservations.dialogs.cautionDeducted', 'Amount deducted from caution')}
+                                            </span>
+                                            <span className="font-medium heading-text">
+                                                {money(reservation.caution_deducted_amount ?? 0)}
+                                            </span>
+                                        </div>
+                                    )}
+                                    {Boolean(reservation.franchise_applied_amount) && (
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-gray-400">
+                                                {t('reservations.dialogs.franchiseApplied', 'Franchise amount applied')}
+                                            </span>
+                                            <span className="font-medium heading-text">
+                                                {money(reservation.franchise_applied_amount ?? 0)}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                             <div className="border-t border-gray-200 dark:border-gray-600 pt-3">
                                 <div className="flex justify-between items-center">
                                     <span className="text-base font-semibold heading-text">

@@ -492,6 +492,14 @@ export type Reservation = {
     }>
     remarks: string | null
     reported_issues: string | null
+    /** Drop-off settlement: held amounts only, never part of total_amount. */
+    accident_reported?: boolean
+    caution_exists?: boolean
+    caution_returned_amount?: number
+    caution_deducted_amount?: number
+    franchise_exists?: boolean
+    franchise_applied_amount?: number
+    return_settlement_notes?: string | null
     /** Car condition snapshots; the pickup is taken on activation, the return on completion. */
     inspections?: ReservationInspection[]
     created_by?: { id: number; first_name: string; last_name: string } | null
@@ -577,6 +585,7 @@ export type ReservationChangeType =
     | 'manual_edit'
     | 'pricing_update'
     | 'payment'
+    | 'return_settlement'
 
 /** Append-only audit entry for a reservation (app/Resources/ReservationChangeResource). */
 export type ReservationChange = {

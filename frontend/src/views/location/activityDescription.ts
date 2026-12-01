@@ -34,6 +34,9 @@ const AMOUNT_FIELDS = new Set([
     'discount_amount',
     'deposit_amount',
     'franchise_amount',
+    'caution_returned_amount',
+    'caution_deducted_amount',
+    'franchise_applied_amount',
     'total_amount',
     'amount',
     'paid_amount',
@@ -187,7 +190,7 @@ const formatValue = (
 
     const raw = String(value)
 
-    if (field === 'is_active') {
+    if (['is_active', 'accident_reported', 'caution_exists', 'franchise_exists'].includes(field)) {
         return ['1', 'true'].includes(raw.toLowerCase())
             ? t('activity.yes', 'Yes')
             : t('activity.no', 'No')

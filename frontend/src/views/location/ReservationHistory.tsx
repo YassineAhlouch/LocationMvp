@@ -42,6 +42,7 @@ export const changeTypeMeta: Record<ReservationChangeType, ChangeTypeMeta> = {
     manual_edit: { label: 'Manual edit', tone: 'default', Icon: LiPenTool },
     pricing_update: { label: 'Pricing update', tone: 'warning', Icon: LiTag },
     payment: { label: 'Payment', tone: 'success', Icon: LiBank },
+    return_settlement: { label: 'Return settlement', tone: 'success', Icon: LiMoneyChange },
 }
 
 /** Fallback for change types added on the backend after this build. */
@@ -69,6 +70,12 @@ export const fieldLabels: Record<string, string> = {
     paid_amount: 'Paid amount',
     payment_status: 'Payment status',
     total_amount: 'Total',
+    accident_reported: 'Accident reported',
+    caution_exists: 'Caution exists',
+    caution_returned_amount: 'Caution returned',
+    caution_deducted_amount: 'Caution deducted',
+    franchise_exists: 'Franchise exists',
+    franchise_applied_amount: 'Franchise applied',
 }
 
 export const formatValue = (

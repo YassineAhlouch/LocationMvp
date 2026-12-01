@@ -76,6 +76,14 @@ class ReservationResource extends JsonResource
             'remarks' => $this->remarks,
             'reported_issues' => $this->reported_issues,
 
+            'accident_reported' => (bool) $this->accident_reported,
+            'caution_exists' => (bool) $this->caution_exists,
+            'caution_returned_amount' => (float) $this->caution_returned_amount,
+            'caution_deducted_amount' => (float) $this->caution_deducted_amount,
+            'franchise_exists' => (bool) $this->franchise_exists,
+            'franchise_applied_amount' => (float) $this->franchise_applied_amount,
+            'return_settlement_notes' => $this->return_settlement_notes,
+
             'changes' => ReservationChangeResource::collection(
                 $this->whenLoaded('changes', fn () => $this->resource->changes),
             ),

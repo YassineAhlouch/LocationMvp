@@ -143,7 +143,7 @@ class ReservationInspectionTest extends TestCase
         $this->assertCount(1, $inspection->photos);
     }
 
-    public function test_transitions_without_an_inspection_store_nothing(): void
+    public function test_mileage_without_photos_still_creates_a_visible_inspection(): void
     {
         $actor = $this->actor(['reservations.*']);
         $reservation = $this->reservation(ReservationStatus::Confirmed);
@@ -151,7 +151,39 @@ class ReservationInspectionTest extends TestCase
         $this->actingAs($actor, 'sanctum')
             ->postJson("/api/v1/reservations/{$reservation->id}/activate", [
                 'pickup_mileage' => 50000,
+                'pickup_fuel_level' => 65,
             ])
+            ->assertOk();
+
+        $inspection = ReservationInspection::query()
+            ->where('reservation_id', $reservation->id)
+            ->where('type', 'pickup')
+            ->first();
+
+        $this->assertNotNull($inspection);
+        $this->assertSame(50000, $inspection->mileage);
+        $this->assertSame(65, $inspection->fuel_level);
+        $this->assertNull($inspection->areas);
+        $this->assertCount(0, $inspection->photos);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}")
+            ->assertOk()
+            ->assertJsonPath('inspections.0.mileage', 50000)
+            ->assertJsonPath('inspections.0.fuel_level', 65);
+    }
+
+    public function test_transitions_with_no_condition_data_store_nothing(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $reservation = $this->reservation(ReservationStatus::Confirmed);
+        $reservation->forceFill([
+            'pickup_mileage' => null,
+            'pickup_fuel_level' => null,
+        ])->save();
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson("/api/v1/reservations/{$reservation->id}/activate", [])
             ->assertOk();
 
         $this->assertDatabaseCount('reservation_inspections', 0);

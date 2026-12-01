@@ -12,4 +12,5 @@ enum ReservationChangeType: string
     case ManualEdit = 'manual_edit';
     case PricingUpdate = 'pricing_update';
     case Payment = 'payment';
+    case ReturnSettlement = 'return_settlement';
 }
