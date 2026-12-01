@@ -24,6 +24,8 @@ class CompleteReservationAction
 
     private const SETTLEMENT_REASON = 'Return settled at drop-off.';
 
+    private const EXCESS_MILEAGE_REASON = 'Returned above the included mileage allowance — extra kilometres charged.';
+
     public function __construct(
         private readonly CarLifecycleService $lifecycle,
         private readonly PricingService $pricing,
@@ -34,7 +36,8 @@ class CompleteReservationAction
      * active → completed; the car becomes available, or maintenance when the
      * return mileage reaches its next-service threshold. A return later than
      * expected + pricing.late_grace_minutes is recharged for every extra
-     * calendar day held, through the same engine as extend/update.
+     * calendar day held, through the same engine as extend/update. Kilometres
+     * beyond the reservation allowance are billed at its per-km rate.
      *
      * @param  array{return_mileage?: int, return_fuel_level?: int, actual_return_datetime?: string, reported_issues?: string, reason?: string, accident_reported?: bool, caution_exists?: bool, caution_deducted_amount?: float, franchise_exists?: bool, franchise_applied_amount?: float, inspection?: array<string, mixed>}  $data
      */
@@ -65,6 +68,8 @@ class CompleteReservationAction
                 $this->settleReturn($fresh, $actor, $data);
 
                 $this->repriceLateReturn($fresh, $actor);
+
+                $this->chargeExcessMileage($fresh, $actor);
 
                 $this->lifecycle->onCompleted($car, $fresh, $actor);
 
@@ -161,6 +166,55 @@ class CompleteReservationAction
                 : sprintf('Return settled — caution %s returned in full.', $newValues['caution_returned_amount']),
             oldValues: $oldValues,
             newValues: $newValues,
+        );
+    }
+
+    /**
+     * The allowance and rate are agreed when the reservation is booked. Once
+     * the odometer is read at drop-off, every kilometre beyond the allowance
+     * is billed at that rate and folded into the final total. A zero allowance
+     * or rate leaves older bookings untouched.
+     */
+    private function chargeExcessMileage(Reservation $reservation, User $actor): void
+    {
+        $allowance = (int) $reservation->max_mileage;
+        $rate = (float) $reservation->price_per_additional_km;
+        $excessKm = $reservation->excessMileage();
+
+        if ($excessKm === 0) {
+            return;
+        }
+
+        $charge = $reservation->excessMileageCharge();
+        $oldTotal = (float) $reservation->total_amount;
+        $newTotal = round($oldTotal + $charge, 2);
+
+        $reservation->total_amount = $newTotal;
+
+        $this->recordChange(
+            $reservation,
+            'total_amount',
+            ReservationChangeType::PricingUpdate,
+            number_format($oldTotal, 2, '.', ''),
+            number_format($newTotal, 2, '.', ''),
+            self::EXCESS_MILEAGE_REASON,
+            $actor,
+        );
+
+        $this->logActivity(
+            module: 'reservations',
+            action: 'excess_mileage_charged',
+            entity: $reservation,
+            actor: $actor,
+            description: sprintf(
+                'Excess mileage charged — %d km beyond the %d km allowance at %s MAD/km; total +%s.',
+                $excessKm,
+                $allowance,
+                number_format($rate, 2, '.', ''),
+                number_format($charge, 2, '.', ''),
+            ),
+            oldValues: ['total_amount' => number_format($oldTotal, 2, '.', '')],
+            newValues: ['total_amount' => number_format($newTotal, 2, '.', '')],
         );
     }
 

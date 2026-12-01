@@ -35,6 +35,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'actual_return_datetime',
     'pickup_mileage',
     'return_mileage',
+    'max_mileage',
+    'price_per_additional_km',
     'pickup_fuel_level',
     'return_fuel_level',
     'daily_rate',
@@ -65,6 +67,8 @@ class Reservation extends Model
             'actual_return_datetime' => 'datetime',
             'pickup_mileage' => 'integer',
             'return_mileage' => 'integer',
+            'max_mileage' => 'integer',
+            'price_per_additional_km' => 'decimal:2',
             'pickup_fuel_level' => 'integer',
             'return_fuel_level' => 'integer',
             'rental_days' => 'integer',
@@ -82,6 +86,28 @@ class Reservation extends Model
             'franchise_applied_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Kilometres driven beyond the agreed allowance. Zero when the allowance
+     * is not configured, the rate is disabled, or an odometer reading is
+     * missing — older reservations therefore keep their original total.
+     */
+    public function excessMileage(): int
+    {
+        if ((int) $this->max_mileage <= 0
+            || (float) $this->price_per_additional_km <= 0
+            || $this->pickup_mileage === null
+            || $this->return_mileage === null) {
+            return 0;
+        }
+
+        return max(0, (int) $this->return_mileage - (int) $this->pickup_mileage - (int) $this->max_mileage);
+    }
+
+    public function excessMileageCharge(): float
+    {
+        return round($this->excessMileage() * (float) $this->price_per_additional_km, 2);
     }
 
     public function car(): BelongsTo

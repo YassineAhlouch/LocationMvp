@@ -63,6 +63,10 @@ class ReservationResource extends JsonResource
             'tax_amount' => (float) $this->tax_amount,
             'deposit_amount' => (float) $this->deposit_amount,
             'franchise_amount' => (float) $this->franchise_amount,
+            'max_mileage' => (int) $this->max_mileage,
+            'price_per_additional_km' => (float) $this->price_per_additional_km,
+            'excess_mileage' => $this->excessMileage(),
+            'excess_mileage_charge' => $this->excessMileageCharge(),
             'total_amount' => (float) $this->total_amount,
 
             'extras' => $this->whenLoaded('extras', fn () => $this->extras->map(fn ($extra) => [

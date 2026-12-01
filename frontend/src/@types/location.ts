@@ -482,6 +482,10 @@ export type Reservation = {
     tax_amount: number
     deposit_amount: number
     franchise_amount: number
+    max_mileage: number
+    price_per_additional_km: number
+    excess_mileage: number
+    excess_mileage_charge: number
     total_amount: number
     extras?: Array<{
         name: string
@@ -622,6 +626,8 @@ export type ReservationPayload = {
     discount_reason?: string | null
     deposit_amount?: number | null
     franchise_amount?: number | null
+    max_mileage?: number | null
+    price_per_additional_km?: number | null
     remarks?: string | null
     /**
      * Lifecycle status. On create only the startup statuses (pending default,

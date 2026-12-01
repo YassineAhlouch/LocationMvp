@@ -95,6 +95,8 @@ type ReservationFormValues = {
     discount_amount?: string
     deposit_amount?: string
     franchise_amount?: string
+    max_mileage?: string
+    price_per_additional_km?: string
     /** Lifecycle status; create shows startup choices only, edit allows moves. */
     status?: ReservationStatus
     /** Reason captured when moving to cancelled from the edit form. */
@@ -250,6 +252,8 @@ const reservationFormSectionList: {
             'discount_amount',
             'deposit_amount',
             'franchise_amount',
+            'max_mileage',
+            'price_per_additional_km',
             'extras',
         ],
     },
@@ -328,6 +332,8 @@ const reservationSchema = (t: Translator) =>
         discount_amount: z.string().optional(),
         deposit_amount: z.string().optional(),
         franchise_amount: z.string().optional(),
+        max_mileage: z.string().optional(),
+        price_per_additional_km: z.string().optional(),
         status: z.enum(['pending', 'confirmed', 'reserved']).optional(),
         extras: z
             .array(
@@ -656,6 +662,14 @@ const buildPayload = (
     if (franchise) {
         payload.franchise_amount = Number(franchise)
     }
+    const maxMileage = values.max_mileage?.trim()
+    if (maxMileage) {
+        payload.max_mileage = Number(maxMileage)
+    }
+    const pricePerKm = values.price_per_additional_km?.trim()
+    if (pricePerKm) {
+        payload.price_per_additional_km = Number(pricePerKm)
+    }
 
     const extras = (values.extras ?? []).filter(
         (row) => row.name?.trim() !== '',
@@ -746,6 +760,10 @@ const defaultsFor = (
             : '',
         franchise_amount: reservation?.franchise_amount
             ? String(reservation.franchise_amount)
+            : '0',
+        max_mileage: reservation?.max_mileage ? String(reservation.max_mileage) : '0',
+        price_per_additional_km: reservation?.price_per_additional_km
+            ? String(reservation.price_per_additional_km)
             : '0',
         status: reservation?.status ?? 'pending',
         status_reason: '',
@@ -2048,6 +2066,43 @@ const ReservationForm = ({
                             <Input
                                 type="number"
                                 step="0.01"
+                                placeholder="0"
+                                {...field}
+                            />
+                        )}
+                    />
+                </FormItem>
+                <FormItem
+                    label={t('reservations.form.maxMileage', 'Maximum mileage (km)')}
+                >
+                    <Controller
+                        name="max_mileage"
+                        control={control}
+                        render={({ field }) => (
+                            <Input
+                                type="number"
+                                step="1"
+                                min="0"
+                                placeholder="0"
+                                {...field}
+                            />
+                        )}
+                    />
+                </FormItem>
+                <FormItem
+                    label={`${t(
+                        'reservations.form.pricePerAdditionalKm',
+                        'Price per additional kilometer',
+                    )} (${currencyCode()}/km)`}
+                >
+                    <Controller
+                        name="price_per_additional_km"
+                        control={control}
+                        render={({ field }) => (
+                            <Input
+                                type="number"
+                                step="0.01"
+                                min="0"
                                 placeholder="0"
                                 {...field}
                             />

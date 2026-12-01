@@ -46,6 +46,8 @@ class UpdateReservationAction
         'discount_reason',
         'deposit_amount',
         'franchise_amount',
+        'max_mileage',
+        'price_per_additional_km',
         'remarks',
     ];
 

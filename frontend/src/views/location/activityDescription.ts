@@ -34,6 +34,7 @@ const AMOUNT_FIELDS = new Set([
     'discount_amount',
     'deposit_amount',
     'franchise_amount',
+    'price_per_additional_km',
     'caution_returned_amount',
     'caution_deducted_amount',
     'franchise_applied_amount',

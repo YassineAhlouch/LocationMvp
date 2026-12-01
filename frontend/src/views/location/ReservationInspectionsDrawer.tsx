@@ -300,6 +300,48 @@ const ReservationSummary = ({
                 />
             </div>
 
+            {((reservation.max_mileage ?? 0) > 0 ||
+                (reservation.price_per_additional_km ?? 0) > 0) && (
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                    {(reservation.max_mileage ?? 0) > 0 && (
+                        <DetailRow
+                            label={t(
+                                'reservations.form.maxMileage',
+                                'Maximum mileage (km)',
+                            )}
+                            value={`${reservation.max_mileage} km`}
+                        />
+                    )}
+                    {(reservation.price_per_additional_km ?? 0) > 0 && (
+                        <DetailRow
+                            label={`${t(
+                                'reservations.form.pricePerAdditionalKm',
+                                'Price per additional kilometer',
+                            )} (${currency}/km)`}
+                            value={money(reservation.price_per_additional_km)}
+                        />
+                    )}
+                    {(reservation.excess_mileage ?? 0) > 0 && (
+                        <DetailRow
+                            label={t(
+                                'reservations.inspections.exceededMileage',
+                                'Exceeded mileage (km)',
+                            )}
+                            value={`${reservation.excess_mileage} km`}
+                        />
+                    )}
+                    {(reservation.excess_mileage_charge ?? 0) > 0 && (
+                        <DetailRow
+                            label={t(
+                                'reservations.inspections.excessMileageCharge',
+                                'Extra mileage charge',
+                            )}
+                            value={money(reservation.excess_mileage_charge)}
+                        />
+                    )}
+                </div>
+            )}
+
             <div className="mt-3 border-t border-gray-200 pt-3 dark:border-gray-600">
                 <DetailRow
                     label={t('reservations.inspections.returnState', 'Return state')}

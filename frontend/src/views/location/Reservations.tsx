@@ -504,6 +504,18 @@ const CompleteDialog = ({
     const [submitting, setSubmitting] = useState(false)
     const inspectionRef = useRef<CarInspectionHandle>(null)
 
+    const allowance = reservation?.max_mileage ?? 0
+    const additionalRate = reservation?.price_per_additional_km ?? 0
+    const returnMileage = Number(mileage)
+    const hasReturnMileage = mileage.trim() !== '' && Number.isFinite(returnMileage)
+    const extraKm =
+        allowance > 0 &&
+        additionalRate > 0 &&
+        hasReturnMileage &&
+        reservation?.pickup_mileage != null
+            ? Math.max(0, returnMileage - reservation.pickup_mileage - allowance)
+            : 0
+
     useEffect(() => {
         setMileage('')
         setFuel('')
@@ -592,6 +604,15 @@ const CompleteDialog = ({
                         />
                     </FormItem>
                 </div>
+                {allowance > 0 && additionalRate > 0 && (
+                    <p className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+                        {t('reservations.dialogs.excessMileagePreview', {
+                            km: extraKm,
+                            amount: money(extraKm * additionalRate),
+                            defaultValue: 'Extra mileage: {{km}} km · charge: {{amount}}',
+                        })}
+                    </p>
+                )}
                 <FormItem label={t('reservations.dialogs.reportedIssues', 'Reported issues')}>
                     <Input
                         textArea
@@ -870,6 +891,29 @@ const ExpandableReservationDetails = ({
                                     {money(reservation.franchise_amount)}
                                 </span>
                             </div>
+                            {(reservation.max_mileage ?? 0) > 0 && (
+                                <div className="flex justify-between items-center">
+                                    <span className="font-medium">
+                                        {t('reservations.form.maxMileage', 'Maximum mileage (km)')}
+                                    </span>
+                                    <span className="font-medium heading-text">
+                                        {reservation.max_mileage} km
+                                    </span>
+                                </div>
+                            )}
+                            {(reservation.price_per_additional_km ?? 0) > 0 && (
+                                <div className="flex justify-between items-center">
+                                    <span className="font-medium">
+                                        {t(
+                                            'reservations.form.pricePerAdditionalKm',
+                                            'Price per additional kilometer',
+                                        )}
+                                    </span>
+                                    <span className="font-medium heading-text">
+                                        {money(reservation.price_per_additional_km)}/km
+                                    </span>
+                                </div>
+                            )}
                             {(reservation.status === 'completed' || reservation.accident_reported) && (
                                 <div className="grid gap-1 border-t border-gray-100 pt-3 text-sm dark:border-gray-700">
                                     <div className="flex justify-between items-center">

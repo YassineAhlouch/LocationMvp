@@ -61,6 +61,8 @@ export const fieldLabels: Record<string, string> = {
     discount_amount: 'Discount',
     deposit_amount: 'Caution',
     franchise_amount: 'Franchise',
+    max_mileage: 'Maximum mileage (km)',
+    price_per_additional_km: 'Price per additional km',
     car_id: 'Car',
     primary_client_id: 'Primary client',
     secondary_client_id: 'Secondary client',

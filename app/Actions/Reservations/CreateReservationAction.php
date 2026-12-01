@@ -88,6 +88,8 @@ class CreateReservationAction
                 'discount_reason' => $data['discount_reason'] ?? null,
                 'deposit_amount' => $data['deposit_amount'] ?? 0,
                 'franchise_amount' => $data['franchise_amount'] ?? $car->franchise_amount,
+                'max_mileage' => $data['max_mileage'] ?? 0,
+                'price_per_additional_km' => $data['price_per_additional_km'] ?? 0,
                 'remarks' => $data['remarks'] ?? null,
                 'created_by' => $actor->id,
             ]);

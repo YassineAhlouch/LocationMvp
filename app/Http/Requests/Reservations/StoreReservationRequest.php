@@ -55,6 +55,8 @@ class StoreReservationRequest extends FormRequest
             'discount_reason' => ['nullable', 'string', 'max:255'],
             'deposit_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'franchise_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
+            'max_mileage' => ['sometimes', 'integer', 'min:0', 'max:2000000'],
+            'price_per_additional_km' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'remarks' => ['nullable', 'string', 'max:5000'],
 
             // Startup status: the state machine owns the rest. `confirmed`
