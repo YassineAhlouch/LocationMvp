@@ -49,7 +49,7 @@ class ReservationQueryService
     {
         return Reservation::query()
             ->with([
-                'car:id,registration_number,daily_price',
+                'car:id,registration_number,daily_price,current_mileage',
                 'primaryClient:id,first_name,last_name,phone',
                 'secondaryClient:id,first_name,last_name,phone',
                 'createdBy:id,first_name,last_name',

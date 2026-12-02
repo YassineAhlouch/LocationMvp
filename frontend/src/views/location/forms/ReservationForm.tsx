@@ -1672,6 +1672,14 @@ const ReservationForm = ({
                                     field.onChange(option?.value)
                                     if (option && !isEditing) {
                                         setValue(
+                                            'daily_rate',
+                                            String(
+                                                carPrices.current.get(
+                                                    option.value,
+                                                ) ?? 0,
+                                            ),
+                                        )
+                                        setValue(
                                             'franchise_amount',
                                             String(
                                                 carFranchises.current.get(

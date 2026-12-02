@@ -24,6 +24,7 @@ class ReservationResource extends JsonResource
                 'id' => $this->car?->id,
                 'registration_number' => $this->car?->registration_number,
                 'daily_price' => $this->car !== null ? (float) $this->car->daily_price : null,
+                'current_mileage' => $this->car?->current_mileage,
             ],
             'primary_client' => $this->clientSummary($this->primaryClient),
             'secondary_client' => $this->clientSummary($this->secondaryClient),

@@ -56,6 +56,7 @@ class ReservationExcessMileageTest extends TestCase
         $car = Car::factory()->create([
             'agency_id' => $this->agency->id,
             'daily_price' => 300,
+            'current_mileage' => 50000,
             'status' => CarStatus::Rented,
         ]);
 
@@ -125,6 +126,17 @@ class ReservationExcessMileageTest extends TestCase
                 'new_value' => $newValue,
             ]);
         }
+    }
+
+    public function test_reservation_list_exposes_car_current_mileage_for_activate_dialog(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $this->activeReservation($actor);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson('/api/v1/reservations')
+            ->assertOk()
+            ->assertJsonPath('data.0.car.current_mileage', 50000);
     }
 
     public function test_return_above_allowance_adds_the_extra_kilometre_charge_to_the_total(): void

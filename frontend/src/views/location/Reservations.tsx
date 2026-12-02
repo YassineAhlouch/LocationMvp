@@ -388,11 +388,10 @@ const ActivateDialog = ({
     const inspectionRef = useRef<CarInspectionHandle>(null)
 
     useEffect(() => {
-        if (!reservation) {
-            setMileage('')
-            setFuel('')
-            inspectionRef.current?.reset()
-        }
+        const currentMileage = reservation?.car?.current_mileage
+        setMileage(currentMileage != null ? String(currentMileage) : '')
+        setFuel('')
+        inspectionRef.current?.reset()
     }, [reservation])
 
     const handleActivate = async () => {

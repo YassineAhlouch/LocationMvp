@@ -440,6 +440,7 @@ export type Reservation = {
         id: number
         registration_number: string
         daily_price: number | null
+        current_mileage: number | null
     } | null
     primary_client: {
         id: number
