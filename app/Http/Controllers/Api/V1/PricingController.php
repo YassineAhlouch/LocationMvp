@@ -30,6 +30,11 @@ class PricingController extends Controller
             ? (float) $validated['daily_rate']
             : (float) $car->daily_price;
 
+        $agency = $car->agency;
+        $taxRate = isset($validated['tax_rate'])
+            ? (float) $validated['tax_rate']
+            : (float) ($agency?->default_tax_rate ?? config('pricing.tax_rate', 0));
+
         $quote = $pricing->quote(
             $pickup,
             $return,
@@ -37,6 +42,7 @@ class PricingController extends Controller
             $this->extrasLines($validated['extras'] ?? []),
             (float) ($validated['discount_amount'] ?? 0),
             (int) $car->agency_id,
+            $taxRate,
         );
 
         return response()->json(array_merge([
@@ -45,9 +51,9 @@ class PricingController extends Controller
             'expected_return_datetime' => $return->toIso8601String(),
             'base_daily_price' => (float) $car->daily_price,
             'daily_rate' => $dailyRate,
-            'deposit_amount' => (float) ($validated['deposit_amount'] ?? 0),
-            'franchise_amount' => (float) ($validated['franchise_amount'] ?? $car->franchise_amount),
-            'tax_rate' => (float) config('pricing.tax_rate'),
+            'deposit_amount' => (float) ($validated['deposit_amount'] ?? $agency?->default_deposit_amount ?? 0),
+            'franchise_amount' => (float) ($validated['franchise_amount'] ?? $agency?->default_franchise_amount ?? $car->franchise_amount),
+            'tax_rate' => $quote['tax_rate'],
             'currency' => config('pricing.currency'),
         ], $quote));
     }

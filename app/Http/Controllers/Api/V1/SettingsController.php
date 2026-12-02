@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\UpdateAgencyCurrencyRequest;
+use App\Http\Requests\Settings\UpdateAgencyRentalSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencyTemplateRequest;
 use App\Http\Resources\AgencyResource;
 use App\Http\Resources\CurrencyResource;
@@ -90,6 +91,43 @@ class SettingsController extends Controller
                 ['currency' => Currency::find($newCurrencyId)?->code],
             );
         }
+
+        return response()->json(
+            (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
+        );
+    }
+
+    /**
+     * Rental defaults copied into every new booking. They are snapshots, so
+     * changing them here never reprices reservations that already exist.
+     */
+    public function updateRentalSettings(UpdateAgencyRentalSettingsRequest $request): JsonResponse
+    {
+        $agency = $request->user()->agency;
+
+        abort_if($agency === null, 404, 'No agency is associated with this account.');
+
+        $fields = [
+            'default_tax_rate',
+            'default_deposit_amount',
+            'default_franchise_amount',
+            'default_max_mileage',
+            'default_price_per_additional_km',
+        ];
+
+        $old = $agency->only($fields);
+
+        $agency->update($request->validated());
+
+        $this->logActivity(
+            'settings',
+            'updated',
+            $agency,
+            $request->user(),
+            'Rental settings updated',
+            $old,
+            $agency->only($fields),
+        );
 
         return response()->json(
             (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),

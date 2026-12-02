@@ -30,6 +30,13 @@ class AgencyResource extends JsonResource
             'logo' => $this->logo_path,
             'daily_mileage_allowance' => (int) $this->daily_mileage_allowance,
             'extra_mileage_fee_per_km' => (float) $this->extra_mileage_fee_per_km,
+            // Null means "not configured": the booking engine falls back to
+            // the global pricing config or the car's own defaults.
+            'default_tax_rate' => $this->default_tax_rate === null ? null : (float) $this->default_tax_rate,
+            'default_deposit_amount' => $this->default_deposit_amount === null ? null : (float) $this->default_deposit_amount,
+            'default_franchise_amount' => $this->default_franchise_amount === null ? null : (float) $this->default_franchise_amount,
+            'default_max_mileage' => $this->default_max_mileage === null ? null : (int) $this->default_max_mileage,
+            'default_price_per_additional_km' => $this->default_price_per_additional_km === null ? null : (float) $this->default_price_per_additional_km,
             'invoice_template' => $this->invoiceTemplate
                 ? new InvoiceTemplateResource($this->invoiceTemplate)
                 : null,

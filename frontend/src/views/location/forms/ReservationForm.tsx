@@ -30,8 +30,10 @@ import {
     apiGetPayments,
     apiCreatePayment,
     apiQuoteReservation,
+    apiGetAgency,
 } from '@/services/LocationService'
 import type {
+    Agency,
     CarAvailabilityConflict,
     CarStatus,
     Client,
@@ -93,6 +95,7 @@ type ReservationFormValues = {
     expected_return_datetime: string
     daily_rate?: string
     discount_amount?: string
+    tax_rate?: string
     deposit_amount?: string
     franchise_amount?: string
     max_mileage?: string
@@ -250,6 +253,7 @@ const reservationFormSectionList: {
         fields: [
             'daily_rate',
             'discount_amount',
+            'tax_rate',
             'deposit_amount',
             'franchise_amount',
             'max_mileage',
@@ -330,6 +334,7 @@ const reservationSchema = (t: Translator) =>
         return_location: z.string().optional(),
         daily_rate: z.string().optional(),
         discount_amount: z.string().optional(),
+        tax_rate: z.string().optional(),
         deposit_amount: z.string().optional(),
         franchise_amount: z.string().optional(),
         max_mileage: z.string().optional(),
@@ -654,6 +659,11 @@ const buildPayload = (
     if (discount) {
         payload.discount_amount = Number(discount)
     }
+    const taxRate = values.tax_rate?.trim()
+    if (taxRate) {
+        // The input is a percentage; the engine and snapshot store a fraction.
+        payload.tax_rate = Number(taxRate) / 100
+    }
     const deposit = values.deposit_amount?.trim()
     if (deposit) {
         payload.deposit_amount = Number(deposit)
@@ -755,6 +765,10 @@ const defaultsFor = (
         discount_amount: reservation?.discount_amount
             ? String(reservation.discount_amount)
             : '',
+        // Stored as a fraction (0.2); the field is a percentage (20).
+        tax_rate: String(
+            Math.round((reservation?.tax_rate ?? 0.2) * 10000) / 100,
+        ),
         deposit_amount: reservation?.deposit_amount
             ? String(reservation.deposit_amount)
             : '',
@@ -841,6 +855,10 @@ const ReservationForm = ({
     const [quoteFetching, setQuoteFetching] = useState(false)
     const quoteTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
     const quoteSeq = useRef(0)
+
+    // Create mode: agency-level rental defaults used to prefill the form.
+    // Existing reservations keep their own frozen snapshots instead.
+    const [agencyDefaults, setAgencyDefaults] = useState<Agency | null>(null)
 
     // Booking window: car id → the bookings holding it for the dates currently
     // in the form. Empty while the dates are incomplete or every car is free.
@@ -1136,6 +1154,60 @@ const ReservationForm = ({
     }, [isOpen, isEditing, reservation?.id])
 
     useEffect(() => {
+        if (!isOpen || isEditing) {
+            return
+        }
+        let active = true
+        // Drop the previous opening's values so stale defaults never flash.
+        setAgencyDefaults(null)
+        apiGetAgency()
+            .then((agency) => {
+                if (active) {
+                    setAgencyDefaults(agency)
+                }
+            })
+            .catch(() => {
+                if (active) {
+                    setAgencyDefaults(null)
+                }
+            })
+        return () => {
+            active = false
+        }
+    }, [isOpen, isEditing])
+
+    // Apply the agency defaults once they arrive. Only the five rental fields
+    // are touched, so a client/car already picked by the user is preserved.
+    useEffect(() => {
+        if (!isOpen || isEditing || !agencyDefaults) {
+            return
+        }
+        const apply = (
+            field: keyof ReservationFormValues,
+            value: number | null,
+        ) => {
+            if (value != null) {
+                setValue(field, String(value))
+            }
+        }
+        apply('deposit_amount', agencyDefaults.default_deposit_amount)
+        apply('franchise_amount', agencyDefaults.default_franchise_amount)
+        apply('max_mileage', agencyDefaults.default_max_mileage)
+        apply(
+            'price_per_additional_km',
+            agencyDefaults.default_price_per_additional_km,
+        )
+        if (agencyDefaults.default_tax_rate != null) {
+            setValue(
+                'tax_rate',
+                String(
+                    Math.round(agencyDefaults.default_tax_rate * 10000) / 100,
+                ),
+            )
+        }
+    }, [agencyDefaults, isOpen, isEditing, setValue])
+
+    useEffect(() => {
         if (!isOpen) {
             return
         }
@@ -1190,6 +1262,7 @@ const ReservationForm = ({
             setQuoteFetching(true)
             const dailyRate = tripValues.daily_rate?.trim()
             const discount = tripValues.discount_amount?.trim()
+            const taxRate = tripValues.tax_rate?.trim()
             apiQuoteReservation({
                 car_id: carId,
                 pickup_datetime: tripValues.pickup_datetime.replace('T', ' '),
@@ -1199,6 +1272,7 @@ const ReservationForm = ({
                 ),
                 daily_rate: dailyRate ? Number(dailyRate) : undefined,
                 discount_amount: discount ? Number(discount) : undefined,
+                tax_rate: taxRate ? Number(taxRate) / 100 : undefined,
             })
                 .then((res) => {
                     if (seq === quoteSeq.current) {
@@ -1228,6 +1302,7 @@ const ReservationForm = ({
         tripValues.expected_return_datetime,
         tripValues.daily_rate,
         tripValues.discount_amount,
+        tripValues.tax_rate,
     ])
 
     // Booking-window probe: once both dates are set, ask the backend which
@@ -1480,8 +1555,15 @@ const ReservationForm = ({
         )
     }
 
+    // The field shows a percentage; the engine consumes a fraction.
+    const effectiveTaxRate = (): number => {
+        const raw = tripValues.tax_rate?.trim()
+        const percent = raw ? Number(raw) : NaN
+        return Number.isFinite(percent) ? percent / 100 : 0.2
+    }
+
     // Fallback estimate while the engine quote resolves: mirrors the backend
-    // formula (duration discount brackets + 20% tax).
+    // formula (duration discount brackets + the form's tax rate).
     const estimateSubtotal = (): number => {
         const days = rentalDays
         if (days <= 0) {
@@ -1496,7 +1578,8 @@ const ReservationForm = ({
         )
     }
 
-    const estimateTotal = (): number => estimateSubtotal() * 1.2
+    const estimateTotal = (): number =>
+        estimateSubtotal() * (1 + effectiveTaxRate())
 
     const effectiveTotal = quote
         ? quote.total_amount + extrasTotal * (1 + quote.tax_rate)
@@ -1679,14 +1762,22 @@ const ReservationForm = ({
                                                 ) ?? 0,
                                             ),
                                         )
-                                        setValue(
-                                            'franchise_amount',
-                                            String(
-                                                carFranchises.current.get(
-                                                    option.value,
-                                                ) ?? 0,
-                                            ),
-                                        )
+                                        // An explicit agency default wins;
+                                        // the car's own excess is only the
+                                        // fallback when none is configured.
+                                        if (
+                                            agencyDefaults?.default_franchise_amount ==
+                                            null
+                                        ) {
+                                            setValue(
+                                                'franchise_amount',
+                                                String(
+                                                    carFranchises.current.get(
+                                                        option.value,
+                                                    ) ?? 0,
+                                                ),
+                                            )
+                                        }
                                     }
                                 }}
                                 customInputDisplay={carInputDisplay}
@@ -2052,6 +2143,22 @@ const ReservationForm = ({
                         )}
                     />
                 </FormItem>
+                <FormItem label={t('reservations.form.taxRate', 'Tax (%)')}>
+                    <Controller
+                        name="tax_rate"
+                        control={control}
+                        render={({ field }) => (
+                            <Input
+                                type="number"
+                                step="0.01"
+                                min="0"
+                                max="100"
+                                placeholder="20"
+                                {...field}
+                            />
+                        )}
+                    />
+                </FormItem>
                 <FormItem label={`${t('reservations.form.depositMad', 'Caution (security deposit)')} (${currencyCode()})`}>
                     <Controller
                         name="deposit_amount"
@@ -2397,7 +2504,8 @@ const ReservationForm = ({
                             <dt className="text-gray-500 dark:text-gray-400">
                                 {t('reservations.form.taxWithRate', 'Tax ({{rate}}%)', {
                                     rate: Math.round(
-                                        (quote?.tax_rate ?? 0.2) * 100,
+                                        (quote?.tax_rate ?? effectiveTaxRate()) *
+                                            100,
                                     ),
                                 })}
                             </dt>

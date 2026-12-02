@@ -20,6 +20,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'logo_path',
     'daily_mileage_allowance',
     'extra_mileage_fee_per_km',
+    'default_tax_rate',
+    'default_deposit_amount',
+    'default_franchise_amount',
+    'default_max_mileage',
+    'default_price_per_additional_km',
     'invoice_template_id',
     'currency_id',
     'is_active',
@@ -33,6 +38,11 @@ class Agency extends Model
         return [
             'daily_mileage_allowance' => 'integer',
             'extra_mileage_fee_per_km' => 'decimal:2',
+            'default_tax_rate' => 'decimal:4',
+            'default_deposit_amount' => 'decimal:2',
+            'default_franchise_amount' => 'decimal:2',
+            'default_max_mileage' => 'integer',
+            'default_price_per_additional_km' => 'decimal:2',
             'is_active' => 'boolean',
         ];
     }

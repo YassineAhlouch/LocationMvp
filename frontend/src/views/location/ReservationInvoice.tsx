@@ -635,7 +635,12 @@ const ReservationInvoice = () => {
                                     </div>
                                     <div className="dotted-row">
                                         <span className="line-lbl">
-                                            TVA 20%
+                                            TVA{' '}
+                                            {Math.round(
+                                                (reservation.tax_rate ?? 0) *
+                                                    100,
+                                            )}
+                                            %
                                         </span>
                                         <div className="dotted-fill">{tva}</div>
                                         <span className="dotted-dh">

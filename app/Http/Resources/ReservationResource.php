@@ -61,6 +61,7 @@ class ReservationResource extends JsonResource
             'subtotal' => (float) $this->subtotal,
             'discount_amount' => (float) $this->discount_amount,
             'discount_reason' => $this->discount_reason,
+            'tax_rate' => (float) $this->tax_rate,
             'tax_amount' => (float) $this->tax_amount,
             'deposit_amount' => (float) $this->deposit_amount,
             'franchise_amount' => (float) $this->franchise_amount,

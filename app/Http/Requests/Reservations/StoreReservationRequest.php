@@ -53,6 +53,7 @@ class StoreReservationRequest extends FormRequest
             'daily_rate' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'discount_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'discount_reason' => ['nullable', 'string', 'max:255'],
+            'tax_rate' => ['sometimes', 'numeric', 'min:0', 'max:1'],
             'deposit_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'franchise_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'max_mileage' => ['sometimes', 'integer', 'min:0', 'max:2000000'],

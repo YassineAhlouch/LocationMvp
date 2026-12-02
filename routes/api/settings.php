@@ -28,4 +28,7 @@ Route::middleware('permission:settings.manage')->group(function () {
 
     Route::patch('settings/currency', [SettingsController::class, 'updateCurrency'])
         ->name('settings.currency.update');
+
+    Route::patch('settings/rental', [SettingsController::class, 'updateRentalSettings'])
+        ->name('settings.rental.update');
 });

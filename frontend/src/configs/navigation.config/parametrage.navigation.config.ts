@@ -48,6 +48,22 @@ const parametrageNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
+                key: 'gestion.parametres.location',
+                path: `${APPS_PREFIX_PATH}/parametres/location`,
+                title: 'Rental settings',
+                translateKey: 'nav.gestion.parametresLocation',
+                icon: 'gestionUtilisateurs',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN],
+                meta: {
+                    description: {
+                        translateKey: 'nav.gestion.parametresLocationDesc',
+                        label: 'Defaults for new reservations',
+                    },
+                },
+                subMenu: [],
+            },
+            {
                 key: 'gestion.parametres.factures',
                 path: `${APPS_PREFIX_PATH}/parametres/factures`,
                 title: 'Invoice templates',

@@ -259,6 +259,7 @@ class CompleteReservationAction
             $extras,
             $fresh->discount_amount,
             (int) $fresh->agency_id,
+            (float) $fresh->tax_rate,
         );
 
         $fresh->rental_days = $quote['rental_days'];

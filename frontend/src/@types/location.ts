@@ -480,6 +480,7 @@ export type Reservation = {
     subtotal: number
     discount_amount: number
     discount_reason: string | null
+    tax_rate: number
     tax_amount: number
     deposit_amount: number
     franchise_amount: number
@@ -625,6 +626,7 @@ export type ReservationPayload = {
     daily_rate?: number | null
     discount_amount?: number | null
     discount_reason?: string | null
+    tax_rate?: number | null
     deposit_amount?: number | null
     franchise_amount?: number | null
     max_mileage?: number | null
@@ -695,6 +697,11 @@ export type Agency = {
     logo: string | null
     daily_mileage_allowance: number
     extra_mileage_fee_per_km: number
+    default_tax_rate: number | null
+    default_deposit_amount: number | null
+    default_franchise_amount: number | null
+    default_max_mileage: number | null
+    default_price_per_additional_km: number | null
     invoice_template: InvoiceTemplate
     currency: Currency | null
 }

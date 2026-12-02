@@ -30,6 +30,7 @@ class QuotePricingRequest extends FormRequest
 
             'daily_rate' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'discount_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
+            'tax_rate' => ['sometimes', 'numeric', 'min:0', 'max:1'],
             'deposit_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
             'franchise_amount' => ['sometimes', 'numeric', 'min:0', 'max:99999.99'],
 

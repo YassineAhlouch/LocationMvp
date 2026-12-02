@@ -44,6 +44,7 @@ class UpdateReservationAction
         'daily_rate',
         'discount_amount',
         'discount_reason',
+        'tax_rate',
         'deposit_amount',
         'franchise_amount',
         'max_mileage',
@@ -94,11 +95,21 @@ class UpdateReservationAction
 
             $pricingChanged = $datesChanged || $extrasChanged
                 || array_key_exists('daily_rate', $data)
-                || array_key_exists('discount_amount', $data);
+                || array_key_exists('discount_amount', $data)
+                || array_key_exists('tax_rate', $data);
 
             $dailyRate = (float) ($data['daily_rate'] ?? $fresh->daily_rate);
             $discount = (float) ($data['discount_amount'] ?? $fresh->discount_amount);
-            $quote = $this->pricing->quote($pickup, $return, $dailyRate, $extras, $discount, (int) $fresh->agency_id);
+            $taxRate = (float) ($data['tax_rate'] ?? $fresh->tax_rate);
+            $quote = $this->pricing->quote(
+                $pickup,
+                $return,
+                $dailyRate,
+                $extras,
+                $discount,
+                (int) $fresh->agency_id,
+                $taxRate,
+            );
 
             // Aggregated for a single activity entry: one "edited" event with
             // every moved field beats N entries the auditor must reassemble.
@@ -183,6 +194,7 @@ class UpdateReservationAction
 
                 $fresh->daily_rate = $dailyRate;
                 $fresh->discount_amount = $quote['discount_amount'];
+                $fresh->tax_rate = $taxRate;
                 $fresh->rental_days = $quote['rental_days'];
                 $fresh->subtotal = $quote['subtotal'];
                 $fresh->tax_amount = $quote['tax_amount'];

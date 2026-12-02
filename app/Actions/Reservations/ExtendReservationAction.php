@@ -67,6 +67,7 @@ class ExtendReservationAction
                 $extras,
                 $fresh->discount_amount,
                 (int) $fresh->agency_id,
+                (float) $fresh->tax_rate,
             );
 
             $fresh->expected_return_datetime = $newReturn;

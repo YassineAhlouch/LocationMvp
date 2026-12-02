@@ -410,6 +410,24 @@ export const apiUpdateAgencyCurrency = (currencyId: number) =>
         data: { currency_id: currencyId },
     })
 
+// ---- Settings: rental defaults (admin only) ------------------------------
+
+export const apiUpdateAgencyRentalSettings = (
+    settings: Pick<
+        Agency,
+        | 'default_tax_rate'
+        | 'default_deposit_amount'
+        | 'default_franchise_amount'
+        | 'default_max_mileage'
+        | 'default_price_per_additional_km'
+    >,
+) =>
+    ApiService.fetchDataWithAxios<Agency>({
+        url: '/v1/settings/rental',
+        method: 'patch',
+        data: settings,
+    })
+
 export const apiCreateReservation = (data: ReservationPayload) =>
     ApiService.fetchDataWithAxios<Reservation>({
         url: '/v1/reservations',
@@ -628,6 +646,7 @@ export const apiQuoteReservation = (payload: {
     expected_return_datetime: string
     daily_rate?: number
     discount_amount?: number
+    tax_rate?: number
 }) =>
     ApiService.fetchDataWithAxios<PricingQuote>({
         url: '/v1/pricing/quote',

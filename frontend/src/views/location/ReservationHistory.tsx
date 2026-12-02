@@ -59,6 +59,7 @@ export const fieldLabels: Record<string, string> = {
     actual_return_datetime: 'Actual return',
     daily_rate: 'Daily rate',
     discount_amount: 'Discount',
+    tax_rate: 'Tax rate',
     deposit_amount: 'Caution',
     franchise_amount: 'Franchise',
     max_mileage: 'Maximum mileage (km)',

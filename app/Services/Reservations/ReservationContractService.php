@@ -32,11 +32,22 @@ class ReservationContractService
      */
     public function mileageSummary(Reservation $reservation, ?Agency $agency): array
     {
-        $dailyAllowance = (int) ($agency?->daily_mileage_allowance ?? self::DEFAULT_DAILY_ALLOWANCE_KM);
-        $feePerKm = (float) ($agency?->extra_mileage_fee_per_km ?? self::DEFAULT_FEE_PER_KM);
+        $rentalDays = max(1, (int) $reservation->rental_days);
+
+        // A booking with a frozen mileage allowance uses its own snapshot;
+        // the agency policy is only a fallback for older rows that predate
+        // the allowance columns.
+        if ((int) $reservation->max_mileage > 0) {
+            $allowance = (int) $reservation->max_mileage;
+            $feePerKm = (float) $reservation->price_per_additional_km;
+            $dailyAllowance = (int) ceil($allowance / $rentalDays);
+        } else {
+            $dailyAllowance = (int) ($agency?->daily_mileage_allowance ?? self::DEFAULT_DAILY_ALLOWANCE_KM);
+            $feePerKm = (float) ($agency?->extra_mileage_fee_per_km ?? self::DEFAULT_FEE_PER_KM);
+            $allowance = $rentalDays * $dailyAllowance;
+        }
 
         $distance = $this->distance($reservation);
-        $allowance = (int) $reservation->rental_days * $dailyAllowance;
         $excess = $distance !== null ? max(0, $distance - $allowance) : 0;
 
         return [

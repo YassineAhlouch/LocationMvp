@@ -61,7 +61,24 @@ class CreateReservationAction
 
             $extras = $this->resolveExtras($data['extras'] ?? []);
             $dailyRate = isset($data['daily_rate']) ? (float) $data['daily_rate'] : (float) $car->daily_price;
-            $quote = $this->pricing->quote($pickup, $return, $dailyRate, $extras, (float) ($data['discount_amount'] ?? 0), (int) $car->agency_id);
+
+            // Rental defaults are copied from the agency at booking time. An
+            // explicit value on the request always wins, and every copied
+            // value is frozen on the reservation row below.
+            $agency = $car->agency;
+            $taxRate = isset($data['tax_rate'])
+                ? (float) $data['tax_rate']
+                : (float) ($agency?->default_tax_rate ?? config('pricing.tax_rate', 0));
+
+            $quote = $this->pricing->quote(
+                $pickup,
+                $return,
+                $dailyRate,
+                $extras,
+                (float) ($data['discount_amount'] ?? 0),
+                (int) $car->agency_id,
+                $taxRate,
+            );
 
             $reservation = new Reservation;
             $reservation->fill([
@@ -86,10 +103,11 @@ class CreateReservationAction
                 'daily_rate' => $dailyRate,
                 'discount_amount' => $quote['discount_amount'],
                 'discount_reason' => $data['discount_reason'] ?? null,
-                'deposit_amount' => $data['deposit_amount'] ?? 0,
-                'franchise_amount' => $data['franchise_amount'] ?? $car->franchise_amount,
-                'max_mileage' => $data['max_mileage'] ?? 0,
-                'price_per_additional_km' => $data['price_per_additional_km'] ?? 0,
+                'tax_rate' => $taxRate,
+                'deposit_amount' => $data['deposit_amount'] ?? $agency?->default_deposit_amount ?? 0,
+                'franchise_amount' => $data['franchise_amount'] ?? $agency?->default_franchise_amount ?? $car->franchise_amount,
+                'max_mileage' => $data['max_mileage'] ?? $agency?->default_max_mileage ?? 0,
+                'price_per_additional_km' => $data['price_per_additional_km'] ?? $agency?->default_price_per_additional_km ?? 0,
                 'remarks' => $data['remarks'] ?? null,
                 'created_by' => $actor->id,
             ]);

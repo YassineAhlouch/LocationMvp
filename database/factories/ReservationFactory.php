@@ -40,6 +40,7 @@ class ReservationFactory extends Factory
             'rental_days' => 3,
             'subtotal' => 900,
             'discount_amount' => 0,
+            'tax_rate' => 0.2,
             'tax_amount' => 0,
             'deposit_amount' => 1000,
             'franchise_amount' => 0,

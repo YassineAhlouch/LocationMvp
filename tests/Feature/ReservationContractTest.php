@@ -126,6 +126,34 @@ class ReservationContractTest extends TestCase
             ->assertJsonPath('mileage.fee_per_km', 1);
     }
 
+    public function test_contract_uses_the_reservation_mileage_snapshot(): void
+    {
+        $actor = $this->actor(['reservations.view']);
+
+        $reservation = Reservation::factory()->completed()->create([
+            'agency_id' => $this->agency->id,
+            'car_id' => $this->car()->id,
+            'primary_client_id' => Client::factory()->create([
+                'agency_id' => $this->agency->id,
+            ])->id,
+            'created_by' => $actor->id,
+            'rental_days' => 3,
+            'max_mileage' => 600,
+            'price_per_additional_km' => 2,
+            'pickup_mileage' => 50000,
+            'return_mileage' => 51200,
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}/contract")
+            ->assertOk()
+            ->assertJsonPath('mileage.allowance', 600)
+            ->assertJsonPath('mileage.excess', 600)
+            ->assertJsonPath('mileage.extra_fee', 1200)
+            ->assertJsonPath('mileage.daily_allowance', 200)
+            ->assertJsonPath('mileage.fee_per_km', 2);
+    }
+
     public function test_contract_carries_the_agency_currency_for_the_printed_document(): void
     {
         $euro = Currency::factory()->create([

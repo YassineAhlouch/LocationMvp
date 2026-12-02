@@ -41,6 +41,7 @@ class PricingService
      *     subtotal: float,
      *     discount_amount: float,
      *     tax_amount: float,
+     *     tax_rate: float,
      *     total_amount: float,
      *     days: array<int, array{date: string, base_rate: float, day_rate: float, adjustments: array<int, array{rule_id: int, name: string, adjustment_type: string, value: float, amount: float}>}>,
      * }
@@ -52,6 +53,7 @@ class PricingService
         array $extras = [],
         int|float|string $discount = 0,
         ?int $agencyId = null,
+        ?float $taxRate = null,
     ): array {
         $days = $this->rentalDays($pickup, $return);
         $baseRate = round((float) $dailyRate, 2);
@@ -96,7 +98,8 @@ class PricingService
         $subtotal = round($rateSubtotal - $durationDiscount + $extrasTotal, 2);
         $discountAmount = min(max((float) $discount, 0), $subtotal);
         $taxable = $subtotal - $discountAmount;
-        $taxAmount = round($taxable * (float) config('pricing.tax_rate', 0), 2);
+        $effectiveTaxRate = $taxRate ?? (float) config('pricing.tax_rate', 0);
+        $taxAmount = round($taxable * $effectiveTaxRate, 2);
 
         return [
             'rental_days' => $days,
@@ -107,6 +110,7 @@ class PricingService
             'subtotal' => $subtotal,
             'discount_amount' => round($discountAmount, 2),
             'tax_amount' => $taxAmount,
+            'tax_rate' => $effectiveTaxRate,
             'total_amount' => round($taxable + $taxAmount, 2),
             'days' => $breakdown,
         ];
