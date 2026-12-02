@@ -530,6 +530,15 @@ export type CarAvailability = {
     conflicts: Record<number, CarAvailabilityConflict[]>
 }
 
+/**
+ * Whether either selected client already holds a booking in the requested
+ * window. Advisory only: the create form shows a warning but still submits.
+ */
+export type ClientAvailability = {
+    has_conflicts: boolean
+    conflicts: CarAvailabilityConflict[]
+}
+
 export type ReservationInspectionType = 'pickup' | 'return'
 
 /** Car areas photographed and checked during an inspection. */

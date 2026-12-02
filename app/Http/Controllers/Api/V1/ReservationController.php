@@ -17,6 +17,7 @@ use App\Http\Requests\Reservations\AvailabilityCheckRequest;
 use App\Http\Requests\Reservations\CalendarReservationRequest;
 use App\Http\Requests\Reservations\CancelReservationRequest;
 use App\Http\Requests\Reservations\CarAvailabilityRequest;
+use App\Http\Requests\Reservations\ClientAvailabilityRequest;
 use App\Http\Requests\Reservations\CompleteReservationRequest;
 use App\Http\Requests\Reservations\ConfirmReservationRequest;
 use App\Http\Requests\Reservations\ExtendReservationRequest;
@@ -107,6 +108,31 @@ class ReservationController extends Controller
             'conflicts' => $conflicts
                 ->map(fn (Collection $reservations) => $this->availability->present($reservations))
                 ->all(),
+        ]);
+    }
+
+    /**
+     * Advisory probe for the booking form: does this client already have a
+     * reservation overlapping the requested window? The result is a warning
+     * only — the reservation engine deliberately does not reject it.
+     */
+    public function clientAvailability(ClientAvailabilityRequest $request): JsonResponse
+    {
+        $clientIds = collect([
+            $request->validated('client_id'),
+            $request->validated('secondary_client_id'),
+        ])->filter()->unique()->values()->all();
+
+        $conflicts = $this->availability->clientConflicts(
+            $clientIds,
+            Carbon::parse($request->validated('pickup_datetime')),
+            Carbon::parse($request->validated('expected_return_datetime')),
+            $request->validated('except_reservation_id'),
+        );
+
+        return response()->json([
+            'has_conflicts' => $conflicts->isNotEmpty(),
+            'conflicts' => $this->availability->present($conflicts),
         ]);
     }
 

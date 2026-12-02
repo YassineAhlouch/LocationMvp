@@ -22,6 +22,10 @@ Route::get('reservations/car-availability', [ReservationController::class, 'carA
     ->middleware('permission:reservations.view')
     ->name('reservations.car-availability');
 
+Route::get('reservations/client-availability', [ReservationController::class, 'clientAvailability'])
+    ->middleware('permission:reservations.view')
+    ->name('reservations.client-availability');
+
 Route::get('reservations/calendar', [ReservationController::class, 'calendar'])
     ->middleware('permission:reservations.view')
     ->name('reservations.calendar');

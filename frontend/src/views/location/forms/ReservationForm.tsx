@@ -25,6 +25,7 @@ import {
     apiCreateReservation,
     apiUpdateReservation,
     apiGetCarAvailability,
+    apiGetClientAvailability,
     apiGetCars,
     apiGetClients,
     apiGetPayments,
@@ -868,6 +869,15 @@ const ReservationForm = ({
     const availabilityTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
     const availabilitySeq = useRef(0)
 
+    // Client double-booking warning: advisory only, the form still submits.
+    const [clientConflicts, setClientConflicts] = useState<
+        CarAvailabilityConflict[]
+    >([])
+    const clientAvailabilityTimer = useRef<ReturnType<
+        typeof setTimeout
+    > | null>(null)
+    const clientAvailabilitySeq = useRef(0)
+
     // Car default prices, used only as the fallback estimate while a quote
     // is not resolved (the quote itself is authoritative).
     const carPrices = useRef(new Map<number, number>())
@@ -1350,6 +1360,57 @@ const ReservationForm = ({
         tripValues.pickup_datetime,
         tripValues.expected_return_datetime,
         reservation?.id,
+    ])
+
+    // Client double-booking probe: once a client and both dates are set, warn
+    // when that client already holds a booking in the window. Purely advisory —
+    // the submit path never consults this, so the team can still create it.
+    useEffect(() => {
+        if (!isOpen || isEditing) {
+            setClientConflicts([])
+            return
+        }
+        const clientId = tripValues.primary_client_id
+        const pickup = tripValues.pickup_datetime
+        const expectedReturn = tripValues.expected_return_datetime
+        if (!clientId || !pickup || !expectedReturn) {
+            setClientConflicts([])
+            return
+        }
+        if (clientAvailabilityTimer.current) {
+            clearTimeout(clientAvailabilityTimer.current)
+        }
+        const seq = ++clientAvailabilitySeq.current
+        clientAvailabilityTimer.current = setTimeout(() => {
+            apiGetClientAvailability({
+                client_id: clientId,
+                secondary_client_id: tripValues.secondary_client_id,
+                pickup_datetime: pickup.replace('T', ' '),
+                expected_return_datetime: expectedReturn.replace('T', ' '),
+            })
+                .then((result) => {
+                    if (seq === clientAvailabilitySeq.current) {
+                        setClientConflicts(result.conflicts ?? [])
+                    }
+                })
+                .catch(() => {
+                    if (seq === clientAvailabilitySeq.current) {
+                        setClientConflicts([])
+                    }
+                })
+        }, 400)
+        return () => {
+            if (clientAvailabilityTimer.current) {
+                clearTimeout(clientAvailabilityTimer.current)
+            }
+        }
+    }, [
+        isOpen,
+        isEditing,
+        tripValues.primary_client_id,
+        tripValues.secondary_client_id,
+        tripValues.pickup_datetime,
+        tripValues.expected_return_datetime,
     ])
 
     const refreshPayments = useCallback(async () => {
@@ -1883,6 +1944,34 @@ const ReservationForm = ({
                         )}
                     />
                 </FormItem>
+                {clientConflicts.length > 0 && (
+                    <div className="rounded-lg bg-warning-subtle px-3 py-2 text-sm text-warning sm:col-span-2">
+                        <p className="font-semibold">
+                            {t(
+                                'reservations.form.clientOverlapTitle',
+                                'This client already has a reservation in this period',
+                            )}
+                        </p>
+                        <ul className="mt-1 list-inside list-disc text-xs">
+                            {clientConflicts.map((conflict) => (
+                                <li key={conflict.reservation_number}>
+                                    {conflict.reservation_number} —{' '}
+                                    {formatDateTime(conflict.pickup_datetime)}{' '}
+                                    →{' '}
+                                    {formatDateTime(
+                                        conflict.expected_return_datetime,
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="mt-1 text-xs">
+                            {t(
+                                'reservations.form.clientOverlapCanContinue',
+                                'You can still create this reservation.',
+                            )}
+                        </p>
+                    </div>
+                )}
                 {isEditing ? (
                     <div className="space-y-3">
                         <h6 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">

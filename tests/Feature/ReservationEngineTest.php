@@ -941,6 +941,117 @@ class ReservationEngineTest extends TestCase
             ->assertJsonPath('unavailable_car_ids', []);
     }
 
+    public function test_client_availability_warns_about_overlapping_reservations(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $primaryClient = $this->client();
+        $secondaryClient = $this->client();
+
+        $pickup = now()->addDay()->setTime(9, 0);
+
+        $primaryBooking = Reservation::factory()
+            ->state(['status' => ReservationStatus::Confirmed])
+            ->create([
+                'agency_id' => $this->agency->id,
+                'car_id' => $this->car()->id,
+                'primary_client_id' => $primaryClient->id,
+                'created_by' => User::factory(),
+                'pickup_datetime' => $pickup,
+                'expected_return_datetime' => $pickup->copy()->addDays(3),
+            ]);
+
+        $secondaryBooking = Reservation::factory()
+            ->state(['status' => ReservationStatus::Reserved])
+            ->create([
+                'agency_id' => $this->agency->id,
+                'car_id' => $this->car()->id,
+                'primary_client_id' => $this->client()->id,
+                'secondary_client_id' => $secondaryClient->id,
+                'created_by' => User::factory(),
+                'pickup_datetime' => $pickup->copy()->addDay(),
+                'expected_return_datetime' => $pickup->copy()->addDays(2),
+            ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson('/api/v1/reservations/client-availability?'.http_build_query([
+                'client_id' => $primaryClient->id,
+                'secondary_client_id' => $secondaryClient->id,
+                'pickup_datetime' => $pickup->copy()->addDay()->toDateTimeString(),
+                'expected_return_datetime' => $pickup->copy()->addDays(2)->toDateTimeString(),
+            ]))
+            ->assertOk()
+            ->assertJsonPath('has_conflicts', true)
+            ->assertJsonCount(2, 'conflicts')
+            ->assertJsonPath('conflicts.0.reservation_number', $primaryBooking->reservation_number)
+            ->assertJsonPath('conflicts.1.reservation_number', $secondaryBooking->reservation_number);
+    }
+
+    public function test_client_availability_ignores_non_overlapping_and_cancelled_bookings(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $client = $this->client();
+
+        $pickup = now()->addDay()->setTime(9, 0);
+
+        Reservation::factory()
+            ->state(['status' => ReservationStatus::Cancelled])
+            ->create([
+                'agency_id' => $this->agency->id,
+                'car_id' => $this->car()->id,
+                'primary_client_id' => $client->id,
+                'created_by' => User::factory(),
+                'pickup_datetime' => $pickup,
+                'expected_return_datetime' => $pickup->copy()->addDays(3),
+            ]);
+
+        Reservation::factory()
+            ->state(['status' => ReservationStatus::Confirmed])
+            ->create([
+                'agency_id' => $this->agency->id,
+                'car_id' => $this->car()->id,
+                'primary_client_id' => $client->id,
+                'created_by' => User::factory(),
+                'pickup_datetime' => $pickup->copy()->addDays(10),
+                'expected_return_datetime' => $pickup->copy()->addDays(12),
+            ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson('/api/v1/reservations/client-availability?'.http_build_query([
+                'client_id' => $client->id,
+                'pickup_datetime' => $pickup->toDateTimeString(),
+                'expected_return_datetime' => $pickup->copy()->addDays(3)->toDateTimeString(),
+            ]))
+            ->assertOk()
+            ->assertJsonPath('has_conflicts', false)
+            ->assertJsonPath('conflicts', []);
+    }
+
+    public function test_a_client_overlap_is_only_a_warning_and_never_blocks_creation(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $client = $this->client();
+        $car = $this->car();
+        $otherCar = $this->car();
+
+        $pickup = now()->addDay()->setTime(9, 0);
+
+        Reservation::factory()
+            ->state(['status' => ReservationStatus::Confirmed])
+            ->create([
+                'agency_id' => $this->agency->id,
+                'car_id' => $otherCar->id,
+                'primary_client_id' => $client->id,
+                'created_by' => User::factory(),
+                'pickup_datetime' => $pickup,
+                'expected_return_datetime' => $pickup->copy()->addDays(4),
+            ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/reservations', $this->storePayload($car, $client))
+            ->assertCreated()
+            ->assertJsonPath('primary_client.id', $client->id);
+    }
+
     public function test_permissions_gate_reservation_writes(): void
     {
         $finance = $this->actor(['payments.*']);

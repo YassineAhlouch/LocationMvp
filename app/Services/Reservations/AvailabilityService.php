@@ -54,6 +54,28 @@ class AvailabilityService
     }
 
     /**
+     * Blocking reservations for any of the given clients overlapping the
+     * window. A client may legitimately hold more than one booking at once,
+     * so this is advisory only — callers must not treat it as a hard stop.
+     *
+     * @param  array<int, int>  $clientIds
+     * @return Collection<int, Reservation>
+     */
+    public function clientConflicts(
+        array $clientIds,
+        CarbonInterface $pickup,
+        CarbonInterface $return,
+        ?int $exceptReservationId = null,
+    ): Collection {
+        return Reservation::query()
+            ->involvingClients($clientIds)
+            ->blockingBetween($pickup, $return, $exceptReservationId)
+            ->orderBy('pickup_datetime')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
      * @throws CarUnavailableException
      */
     public function assertAvailable(

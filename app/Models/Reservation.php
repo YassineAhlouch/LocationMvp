@@ -181,6 +181,21 @@ class Reservation extends Model
     }
 
     /**
+     * Reservations where any of the given clients is the primary or secondary
+     * renter. Used by the booking form's "does this client already have a
+     * booking?" warning, which never blocks creation.
+     *
+     * @param  array<int, int>  $clientIds
+     */
+    public function scopeInvolvingClients(Builder $query, array $clientIds): Builder
+    {
+        return $query->where(function (Builder $builder) use ($clientIds) {
+            $builder->whereIn('primary_client_id', $clientIds)
+                ->orWhereIn('secondary_client_id', $clientIds);
+        });
+    }
+
+    /**
      * Same holding rule as scopeOverlapping but across every car, so the
      * booking form can ask "which cars are already held for this window?" in
      * one query instead of one per car.

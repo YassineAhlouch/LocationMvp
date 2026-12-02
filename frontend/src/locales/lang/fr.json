@@ -440,6 +440,8 @@
             "selectClient": "Sélectionner un client",
             "secondaryClient": "Client secondaire",
             "selectOptionalClient": "Sélectionner un client (facultatif)",
+            "clientOverlapTitle": "Ce client a déjà une réservation sur cette période",
+            "clientOverlapCanContinue": "Vous pouvez quand même créer cette réservation.",
             "status": "Statut",
             "cancellationReason": "Motif d'annulation",
             "cancellationPlaceholder": "Pourquoi annuler cette réservation ?",

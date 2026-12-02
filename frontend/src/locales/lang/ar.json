@@ -413,6 +413,8 @@
             "selectClient": "اختر العميل",
             "secondaryClient": "العميل الثانوي",
             "selectOptionalClient": "اختر عميلًا (اختياري)",
+            "clientOverlapTitle": "هذا العميل لديه بالفعل حجز خلال هذه الفترة",
+            "clientOverlapCanContinue": "لا يزال بإمكانك إنشاء هذا الحجز.",
             "status": "الحالة",
             "cancellationReason": "سبب الإلغاء",
             "cancellationPlaceholder": "ما سبب إلغاء هذا الحجز؟",

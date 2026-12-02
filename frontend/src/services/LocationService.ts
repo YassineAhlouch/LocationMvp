@@ -21,6 +21,7 @@ import type {
     CarReport,
     CarStatistics,
     Client,
+    ClientAvailability,
     ClientPayload,
     ClientReport,
     Currency,
@@ -335,6 +336,19 @@ export const apiGetCarAvailability = (params: {
 }) =>
     ApiService.fetchDataWithAxios<CarAvailability>({
         url: '/v1/reservations/car-availability',
+        method: 'get',
+        params,
+    })
+
+export const apiGetClientAvailability = (params: {
+    client_id: number
+    secondary_client_id?: number
+    pickup_datetime: string
+    expected_return_datetime: string
+    except_reservation_id?: number
+}) =>
+    ApiService.fetchDataWithAxios<ClientAvailability>({
+        url: '/v1/reservations/client-availability',
         method: 'get',
         params,
     })
