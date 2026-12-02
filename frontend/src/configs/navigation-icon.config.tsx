@@ -40,6 +40,8 @@ import {
     LiTaskSquare,
     LiClipboardText,
     LiBarcode,
+    LiCoin,
+    LiSetting2,
 } from '@/icons'
 import type { JSX } from 'react'
 
@@ -80,6 +82,10 @@ const navigationIcon: NavigationIcons = {
     gestionReservations: <LiCalendar className={CLASS_NAME} />,
     gestionFinances: <LiMoneys className={CLASS_NAME} />,
     gestionUtilisateurs: <LiUserCircle className={CLASS_NAME} />,
+    gestionParametres: <LiSetting className={CLASS_NAME} />,
+    gestionParametresDevise: <LiCoin className={CLASS_NAME} />,
+    gestionParametresLocation: <LiSetting2 className={CLASS_NAME} />,
+    gestionParametresFactures: <LiReceiptEdit className={CLASS_NAME} />,
     gestionTasks: <LiClipboardText className={CLASS_NAME} />,
     gestionTaskList: <LiTask className={CLASS_NAME} />,
     gestionKanban: <LiTaskSquare className={CLASS_NAME} />,

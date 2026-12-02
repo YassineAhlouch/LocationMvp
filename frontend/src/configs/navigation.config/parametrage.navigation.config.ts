@@ -17,7 +17,7 @@ const parametrageNavigationConfig: NavigationTree[] = [
         path: '',
         title: 'Settings',
         translateKey: 'nav.gestion.parametres',
-        icon: 'gestionUtilisateurs',
+        icon: 'gestionParametres',
         type: NAV_ITEM_TYPE_TITLE,
         authority: [ADMIN],
         meta: {
@@ -36,7 +36,7 @@ const parametrageNavigationConfig: NavigationTree[] = [
                 path: `${APPS_PREFIX_PATH}/parametres/devise`,
                 title: 'Currency',
                 translateKey: 'nav.gestion.parametresDevise',
-                icon: 'gestionUtilisateurs',
+                icon: 'gestionParametresDevise',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN],
                 meta: {
@@ -52,7 +52,7 @@ const parametrageNavigationConfig: NavigationTree[] = [
                 path: `${APPS_PREFIX_PATH}/parametres/location`,
                 title: 'Rental settings',
                 translateKey: 'nav.gestion.parametresLocation',
-                icon: 'gestionUtilisateurs',
+                icon: 'gestionParametresLocation',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN],
                 meta: {
@@ -68,7 +68,7 @@ const parametrageNavigationConfig: NavigationTree[] = [
                 path: `${APPS_PREFIX_PATH}/parametres/factures`,
                 title: 'Invoice templates',
                 translateKey: 'nav.gestion.parametresFactures',
-                icon: 'gestionUtilisateurs',
+                icon: 'gestionParametresFactures',
                 type: NAV_ITEM_TYPE_ITEM,
                 authority: [ADMIN],
                 meta: {
