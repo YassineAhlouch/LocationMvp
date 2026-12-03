@@ -359,6 +359,7 @@
             "client": "Client",
             "period": "Période",
             "created": "Créé le",
+            "createdBy": "Créé par",
             "total": "Total",
             "payment": "Paiement",
             "status": "Statut"
@@ -701,6 +702,7 @@
                 "amount": "Montant",
                 "return": "Retour",
                 "payment": "Paiement",
+                "createdBy": "Créé par",
                 "dueDate": "Échéance",
                 "paidDate": "Payé le"
             },

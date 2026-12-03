@@ -129,6 +129,7 @@ const csvHeaders = (t: Translator) => [
     { label: t('reservations.csv.pickup', 'Pickup'), key: 'pickup_datetime' },
     { label: t('reservations.csv.return', 'Return'), key: 'expected_return_datetime' },
     { label: t('reservations.table.created', 'Created'), key: 'created_at' },
+    { label: t('reservations.table.createdBy', 'Created by'), key: 'created_by' },
     { label: `${t('reservations.csv.totalMad', 'Total')} (${currencyCode()})`, key: 'total_amount' },
 ]
 
@@ -834,6 +835,14 @@ const ExpandableReservationDetails = ({
                                     {reservation.remarks}
                                 </p>
                             )}
+                            <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                                <span>
+                                    {t('reservations.table.createdBy', 'Created by')}:
+                                </span>
+                                <span className="font-medium heading-text">
+                                    {reservation.created_by?.full_name ?? '—'}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
@@ -1285,6 +1294,15 @@ const Reservations = () => {
                 ),
             },
             {
+                header: t('reservations.table.createdBy', 'Created by'),
+                id: 'created_by',
+                cell: (props) => (
+                    <span className="text-nowrap text-gray-500 dark:text-gray-400">
+                        {props.row.original.created_by?.full_name ?? '—'}
+                    </span>
+                ),
+            },
+            {
                 header: t('reservations.table.total', 'Total'),
                 accessorKey: 'total_amount',
                 cell: (props) => (
@@ -1510,6 +1528,7 @@ const Reservations = () => {
                     reservation.expected_return_datetime,
                 ),
                 created_at: formatDateTime(reservation.created_at),
+                created_by: reservation.created_by?.full_name ?? '',
                 total_amount: reservation.total_amount,
             })),
         [reservations],

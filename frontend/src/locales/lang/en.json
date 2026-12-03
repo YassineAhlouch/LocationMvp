@@ -359,6 +359,7 @@
             "client": "Client",
             "period": "Period",
             "created": "Created",
+            "createdBy": "Created by",
             "total": "Total",
             "payment": "Payment",
             "status": "Status"
@@ -701,6 +702,7 @@
                 "amount": "Amount",
                 "return": "Return",
                 "payment": "Payment",
+                "createdBy": "Created by",
                 "dueDate": "Due date",
                 "paidDate": "Paid date"
             },

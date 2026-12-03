@@ -153,6 +153,10 @@ const ReservationHistoryDrawer = ({
                                             reservation.expected_return_datetime,
                                         )}
                                     </div>
+                                    <div>
+                                        {t('reservations.table.createdBy', 'Created by')}:{' '}
+                                        {reservation.created_by?.full_name ?? '—'}
+                                    </div>
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <span className="text-gray-500 dark:text-gray-400">
                                             {reservation.car

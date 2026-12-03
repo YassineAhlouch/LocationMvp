@@ -126,6 +126,15 @@ const CarReservations = ({ carId, range }: CarReservationsProps) => {
                 ),
             },
             {
+                header: t('cars.overview.table.createdBy', 'Created by'),
+                id: 'created_by',
+                cell: (props) => (
+                    <span className="whitespace-nowrap text-sm text-gray-600 dark:text-gray-300">
+                        {props.row.original.created_by?.full_name ?? '—'}
+                    </span>
+                ),
+            },
+            {
                 header: t('cars.overview.table.pickup', 'Pickup'),
                 accessorKey: 'pickup_datetime',
                 cell: (props) => (

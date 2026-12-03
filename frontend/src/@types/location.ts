@@ -508,7 +508,7 @@ export type Reservation = {
     return_settlement_notes?: string | null
     /** Car condition snapshots; the pickup is taken on activation, the return on completion. */
     inspections?: ReservationInspection[]
-    created_by?: { id: number; first_name: string; last_name: string } | null
+    created_by?: { id: number; full_name: string } | null
     created_at?: string | null
     updated_at?: string | null
 }
