@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import classNames from 'classnames'
 import Drawer from '@/components/ui/Drawer'
 import Scroll from '@/components/ui/Scroll'
 import Spinner from '@/components/ui/Spinner'
 import Button from '@/components/ui/Button'
 import Tabs from '@/components/ui/Tabs'
+import ToastNotification from '@/components/ui/Notification'
+import toast from '@/components/ui/toast'
 import NotificationAvatar from './NotificationAvatar'
 import NotificationToggle from './NotificationToggle'
 import NotificationMessage from './NotificationMessage'
@@ -26,6 +28,11 @@ import useSWR from 'swr'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { LiCross } from '@/icons'
+import {
+    playNotificationSound,
+    primeNotificationSound,
+} from '@/utils/notificationSound'
+import type { NotificationPlacement } from '@/components/ui/@types/placement'
 import type { AppNotification } from '@/@types/location'
 
 dayjs.extend(relativeTime)
@@ -38,8 +45,21 @@ const isCarAlert = (type: string) => type.startsWith('car_')
 
 const NOTIFICATIONS_ROUTE = '/apps/notifications'
 const DRAWER_PAGE_SIZE = 20
-const UNREAD_POLL_MS = 30000
+const NOTIFICATION_POLL_MS = 30000
+const NOTIFICATION_TOAST_DURATION = 10000
+const NOTIFICATION_BELL_PING_MS = 2500
+const NOTIFICATION_TOAST_PLACEMENT: NotificationPlacement = 'bottom-end'
 const notificationHeight = 'h-[calc(100vh-200px)]'
+
+const notificationToastType = (type: string) => {
+    if (type === 'payment') {
+        return 'success' as const
+    }
+    if (isCarAlert(type)) {
+        return 'warning' as const
+    }
+    return 'info' as const
+}
 
 /** The inbox is permission-gated server-side; don't poll what we can't read. */
 const canViewNotifications = (permissions: string[]) =>
@@ -142,6 +162,10 @@ const NotificationList = ({
 const Notification = ({ className }: { className?: string }) => {
     const [activeTab, setActiveTab] = useState<NotificationFilter>('all')
     const [isOpen, setIsOpen] = useState(false)
+    const [bellPinging, setBellPinging] = useState(false)
+    const seenNotificationIds = useRef<Set<string> | null>(null)
+    const latestSeenAt = useRef<string | null>(null)
+    const bellPingTimeout = useRef<number | null>(null)
 
     const navigate = useNavigate()
     const { t } = useTranslation()
@@ -149,6 +173,35 @@ const Notification = ({ className }: { className?: string }) => {
     const { user } = useSessionUser()
 
     const canView = canViewNotifications(user?.role?.permissions ?? [])
+
+    const pingBell = useCallback(() => {
+        setBellPinging(true)
+
+        if (bellPingTimeout.current !== null) {
+            window.clearTimeout(bellPingTimeout.current)
+        }
+
+        bellPingTimeout.current = window.setTimeout(() => {
+            setBellPinging(false)
+            bellPingTimeout.current = null
+        }, NOTIFICATION_BELL_PING_MS)
+    }, [])
+
+    useEffect(() => {
+        return () => {
+            if (bellPingTimeout.current !== null) {
+                window.clearTimeout(bellPingTimeout.current)
+            }
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!canView) {
+            return
+        }
+
+        return primeNotificationSound()
+    }, [canView])
 
     const { data: countData, mutate: mutateCount } = useSWR(
         canView ? '/v1/notifications/unread-count' : null,
@@ -167,17 +220,112 @@ const Notification = ({ className }: { className?: string }) => {
         canView ? ['/v1/notifications/inbox', DRAWER_PAGE_SIZE] : null,
         () => apiGetNotifications({ per_page: DRAWER_PAGE_SIZE }),
         {
-            revalidateOnFocus: false,
-            revalidateOnReconnect: false,
+            revalidateOnFocus: true,
+            revalidateOnReconnect: true,
         },
     )
 
-    // Keep the navbar badge honest without a page reload.
-    useInterval(() => mutateCount(), canView ? UNREAD_POLL_MS : null)
+    // Keep the badge and inbox fresh so new notifications can be announced.
+    useInterval(
+        () => {
+            mutateCount()
+            mutateList()
+        },
+        canView ? NOTIFICATION_POLL_MS : null,
+    )
 
     const unreadCount = countData?.unread_count ?? 0
     const hasUnread = unreadCount > 0
     const notifications = useMemo(() => listData?.data ?? [], [listData])
+
+    /**
+     * Announce only notifications created after the first inbox load. Comparing
+     * by timestamp avoids treating older unread rows as new when a page fills
+     * up after some notifications are marked read.
+     */
+    useEffect(() => {
+        if (!canView || !listData) {
+            return
+        }
+
+        const latestCreatedAt = notifications.reduce<string | null>(
+            (latest, item) =>
+                item.created_at && (!latest || item.created_at > latest)
+                    ? item.created_at
+                    : latest,
+            null,
+        )
+        const seen = seenNotificationIds.current
+
+        if (!seen) {
+            seenNotificationIds.current = new Set(
+                notifications.map((item) => item.id),
+            )
+            latestSeenAt.current = latestCreatedAt
+            return
+        }
+
+        const newIds = new Set(
+            notifications
+                .map((item) => item.id)
+                .filter((id) => !seen.has(id)),
+        )
+        newIds.forEach((id) => seen.add(id))
+
+        const baseline = latestSeenAt.current
+        const newItems = notifications.filter(
+            (item) =>
+                newIds.has(item.id) &&
+                !item.read &&
+                item.created_at &&
+                (!baseline || item.created_at > baseline),
+        )
+
+        if (latestCreatedAt && (!baseline || latestCreatedAt > baseline)) {
+            latestSeenAt.current = latestCreatedAt
+        }
+
+        if (newItems.length === 0) {
+            return
+        }
+
+        void playNotificationSound()
+        pingBell()
+
+        if (isOpen) {
+            return
+        }
+
+        const latest = newItems[0]
+
+        toast.push(
+            <ToastNotification
+                type={notificationToastType(latest.type)}
+                title={
+                    newItems.length > 1
+                        ? t(
+                              'notifications.newNotifications',
+                              '{{count}} new notifications',
+                              { count: newItems.length },
+                          )
+                        : t(
+                              'notifications.newNotification',
+                              'New notification',
+                          )
+                }
+                duration={NOTIFICATION_TOAST_DURATION}
+                closable
+                customIcon={<NotificationAvatar notification={latest} />}
+            >
+                <NotificationMessage notification={latest} compact />
+            </ToastNotification>,
+            {
+                placement: NOTIFICATION_TOAST_PLACEMENT,
+                offsetX: 24,
+                offsetY: 24,
+            },
+        )
+    }, [canView, isOpen, listData, notifications, pingBell, t])
 
     const filteredNotifications = useMemo(() => {
         switch (activeTab) {
@@ -264,6 +412,7 @@ const Notification = ({ className }: { className?: string }) => {
         <>
             <NotificationToggle
                 dot={hasUnread}
+                ping={bellPinging}
                 className={className}
                 onClick={onDrawerOpen}
             />

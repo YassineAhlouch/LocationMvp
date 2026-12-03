@@ -1919,6 +1919,8 @@
         "untitled": "إشعار",
         "sentBy": "من {{name}}",
         "paymentRecorded": "تم تسجيل دفعة بقيمة {{amount}}",
+        "newNotification": "إشعار جديد",
+        "newNotifications": "{{count}} إشعارات جديدة",
         "accessRestricted": "الوصول مقيّد",
         "accessRestrictedDescription": "ليست لديك صلاحية عرض الإشعارات.",
         "tabs": {

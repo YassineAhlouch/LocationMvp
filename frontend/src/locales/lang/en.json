@@ -1946,6 +1946,8 @@
         "untitled": "Notification",
         "sentBy": "From {{name}}",
         "paymentRecorded": "Payment of {{amount}} recorded",
+        "newNotification": "New notification",
+        "newNotifications": "{{count}} new notifications",
         "accessRestricted": "Access restricted",
         "accessRestrictedDescription": "You do not have permission to view notifications.",
         "tabs": {
