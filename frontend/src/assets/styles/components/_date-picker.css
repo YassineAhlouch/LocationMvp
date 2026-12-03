@@ -59,7 +59,7 @@
   }
 
   .picker-view {
-    @apply min-w-[252px] w-full flex gap-6;
+    @apply min-w-0 w-full flex gap-6 sm:min-w-[252px];
   }
 
   .picker-table {
@@ -92,7 +92,7 @@
   }
 
   .date-picker-cell {
-    @apply text-center w-9 h-9 p-0;
+    @apply text-center w-auto h-9 p-0 sm:w-9;
   }
 
   .date-picker-cell-selected {

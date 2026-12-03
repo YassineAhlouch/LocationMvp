@@ -11,6 +11,7 @@ import {
     flip,
     offset,
     shift,
+    size as sizeMiddleware,
     useClick,
     useDismiss,
     useFloating,
@@ -169,7 +170,17 @@ const PeriodPicker = ({
         open,
         onOpenChange: setOpen,
         placement: 'bottom-end',
-        middleware: [offset(10), flip(), shift()],
+        middleware: [
+            offset(10),
+            flip({ padding: 12 }),
+            shift({ padding: 12, crossAxis: true }),
+            sizeMiddleware({
+                padding: 12,
+                apply({ availableWidth, elements }) {
+                    elements.floating.style.maxWidth = `${availableWidth}px`
+                },
+            }),
+        ],
         whileElementsMounted: autoUpdate,
     })
 
@@ -208,23 +219,22 @@ const PeriodPicker = ({
                     <div
                         ref={refs.setFloating}
                         style={floatingStyles}
-                        className="picker"
+                        className="picker w-[calc(100vw-1.5rem)] sm:w-auto"
                         {...getFloatingProps()}
                     >
                         <div className="picker-panel">
                             <div className="flex flex-col sm:flex-row">
-                                <div className="flex shrink-0 gap-1 overflow-x-auto border-gray-200 p-2 sm:w-36 sm:flex-col sm:overflow-visible sm:border-e dark:border-gray-700">
+                                <div className="flex w-full shrink-0 gap-1 overflow-x-auto border-gray-200 p-2 sm:w-36 sm:flex-col sm:overflow-visible sm:border-e dark:border-gray-700">
                                     {PRESETS.map((preset) => (
                                         <Button
                                             key={preset.key}
                                             size="sm"
-                                            block
                                             variant={
                                                 active === preset.key
                                                     ? 'solid'
                                                     : 'ghost'
                                             }
-                                            className="shrink-0 justify-start whitespace-nowrap sm:shrink"
+                                            className="w-auto shrink-0 justify-start whitespace-nowrap sm:w-full"
                                             onClick={() =>
                                                 handlePreset(preset.key)
                                             }
@@ -236,7 +246,7 @@ const PeriodPicker = ({
                                         </Button>
                                     ))}
                                 </div>
-                                <div className="p-2">
+                                <div className="min-w-0 flex-1 p-2">
                                     <RangeCalendar
                                         value={[value.from, value.to]}
                                         onChange={handleCalendarChange}
