@@ -112,6 +112,16 @@ class StoreReservationRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'expected_return_datetime.after' => 'The return date and time must be after the pickup date and time.',
+        ];
+    }
+
+    /**
      * Enforce per-line integrity: a line without a catalog extra must carry
      * the free-form fields (name, pricing type, unit price) and a quantity.
      */

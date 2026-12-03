@@ -86,6 +86,53 @@ class RentalSettingsTest extends TestCase
         $this->assertSame(2.5, (float) $agency->default_price_per_additional_km);
     }
 
+    public function test_rental_field_visibility_defaults_to_visible_and_can_be_toggled(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $agency->refresh();
+
+        $this->assertTrue($agency->show_tax_rate);
+        $this->assertTrue($agency->show_deposit_amount);
+        $this->assertTrue($agency->show_franchise_amount);
+        $this->assertTrue($agency->show_max_mileage);
+        $this->assertTrue($agency->show_price_per_additional_km);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/rental', [
+                'show_tax_rate' => false,
+                'show_franchise_amount' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('show_tax_rate', false)
+            ->assertJsonPath('show_deposit_amount', true)
+            ->assertJsonPath('show_franchise_amount', false)
+            ->assertJsonPath('show_max_mileage', true)
+            ->assertJsonPath('show_price_per_additional_km', true);
+
+        $agency->refresh();
+
+        $this->assertFalse($agency->show_tax_rate);
+        $this->assertTrue($agency->show_deposit_amount);
+        $this->assertFalse($agency->show_franchise_amount);
+        $this->assertTrue($agency->show_max_mileage);
+        $this->assertTrue($agency->show_price_per_additional_km);
+    }
+
+    public function test_rental_field_visibility_rejects_non_boolean_values(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/rental', [
+                'show_tax_rate' => 'maybe',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('show_tax_rate');
+    }
+
     public function test_rental_defaults_update_requires_the_settings_permission(): void
     {
         $agency = Agency::factory()->create();

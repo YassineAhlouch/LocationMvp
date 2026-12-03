@@ -29,6 +29,11 @@ class UpdateAgencyRentalSettingsRequest extends FormRequest
             'default_franchise_amount' => ['nullable', 'numeric', 'min:0', 'max:999999.99'],
             'default_max_mileage' => ['nullable', 'integer', 'min:0', 'max:2000000'],
             'default_price_per_additional_km' => ['nullable', 'numeric', 'min:0', 'max:99999.99'],
+            'show_tax_rate' => ['sometimes', 'boolean'],
+            'show_deposit_amount' => ['sometimes', 'boolean'],
+            'show_franchise_amount' => ['sometimes', 'boolean'],
+            'show_max_mileage' => ['sometimes', 'boolean'],
+            'show_price_per_additional_km' => ['sometimes', 'boolean'],
         ];
     }
 }

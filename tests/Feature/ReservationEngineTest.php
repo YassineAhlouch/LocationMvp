@@ -346,7 +346,26 @@ class ReservationEngineTest extends TestCase
                 'expected_return_datetime' => $pickup->toDateTimeString(),
             ]))
             ->assertStatus(422)
-            ->assertJsonValidationErrors('expected_return_datetime');
+            ->assertJsonValidationErrors('expected_return_datetime')
+            ->assertJsonPath(
+                'errors.expected_return_datetime.0',
+                'The return date and time must be after the pickup date and time.',
+            );
+    }
+
+    public function test_same_day_window_with_a_later_return_time_is_accepted(): void
+    {
+        $actor = $this->actor(['reservations.*']);
+        $car = $this->car();
+
+        $pickup = now()->addDay()->setTime(9, 0);
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/reservations', $this->storePayload($car, $this->client(), [
+                'pickup_datetime' => $pickup->toDateTimeString(),
+                'expected_return_datetime' => $pickup->copy()->setTime(18, 0)->toDateTimeString(),
+            ]))
+            ->assertCreated();
     }
 
     public function test_confirm_moves_car_to_reserved_and_audits(): void

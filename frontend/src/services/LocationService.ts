@@ -434,6 +434,11 @@ export const apiUpdateAgencyRentalSettings = (
         | 'default_franchise_amount'
         | 'default_max_mileage'
         | 'default_price_per_additional_km'
+        | 'show_tax_rate'
+        | 'show_deposit_amount'
+        | 'show_franchise_amount'
+        | 'show_max_mileage'
+        | 'show_price_per_additional_km'
     >,
 ) =>
     ApiService.fetchDataWithAxios<Agency>({

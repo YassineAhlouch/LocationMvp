@@ -5,6 +5,7 @@ import useTranslation from '@/utils/hooks/useTranslation'
 import Container from '@/components/shared/Container'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
+import Radio from '@/components/ui/Radio'
 import Spinner from '@/components/ui/Spinner'
 import { Notification } from '@/components/ui/Notification'
 import { toast } from '@/components/ui/toast'
@@ -24,6 +25,11 @@ type RentalSettingsForm = {
     franchise: string
     maxMileage: string
     pricePerAdditionalKm: string
+    showTaxRate: boolean
+    showDeposit: boolean
+    showFranchise: boolean
+    showMaxMileage: boolean
+    showPricePerAdditionalKm: boolean
 }
 
 const emptyForm: RentalSettingsForm = {
@@ -32,6 +38,11 @@ const emptyForm: RentalSettingsForm = {
     franchise: '',
     maxMileage: '',
     pricePerAdditionalKm: '',
+    showTaxRate: true,
+    showDeposit: true,
+    showFranchise: true,
+    showMaxMileage: true,
+    showPricePerAdditionalKm: true,
 }
 
 const fromAgency = (agency: Agency): RentalSettingsForm => ({
@@ -55,6 +66,11 @@ const fromAgency = (agency: Agency): RentalSettingsForm => ({
         agency.default_price_per_additional_km == null
             ? ''
             : String(agency.default_price_per_additional_km),
+    showTaxRate: agency.show_tax_rate,
+    showDeposit: agency.show_deposit_amount,
+    showFranchise: agency.show_franchise_amount,
+    showMaxMileage: agency.show_max_mileage,
+    showPricePerAdditionalKm: agency.show_price_per_additional_km,
 })
 
 const nullableNumber = (value: string): number | null => {
@@ -111,7 +127,10 @@ const RentalSettings = () => {
         }
     }, [t])
 
-    const update = (field: keyof RentalSettingsForm, value: string) => {
+    const update = <K extends keyof RentalSettingsForm>(
+        field: K,
+        value: RentalSettingsForm[K],
+    ) => {
         setForm((current) => ({ ...current, [field]: value }))
     }
 
@@ -129,6 +148,11 @@ const RentalSettings = () => {
                 default_price_per_additional_km: nullableNumber(
                     form.pricePerAdditionalKm,
                 ),
+                show_tax_rate: form.showTaxRate,
+                show_deposit_amount: form.showDeposit,
+                show_franchise_amount: form.showFranchise,
+                show_max_mileage: form.showMaxMileage,
+                show_price_per_additional_km: form.showPricePerAdditionalKm,
             })
 
             setForm(fromAgency(agency))
@@ -157,6 +181,33 @@ const RentalSettings = () => {
             setSaving(false)
         }
     }
+
+    /**
+     * Per-field control: whether the booking form exposes this default for
+     * manual overrides. The saved value is still applied when hidden.
+     */
+    const visibilityPicker = (
+        name: string,
+        visible: boolean,
+        onChange: (visible: boolean) => void,
+    ) => (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+                {t(
+                    'settings.rental.showInReservation',
+                    'Show in reservation form',
+                )}
+            </span>
+            <Radio.Group
+                name={name}
+                value={visible ? 'show' : 'hide'}
+                onChange={(next) => onChange(next === 'show')}
+            >
+                <Radio value="show">{t('settings.rental.show', 'Show')}</Radio>
+                <Radio value="hide">{t('settings.rental.hide', 'Hide')}</Radio>
+            </Radio.Group>
+        </div>
+    )
 
     if (!canManage) {
         return (
@@ -200,14 +251,18 @@ const RentalSettings = () => {
                         className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700"
                     >
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <label className="block text-sm">
-                                <span className="mb-1 block font-medium">
+                            <div className="block text-sm">
+                                <label
+                                    htmlFor="rental-tax-rate"
+                                    className="mb-1 block font-medium"
+                                >
                                     {t(
                                         'settings.rental.taxRate',
                                         'Tax (%)',
                                     )}
-                                </span>
+                                </label>
                                 <Input
+                                    id="rental-tax-rate"
                                     type="number"
                                     min="0"
                                     max="100"
@@ -224,17 +279,26 @@ const RentalSettings = () => {
                                         'Leave empty to use the platform default.',
                                     )}
                                 </span>
-                            </label>
+                                {visibilityPicker(
+                                    'show_tax_rate',
+                                    form.showTaxRate,
+                                    (visible) => update('showTaxRate', visible),
+                                )}
+                            </div>
 
-                            <label className="block text-sm">
-                                <span className="mb-1 block font-medium">
+                            <div className="block text-sm">
+                                <label
+                                    htmlFor="rental-deposit"
+                                    className="mb-1 block font-medium"
+                                >
                                     {t(
                                         'settings.rental.deposit',
                                         'Caution ({{currency}})',
                                         { currency: currencyCode() },
                                     )}
-                                </span>
+                                </label>
                                 <Input
+                                    id="rental-deposit"
                                     type="number"
                                     min="0"
                                     step="0.01"
@@ -244,17 +308,26 @@ const RentalSettings = () => {
                                         update('deposit', event.target.value)
                                     }
                                 />
-                            </label>
+                                {visibilityPicker(
+                                    'show_deposit_amount',
+                                    form.showDeposit,
+                                    (visible) => update('showDeposit', visible),
+                                )}
+                            </div>
 
-                            <label className="block text-sm">
-                                <span className="mb-1 block font-medium">
+                            <div className="block text-sm">
+                                <label
+                                    htmlFor="rental-franchise"
+                                    className="mb-1 block font-medium"
+                                >
                                     {t(
                                         'settings.rental.franchise',
                                         'Franchise ({{currency}})',
                                         { currency: currencyCode() },
                                     )}
-                                </span>
+                                </label>
                                 <Input
+                                    id="rental-franchise"
                                     type="number"
                                     min="0"
                                     step="0.01"
@@ -264,16 +337,26 @@ const RentalSettings = () => {
                                         update('franchise', event.target.value)
                                     }
                                 />
-                            </label>
+                                {visibilityPicker(
+                                    'show_franchise_amount',
+                                    form.showFranchise,
+                                    (visible) =>
+                                        update('showFranchise', visible),
+                                )}
+                            </div>
 
-                            <label className="block text-sm">
-                                <span className="mb-1 block font-medium">
+                            <div className="block text-sm">
+                                <label
+                                    htmlFor="rental-max-mileage"
+                                    className="mb-1 block font-medium"
+                                >
                                     {t(
                                         'settings.rental.maxMileage',
                                         'Maximum mileage (km)',
                                     )}
-                                </span>
+                                </label>
                                 <Input
+                                    id="rental-max-mileage"
                                     type="number"
                                     min="0"
                                     step="1"
@@ -283,17 +366,27 @@ const RentalSettings = () => {
                                         update('maxMileage', event.target.value)
                                     }
                                 />
-                            </label>
+                                {visibilityPicker(
+                                    'show_max_mileage',
+                                    form.showMaxMileage,
+                                    (visible) =>
+                                        update('showMaxMileage', visible),
+                                )}
+                            </div>
 
-                            <label className="block text-sm">
-                                <span className="mb-1 block font-medium">
+                            <div className="block text-sm">
+                                <label
+                                    htmlFor="rental-price-per-additional-km"
+                                    className="mb-1 block font-medium"
+                                >
                                     {t(
                                         'settings.rental.pricePerAdditionalKm',
                                         'Additional kilometer price ({{currency}}/km)',
                                         { currency: currencyCode() },
                                     )}
-                                </span>
+                                </label>
                                 <Input
+                                    id="rental-price-per-additional-km"
                                     type="number"
                                     min="0"
                                     step="0.01"
@@ -306,7 +399,16 @@ const RentalSettings = () => {
                                         )
                                     }
                                 />
-                            </label>
+                                {visibilityPicker(
+                                    'show_price_per_additional_km',
+                                    form.showPricePerAdditionalKm,
+                                    (visible) =>
+                                        update(
+                                            'showPricePerAdditionalKm',
+                                            visible,
+                                        ),
+                                )}
+                            </div>
                         </div>
 
                         <div className="mt-4 flex justify-end">

@@ -319,7 +319,40 @@ const extrasPricingTypeOptions = (t: Translator) => [
     { value: 'daily', label: t('reservations.form.pricingDaily', 'Daily') },
 ] as const
 
-const reservationSchema = (t: Translator) =>
+type RentalWindowValues = {
+    pickup_datetime?: string
+    expected_return_datetime?: string
+}
+
+/**
+ * The backend enforces this window too, but validating it here keeps the error
+ * next to the return field and in the user's language instead of surfacing a
+ * raw English 422 toast after submit.
+ */
+const rentalWindowRefinement =
+    (t: Translator) =>
+    (values: RentalWindowValues, context: z.RefinementCtx): void => {
+        if (!values.pickup_datetime || !values.expected_return_datetime) {
+            return
+        }
+
+        if (
+            !dayjs(values.expected_return_datetime).isAfter(
+                dayjs(values.pickup_datetime),
+            )
+        ) {
+            context.addIssue({
+                code: 'custom',
+                path: ['expected_return_datetime'],
+                message: t(
+                    'reservations.form.validation.returnAfterPickup',
+                    'The return date and time must be after the pickup date and time.',
+                ),
+            })
+        }
+    }
+
+const reservationBaseSchema = (t: Translator) =>
     z
         .object({
         car_id: z.number({ message: t('reservations.form.validation.carRequired', 'Car is required') }),
@@ -378,26 +411,31 @@ const reservationSchema = (t: Translator) =>
         remarks: z.string().optional(),
     })
 
+const reservationSchema = (t: Translator) =>
+    reservationBaseSchema(t).superRefine(rentalWindowRefinement(t))
+
 /**
  * Edit-mode schema: the status field accepts every lifecycle value the STATE
  * MACHINE permits (the backend still rejects illegal moves) and a reason can
  * ride along with a cancellation.
  */
 const editReservationSchema = (t: Translator) =>
-    reservationSchema(t).extend({
-    status: z
-        .enum([
-            'pending',
-            'confirmed',
-            'reserved',
-            'active',
-            'completed',
-            'cancelled',
-            'no_show',
-        ])
-        .optional(),
-    status_reason: z.string().max(500).optional(),
-})
+    reservationBaseSchema(t)
+        .extend({
+            status: z
+                .enum([
+                    'pending',
+                    'confirmed',
+                    'reserved',
+                    'active',
+                    'completed',
+                    'cancelled',
+                    'no_show',
+                ])
+                .optional(),
+            status_reason: z.string().max(500).optional(),
+        })
+        .superRefine(rentalWindowRefinement(t))
 
 const addPaymentSchema = (t: Translator) =>
     z.object({
@@ -1143,6 +1181,21 @@ const ReservationForm = ({
         ? (carConflicts[tripValues.car_id] ?? [])
         : []
 
+    /**
+     * Agency-configured visibility for the rental fields. Hidden fields still
+     * receive their saved defaults through the autofill effect — they are only
+     * removed from the form so the agency can keep them fixed. Edit mode always
+     * shows every field so an existing booking remains fully editable.
+     */
+    const showRentalField = (
+        key:
+            | 'show_tax_rate'
+            | 'show_deposit_amount'
+            | 'show_franchise_amount'
+            | 'show_max_mileage'
+            | 'show_price_per_additional_km',
+    ) => isEditing || (agencyDefaults?.[key] ?? true)
+
     useEffect(() => {
         reset(defaultsFor(reservation, initialDate))
     }, [reservation, isOpen, initialDate, reset])
@@ -1537,10 +1590,27 @@ const ReservationForm = ({
         if (section) {
             setSelectedSection(section.value)
         }
+        const firstFieldError = keys
+            .map(
+                (key) =>
+                    (
+                        formErrors as Record<
+                            string,
+                            { message?: string } | undefined
+                        >
+                    )[key]?.message,
+            )
+            .find((message): message is string => Boolean(message))
         toast.push(
             <Notification
                 type="danger"
-                title={t('reservations.form.requiredFields', 'Please fill in all the required fields')}
+                title={
+                    firstFieldError ??
+                    t(
+                        'reservations.form.requiredFields',
+                        'Please fill in all the required fields',
+                    )
+                }
             />,
         )
     }
@@ -2116,7 +2186,11 @@ const ReservationForm = ({
                         name="expected_return_datetime"
                         control={control}
                         render={({ field }) => (
-                            <Input type="datetime-local" {...field} />
+                            <Input
+                                type="datetime-local"
+                                min={tripValues.pickup_datetime || undefined}
+                                {...field}
+                            />
                         )}
                     />
                 </FormItem>
@@ -2232,87 +2306,97 @@ const ReservationForm = ({
                         )}
                     />
                 </FormItem>
-                <FormItem label={t('reservations.form.taxRate', 'Tax (%)')}>
-                    <Controller
-                        name="tax_rate"
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                max="100"
-                                placeholder="20"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
-                <FormItem label={`${t('reservations.form.depositMad', 'Caution (security deposit)')} (${currencyCode()})`}>
-                    <Controller
-                        name="deposit_amount"
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                type="number"
-                                step="0.01"
-                                placeholder="0"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
-                <FormItem label={`${t('reservations.form.franchiseMad', 'Franchise (insurance excess)')} (${currencyCode()})`}>
-                    <Controller
-                        name="franchise_amount"
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                type="number"
-                                step="0.01"
-                                placeholder="0"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
-                <FormItem
-                    label={t('reservations.form.maxMileage', 'Maximum mileage (km)')}
-                >
-                    <Controller
-                        name="max_mileage"
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                type="number"
-                                step="1"
-                                min="0"
-                                placeholder="0"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
-                <FormItem
-                    label={`${t(
-                        'reservations.form.pricePerAdditionalKm',
-                        'Price per additional kilometer',
-                    )} (${currencyCode()}/km)`}
-                >
-                    <Controller
-                        name="price_per_additional_km"
-                        control={control}
-                        render={({ field }) => (
-                            <Input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                placeholder="0"
-                                {...field}
-                            />
-                        )}
-                    />
-                </FormItem>
+                {showRentalField('show_tax_rate') && (
+                    <FormItem label={t('reservations.form.taxRate', 'Tax (%)')}>
+                        <Controller
+                            name="tax_rate"
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    max="100"
+                                    placeholder="20"
+                                    {...field}
+                                />
+                            )}
+                        />
+                    </FormItem>
+                )}
+                {showRentalField('show_deposit_amount') && (
+                    <FormItem label={`${t('reservations.form.depositMad', 'Caution (security deposit)')} (${currencyCode()})`}>
+                        <Controller
+                            name="deposit_amount"
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    placeholder="0"
+                                    {...field}
+                                />
+                            )}
+                        />
+                    </FormItem>
+                )}
+                {showRentalField('show_franchise_amount') && (
+                    <FormItem label={`${t('reservations.form.franchiseMad', 'Franchise (insurance excess)')} (${currencyCode()})`}>
+                        <Controller
+                            name="franchise_amount"
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    placeholder="0"
+                                    {...field}
+                                />
+                            )}
+                        />
+                    </FormItem>
+                )}
+                {showRentalField('show_max_mileage') && (
+                    <FormItem
+                        label={t('reservations.form.maxMileage', 'Maximum mileage (km)')}
+                    >
+                        <Controller
+                            name="max_mileage"
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    type="number"
+                                    step="1"
+                                    min="0"
+                                    placeholder="0"
+                                    {...field}
+                                />
+                            )}
+                        />
+                    </FormItem>
+                )}
+                {showRentalField('show_price_per_additional_km') && (
+                    <FormItem
+                        label={`${t(
+                            'reservations.form.pricePerAdditionalKm',
+                            'Price per additional kilometer',
+                        )} (${currencyCode()}/km)`}
+                    >
+                        <Controller
+                            name="price_per_additional_km"
+                            control={control}
+                            render={({ field }) => (
+                                <Input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    placeholder="0"
+                                    {...field}
+                                />
+                            )}
+                        />
+                    </FormItem>
+                )}
                     </div>
                 </FormSectionCard>
                 <FormSectionCard

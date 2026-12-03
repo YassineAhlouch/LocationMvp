@@ -40,4 +40,14 @@ class StoreLandingReservationRequest extends FormRequest
             'message' => ['nullable', 'string', 'max:2000'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'expected_return_datetime.after' => 'The return date and time must be after the pickup date and time.',
+        ];
+    }
 }

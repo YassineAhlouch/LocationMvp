@@ -25,6 +25,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'default_franchise_amount',
     'default_max_mileage',
     'default_price_per_additional_km',
+    'show_tax_rate',
+    'show_deposit_amount',
+    'show_franchise_amount',
+    'show_max_mileage',
+    'show_price_per_additional_km',
     'invoice_template_id',
     'currency_id',
     'is_active',
@@ -43,6 +48,11 @@ class Agency extends Model
             'default_franchise_amount' => 'decimal:2',
             'default_max_mileage' => 'integer',
             'default_price_per_additional_km' => 'decimal:2',
+            'show_tax_rate' => 'boolean',
+            'show_deposit_amount' => 'boolean',
+            'show_franchise_amount' => 'boolean',
+            'show_max_mileage' => 'boolean',
+            'show_price_per_additional_km' => 'boolean',
             'is_active' => 'boolean',
         ];
     }

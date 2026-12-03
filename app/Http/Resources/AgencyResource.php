@@ -37,6 +37,13 @@ class AgencyResource extends JsonResource
             'default_franchise_amount' => $this->default_franchise_amount === null ? null : (float) $this->default_franchise_amount,
             'default_max_mileage' => $this->default_max_mileage === null ? null : (int) $this->default_max_mileage,
             'default_price_per_additional_km' => $this->default_price_per_additional_km === null ? null : (float) $this->default_price_per_additional_km,
+            // Whether each rental field is exposed on the booking form. The
+            // default is still applied even when the field is hidden.
+            'show_tax_rate' => (bool) $this->show_tax_rate,
+            'show_deposit_amount' => (bool) $this->show_deposit_amount,
+            'show_franchise_amount' => (bool) $this->show_franchise_amount,
+            'show_max_mileage' => (bool) $this->show_max_mileage,
+            'show_price_per_additional_km' => (bool) $this->show_price_per_additional_km,
             'invoice_template' => $this->invoiceTemplate
                 ? new InvoiceTemplateResource($this->invoiceTemplate)
                 : null,

@@ -711,6 +711,11 @@ export type Agency = {
     default_franchise_amount: number | null
     default_max_mileage: number | null
     default_price_per_additional_km: number | null
+    show_tax_rate: boolean
+    show_deposit_amount: boolean
+    show_franchise_amount: boolean
+    show_max_mileage: boolean
+    show_price_per_additional_km: boolean
     invoice_template: InvoiceTemplate
     currency: Currency | null
 }
