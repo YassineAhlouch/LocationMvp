@@ -41,6 +41,12 @@ const Badge = (props: BadgeProps) => {
                         className={classNames(badgeClass, 'badge-inner')}
                         style={badgeStyle}
                     >
+                        {dot && (
+                            <span
+                                aria-hidden="true"
+                                className="absolute inset-0 animate-ping rounded-full bg-error opacity-75 motion-reduce:animate-none"
+                            />
+                        )}
                         {typeof content === 'number' && content > maxCount
                             ? `${maxCount}+`
                             : content}
@@ -52,10 +58,16 @@ const Badge = (props: BadgeProps) => {
         return (
             <span
                 ref={ref}
-                className={classNames(badgeClass, className)}
+                className={classNames(badgeClass, dot && 'relative', className)}
                 style={badgeStyle}
                 {...rest}
             >
+                {dot && (
+                    <span
+                        aria-hidden="true"
+                        className="absolute inset-0 animate-ping rounded-full bg-error opacity-75 motion-reduce:animate-none"
+                    />
+                )}
                 {content}
             </span>
         )
