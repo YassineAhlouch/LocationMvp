@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'show_franchise_amount',
     'show_max_mileage',
     'show_price_per_additional_km',
+    'color_reservation_rows',
     'invoice_template_id',
     'currency_id',
     'is_active',
@@ -53,6 +54,7 @@ class Agency extends Model
             'show_franchise_amount' => 'boolean',
             'show_max_mileage' => 'boolean',
             'show_price_per_additional_km' => 'boolean',
+            'color_reservation_rows' => 'boolean',
             'is_active' => 'boolean',
         ];
     }

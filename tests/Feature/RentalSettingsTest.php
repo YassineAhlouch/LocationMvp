@@ -133,6 +133,36 @@ class RentalSettingsTest extends TestCase
             ->assertJsonValidationErrors('show_tax_rate');
     }
 
+    public function test_reservation_row_coloring_defaults_to_off_and_can_be_enabled(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $this->assertFalse($agency->refresh()->color_reservation_rows);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/rental', [
+                'color_reservation_rows' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('color_reservation_rows', true);
+
+        $this->assertTrue($agency->refresh()->color_reservation_rows);
+    }
+
+    public function test_reservation_row_coloring_rejects_non_boolean_values(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/rental', [
+                'color_reservation_rows' => 'yes please',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('color_reservation_rows');
+    }
+
     public function test_rental_defaults_update_requires_the_settings_permission(): void
     {
         $agency = Agency::factory()->create();

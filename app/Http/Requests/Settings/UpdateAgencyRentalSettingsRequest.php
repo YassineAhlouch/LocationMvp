@@ -34,6 +34,7 @@ class UpdateAgencyRentalSettingsRequest extends FormRequest
             'show_franchise_amount' => ['sometimes', 'boolean'],
             'show_max_mileage' => ['sometimes', 'boolean'],
             'show_price_per_additional_km' => ['sometimes', 'boolean'],
+            'color_reservation_rows' => ['sometimes', 'boolean'],
         ];
     }
 }

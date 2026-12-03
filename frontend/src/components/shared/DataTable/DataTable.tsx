@@ -48,6 +48,7 @@ type DataTableProps<T> = {
     noData?: boolean
     onRowSelect?: (checked: boolean, row: T) => void
     onAllRowSelect?: (checked: boolean, rows: Row<T>[]) => void
+    rowClassName?: (row: T) => string | undefined
     onPaginationChange?: (page: number) => void
     onPageSizeChange?: (num: number) => void
     onSort?: (sort: OnSortParam) => void
@@ -86,6 +87,7 @@ function DataTable<T>(props: DataTableProps<T>) {
         noData,
         onRowSelect,
         onAllRowSelect,
+        rowClassName,
         onPaginationChange,
         onPageSizeChange,
         onSort,
@@ -341,7 +343,10 @@ function DataTable<T>(props: DataTableProps<T>) {
                             .rows.slice(0, pageSize)
                             .map((row) => {
                                 return (
-                                    <Tr key={row.id}>
+                                    <Tr
+                                        key={row.id}
+                                        className={rowClassName?.(row.original)}
+                                    >
                                         {row.getVisibleCells().map((cell) => {
                                             return (
                                                 <Td

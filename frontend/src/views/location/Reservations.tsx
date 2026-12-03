@@ -33,7 +33,10 @@ import classNames from '@/utils/classNames'
 import useResponsive from '@/utils/hooks/useResponsive'
 import usePermissions from '@/utils/hooks/usePermissions'
 import dayjs from 'dayjs'
+import useSWR from 'swr'
+import { AGENCY_SWR_KEY } from '@/constants/agency.constant'
 import {
+    apiGetAgency,
     apiGetReservations,
     apiGetDashboardSummary,
     apiConfirmReservation,
@@ -61,6 +64,7 @@ import {
     currencyCode,
     formatDateTime,
     reservationStatusTone,
+    reservationRowClass,
     paymentStatusTone,
     tagToneClass,
 } from './shared'
@@ -1120,6 +1124,12 @@ const Reservations = () => {
 
     const { larger } = useResponsive()
 
+    const { data: agency } = useSWR(AGENCY_SWR_KEY, apiGetAgency, {
+        revalidateOnFocus: false,
+        shouldRetryOnError: false,
+    })
+    const colorReservationRows = agency?.color_reservation_rows ?? false
+
     const fetchReservations = useCallback(() => {
         setLoading(true)
         const params: Record<string, unknown> = {
@@ -1740,6 +1750,11 @@ const Reservations = () => {
                         overflowClass="rounded-xs border border-gray-300 dark:border-gray-600"
                         columns={columns}
                         data={reservations}
+                        rowClassName={(reservation) =>
+                            colorReservationRows
+                                ? reservationRowClass[reservation.status]
+                                : undefined
+                        }
                         loading={loading}
                         noData={!loading && reservations.length === 0}
                         pagingData={{

@@ -88,6 +88,20 @@ export const reservationStatusTone: Record<ReservationStatus, TagTone> = {
 }
 
 /**
+ * Light row tints for the reservations table, keyed by status. Applied only
+ * when the agency enables "colour rows by status" in settings.
+ */
+export const reservationRowClass: Record<ReservationStatus, string> = {
+    pending: 'bg-amber-50 dark:bg-amber-500/10',
+    confirmed: 'bg-blue-50 dark:bg-blue-500/10',
+    reserved: 'bg-purple-50 dark:bg-purple-500/10',
+    active: 'bg-emerald-50 dark:bg-emerald-500/10',
+    completed: 'bg-sky-50 dark:bg-sky-500/10',
+    cancelled: 'bg-rose-50 dark:bg-rose-500/10',
+    no_show: 'bg-gray-100 dark:bg-gray-700/40',
+}
+
+/**
  * FullCalendar palette (components/shared/FullCalendar/utils) keyed by
  * reservation status, so the calendar events and its legend stay in sync.
  */

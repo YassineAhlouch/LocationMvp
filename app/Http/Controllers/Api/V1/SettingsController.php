@@ -118,6 +118,7 @@ class SettingsController extends Controller
             'show_franchise_amount',
             'show_max_mileage',
             'show_price_per_additional_km',
+            'color_reservation_rows',
         ];
 
         $old = $agency->only($fields);

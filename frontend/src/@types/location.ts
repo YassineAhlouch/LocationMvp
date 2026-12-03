@@ -716,6 +716,7 @@ export type Agency = {
     show_franchise_amount: boolean
     show_max_mileage: boolean
     show_price_per_additional_km: boolean
+    color_reservation_rows: boolean
     invoice_template: InvoiceTemplate
     currency: Currency | null
 }

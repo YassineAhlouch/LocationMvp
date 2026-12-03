@@ -6,6 +6,7 @@ import Container from '@/components/shared/Container'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Radio from '@/components/ui/Radio'
+import Switcher from '@/components/ui/Switcher'
 import Spinner from '@/components/ui/Spinner'
 import { Notification } from '@/components/ui/Notification'
 import { toast } from '@/components/ui/toast'
@@ -30,6 +31,7 @@ type RentalSettingsForm = {
     showFranchise: boolean
     showMaxMileage: boolean
     showPricePerAdditionalKm: boolean
+    colorReservationRows: boolean
 }
 
 const emptyForm: RentalSettingsForm = {
@@ -43,6 +45,7 @@ const emptyForm: RentalSettingsForm = {
     showFranchise: true,
     showMaxMileage: true,
     showPricePerAdditionalKm: true,
+    colorReservationRows: false,
 }
 
 const fromAgency = (agency: Agency): RentalSettingsForm => ({
@@ -71,6 +74,7 @@ const fromAgency = (agency: Agency): RentalSettingsForm => ({
     showFranchise: agency.show_franchise_amount,
     showMaxMileage: agency.show_max_mileage,
     showPricePerAdditionalKm: agency.show_price_per_additional_km,
+    colorReservationRows: agency.color_reservation_rows,
 })
 
 const nullableNumber = (value: string): number | null => {
@@ -153,6 +157,7 @@ const RentalSettings = () => {
                 show_franchise_amount: form.showFranchise,
                 show_max_mileage: form.showMaxMileage,
                 show_price_per_additional_km: form.showPricePerAdditionalKm,
+                color_reservation_rows: form.colorReservationRows,
             })
 
             setForm(fromAgency(agency))
@@ -409,6 +414,34 @@ const RentalSettings = () => {
                                         ),
                                 )}
                             </div>
+                        </div>
+
+                        <div className="mt-6 flex items-start justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-700">
+                            <div>
+                                <label
+                                    htmlFor="color-reservation-rows"
+                                    className="block text-sm font-medium"
+                                >
+                                    {t(
+                                        'settings.rental.colorRows',
+                                        'Color reservation rows by status',
+                                    )}
+                                </label>
+                                <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
+                                    {t(
+                                        'settings.rental.colorRowsHint',
+                                        'Each row in the reservations table gets a light background matching its status, making large lists easier to scan.',
+                                    )}
+                                </p>
+                            </div>
+                            <Switcher
+                                id="color-reservation-rows"
+                                name="color_reservation_rows"
+                                checked={form.colorReservationRows}
+                                onChange={(checked) =>
+                                    update('colorReservationRows', checked)
+                                }
+                            />
                         </div>
 
                         <div className="mt-4 flex justify-end">

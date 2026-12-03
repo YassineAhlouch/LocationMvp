@@ -44,6 +44,9 @@ class AgencyResource extends JsonResource
             'show_franchise_amount' => (bool) $this->show_franchise_amount,
             'show_max_mileage' => (bool) $this->show_max_mileage,
             'show_price_per_additional_km' => (bool) $this->show_price_per_additional_km,
+            // Display preference for the reservations table: tint each row by
+            // status so a long list stays easy to scan.
+            'color_reservation_rows' => (bool) $this->color_reservation_rows,
             'invoice_template' => $this->invoiceTemplate
                 ? new InvoiceTemplateResource($this->invoiceTemplate)
                 : null,

@@ -439,6 +439,7 @@ export const apiUpdateAgencyRentalSettings = (
         | 'show_franchise_amount'
         | 'show_max_mileage'
         | 'show_price_per_additional_km'
+        | 'color_reservation_rows'
     >,
 ) =>
     ApiService.fetchDataWithAxios<Agency>({
