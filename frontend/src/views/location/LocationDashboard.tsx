@@ -120,23 +120,23 @@ const MetricCard = ({
     const card = (
         <StatisticCard
             className={classNames(
-                'h-full pb-2',
+                'h-full p-3 pb-2 sm:p-4 sm:pb-2',
                 to && 'cursor-pointer transition-shadow hover:shadow-md',
             )}
         >
-            <div className="flex h-full items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <div className="line-clamp-2 text-sm font-medium leading-5 heading-text">
+            <div className="relative flex h-full items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                    <div className="line-clamp-2 pe-7 text-xs font-medium leading-4 heading-text sm:pe-0 sm:text-sm sm:leading-5">
                         {title}
                     </div>
-                    <h4 className="mt-1 truncate text-lg sm:text-xl">
+                    <h4 className="mt-1 truncate text-base sm:text-xl">
                         {formatValue(value)}
                     </h4>
                 </div>
                 {icon && (
                     <span
                         className={classNames(
-                            'shrink-0 text-2xl sm:text-3xl',
+                            'absolute end-0 top-0 shrink-0 text-xl sm:static sm:text-3xl',
                             color,
                         )}
                     >
@@ -874,13 +874,18 @@ const DashboardHeader = ({
 
 const MetricCardSkeleton = () => {
     return (
-        <StatisticCard className="h-full">
-            <div className="flex h-full items-center justify-between gap-4">
-                <div className="space-y-2">
-                    <Skeleton height={12} width={80} />
-                    <Skeleton height={24} width={120} />
+        <StatisticCard className="h-full p-3 pb-2 sm:p-4 sm:pb-2">
+            <div className="relative flex h-full items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-2 pe-7 sm:pe-0">
+                    <Skeleton height={12} width="70%" />
+                    <Skeleton height={24} width="85%" />
                 </div>
-                <Skeleton variant="circle" height={30} width={30} />
+                <Skeleton
+                    variant="circle"
+                    height={24}
+                    width={24}
+                    className="absolute end-0 top-0 shrink-0 sm:static"
+                />
             </div>
         </StatisticCard>
     )
@@ -898,7 +903,7 @@ const LocationDashboardLoaders = () => {
             <Container>
                 <DashboardHeaderSkeleton />
                 <div className="space-y-4">
-                    <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                         {Array.from({ length: 8 }).map((_, index) => (
                             <MetricCardSkeleton key={index} />
                         ))}
@@ -1166,7 +1171,7 @@ const LocationDashboard = () => {
                     onRangeChange={setRange}
                 />
                 <div className="space-y-4">
-                    <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
                         <MetricCard
                             title={t('dashboard.netRevenue', 'Net Revenue')}
                             value={summary?.net ?? 0}
