@@ -14,6 +14,7 @@ import {
     reservationStatusTone,
     tagToneClass,
 } from '../../shared'
+import { useReservationRowColoring } from '../../useReservationRowColoring'
 import {
     KpiBreakdownTable,
     KpiEmpty,
@@ -47,6 +48,7 @@ const OutstandingModule = ({
     loading,
 }: KpiModuleProps<OutstandingKpi>) => {
     const { t } = useTranslation()
+    const { getReservationRowClassName } = useReservationRowColoring()
 
     const statusLabel = useMemo(() => labelMap(reservationStatusOptions), [])
     const paymentLabel = useMemo(() => labelMap(paymentStatusOptions), [])
@@ -179,7 +181,15 @@ const OutstandingModule = ({
                                     />
                                 ) : (
                                     rows.map((row) => (
-                                        <Tr key={row.id} className="text-nowrap">
+                                        <Tr
+                                            key={row.id}
+                                            className={classNames(
+                                                'text-nowrap',
+                                                getReservationRowClassName(
+                                                    row.status,
+                                                ),
+                                            )}
+                                        >
                                             <Td>
                                                 <div className="font-medium">
                                                     {row.reservation_number ?? '—'}

@@ -14,6 +14,7 @@ import {
     apiUpdateLandingReservationStatus,
 } from '@/services/LocationService'
 import { apiErrorMessage, formatDateTime, tagToneClass } from './shared'
+import { useReservationRowColoring } from './useReservationRowColoring'
 import type { Translator, TagTone } from './shared'
 import type { ColumnDef } from '@tanstack/react-table'
 import type {
@@ -368,6 +369,7 @@ function LeadRowActions({
 
 const LandingReservations = () => {
     const { t } = useTranslation()
+    const { getLandingReservationRowClassName } = useReservationRowColoring()
 
     const [leads, setLeads] = useState<LandingReservation[]>([])
     const [total, setTotal] = useState(0)
@@ -513,7 +515,7 @@ const LandingReservations = () => {
                 ),
             },
         ],
-        [t],
+        [t, fetchLeads],
     )
 
     return (
@@ -569,6 +571,9 @@ const LandingReservations = () => {
                     compact
                     columns={columns}
                     data={leads}
+                    rowClassName={(lead) =>
+                        getLandingReservationRowClassName(lead.status)
+                    }
                     loading={loading}
                     noData={!loading && leads.length === 0}
                     pagingData={{

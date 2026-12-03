@@ -1615,7 +1615,7 @@
             "show": "Afficher",
             "hide": "Masquer",
             "colorRows": "Colorer les lignes des réservations par statut",
-            "colorRowsHint": "Chaque ligne du tableau des réservations reçoit un fond clair correspondant à son statut, pour faciliter la lecture des longues listes.",
+            "colorRowsHint": "Chaque tableau listant des réservations reçoit des lignes de couleur claire selon leur statut, pour faciliter la lecture des longues listes.",
             "save": "Enregistrer",
             "saved": "Paramètres de location enregistrés",
             "saveFailed": "Impossible d'enregistrer les paramètres de location",

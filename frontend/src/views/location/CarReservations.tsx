@@ -21,6 +21,7 @@ import {
     reservationStatusTone,
     tagToneClass,
 } from './shared'
+import { useReservationRowColoring } from './useReservationRowColoring'
 import type { Reservation, SelectOption } from '@/@types/location'
 import type { DateRange } from '@/components/shared/PeriodPicker'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -33,6 +34,7 @@ type CarReservationsProps = {
 const CarReservations = ({ carId, range }: CarReservationsProps) => {
     const { can } = usePermissions()
     const { t } = useTranslation()
+    const { getReservationRowClassName } = useReservationRowColoring()
     const [rows, setRows] = useState<Reservation[]>([])
     const [loading, setLoading] = useState(true)
     const [total, setTotal] = useState(0)
@@ -257,6 +259,9 @@ const CarReservations = ({ carId, range }: CarReservationsProps) => {
                 className="border-t border-b border-gray-200 dark:border-gray-700"
                 columns={columns}
                 data={rows}
+                rowClassName={(reservation) =>
+                    getReservationRowClassName(reservation.status)
+                }
                 noData={!loading && rows.length === 0}
                 loading={loading}
                 pagingData={{ total, pageIndex, pageSize }}

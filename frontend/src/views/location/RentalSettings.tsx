@@ -430,7 +430,7 @@ const RentalSettings = () => {
                                 <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
                                     {t(
                                         'settings.rental.colorRowsHint',
-                                        'Each row in the reservations table gets a light background matching its status, making large lists easier to scan.',
+                                        'Every table listing reservations gets light row colors matching each status, making large lists easier to scan.',
                                     )}
                                 </p>
                             </div>

@@ -12,6 +12,7 @@ import {
     reservationStatusTone,
     tagToneClass,
 } from '../../shared'
+import { useReservationRowColoring } from '../../useReservationRowColoring'
 import {
     KpiBreakdownTable,
     KpiEmpty,
@@ -33,6 +34,7 @@ const { Tr, Th, Td, THead, TBody } = Table
  */
 const TodayModule = ({ detail, loading }: KpiModuleProps<TodayKpi>) => {
     const { t } = useTranslation()
+    const { getReservationRowClassName } = useReservationRowColoring()
 
     const statusLabel = useMemo(() => labelMap(reservationStatusOptions), [])
 
@@ -87,7 +89,12 @@ const TodayModule = ({ detail, loading }: KpiModuleProps<TodayKpi>) => {
                             />
                         ) : (
                             rows.map((row) => (
-                                <Tr key={`${row.kind}-${row.id}`}>
+                                <Tr
+                                    key={`${row.kind}-${row.id}`}
+                                    className={getReservationRowClassName(
+                                        row.status,
+                                    )}
+                                >
                                     <Td>
                                         <span className="font-medium">
                                             {row[dateKey]

@@ -9,6 +9,7 @@ import type {
     ClientStatus,
     ExpenseStatus,
     ExpenseType,
+    LandingReservationStatus,
     ReservationStatus,
     SelectOption,
     TransmissionType,
@@ -88,8 +89,8 @@ export const reservationStatusTone: Record<ReservationStatus, TagTone> = {
 }
 
 /**
- * Light row tints for the reservations table, keyed by status. Applied only
- * when the agency enables "colour rows by status" in settings.
+ * Light row tints for tables listing reservations, keyed by status. Applied
+ * only when the agency enables "colour rows by status" in settings.
  */
 export const reservationRowClass: Record<ReservationStatus, string> = {
     pending: 'bg-amber-50 dark:bg-amber-500/10',
@@ -99,6 +100,17 @@ export const reservationRowClass: Record<ReservationStatus, string> = {
     completed: 'bg-sky-50 dark:bg-sky-500/10',
     cancelled: 'bg-rose-50 dark:bg-rose-500/10',
     no_show: 'bg-gray-100 dark:bg-gray-700/40',
+}
+
+/** Light row tints for the public QR reservation-request table. */
+export const landingReservationRowClass: Record<
+    LandingReservationStatus,
+    string
+> = {
+    new: 'bg-amber-50 dark:bg-amber-500/10',
+    contacted: 'bg-blue-50 dark:bg-blue-500/10',
+    converted: 'bg-emerald-50 dark:bg-emerald-500/10',
+    rejected: 'bg-rose-50 dark:bg-rose-500/10',
 }
 
 /**

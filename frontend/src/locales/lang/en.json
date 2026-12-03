@@ -1615,7 +1615,7 @@
             "show": "Show",
             "hide": "Hide",
             "colorRows": "Color reservation rows by status",
-            "colorRowsHint": "Each row in the reservations table gets a light background matching its status, making large lists easier to scan.",
+            "colorRowsHint": "Every table listing reservations gets light row colors matching each status, making large lists easier to scan.",
             "save": "Save settings",
             "saved": "Rental settings saved",
             "saveFailed": "Could not save rental settings",

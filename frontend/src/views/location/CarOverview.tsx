@@ -25,6 +25,7 @@ import {
     reservationStatusTone,
     tagToneClass,
 } from './shared'
+import { useReservationRowColoring } from './useReservationRowColoring'
 import type { CarOverview as CarOverviewData } from '@/@types/location'
 import type { DateRange } from '@/components/shared/PeriodPicker'
 import type { TagTone } from './shared'
@@ -80,6 +81,7 @@ const EmptyRow = ({ columns, label }: { columns: number; label: string }) => (
 const CarOverview = ({ carId, range }: CarOverviewProps) => {
     const { can } = usePermissions()
     const { t } = useTranslation()
+    const { getReservationRowClassName } = useReservationRowColoring()
     const [overview, setOverview] = useState<CarOverviewData | null>(null)
     const [loading, setLoading] = useState(true)
     const [failed, setFailed] = useState(false)
@@ -257,7 +259,12 @@ const CarOverview = ({ carId, range }: CarOverviewProps) => {
                             ) : (
                                 overview.recent_reservations.map(
                                     (reservation) => (
-                                        <Tr key={reservation.id}>
+                                        <Tr
+                                            key={reservation.id}
+                                            className={getReservationRowClassName(
+                                                reservation.status,
+                                            )}
+                                        >
                                             <Td>
                                                 <Link
                                                     to={`${APPS_PREFIX_PATH}/reservations/${reservation.id}/${
