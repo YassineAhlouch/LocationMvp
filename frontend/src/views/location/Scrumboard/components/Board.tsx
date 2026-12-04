@@ -1,4 +1,3 @@
-import BoardCard from './BoardCard'
 import BoardColumn from './BoardColumn'
 import BoardContainer from './BoardContainer'
 import useScrumboardData from '../hooks/useScrumboardData'

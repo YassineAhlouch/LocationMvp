@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import BoardCard from './BoardCard'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
@@ -34,10 +34,6 @@ const BoardColumn = ({
 }: BoardColumnProps) => {
     const { t } = useTranslation()
     const [dropHover, setDropHover] = useState(false)
-
-    const tasksIds = useMemo(() => {
-        return tasks.map((task) => task.id)
-    }, [tasks])
 
     // Whole column is the drop target: dropping a ticket anywhere inside it
     // (header, empty area, other tickets) moves it to this column.

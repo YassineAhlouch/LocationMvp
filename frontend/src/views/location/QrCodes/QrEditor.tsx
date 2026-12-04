@@ -139,9 +139,9 @@ const QrEditor = () => {
     }
 
     return (
-        <Container className="p-4">
+        <Container className="sm:p-4">
             <Card className="rounded-xl">
-                <div className="p-4">
+                <div className="sm:p-4">
                     <div className="mb-6">
                         <h3 className="text-xl font-bold dark:text-gray-100">
                             {isEdit
@@ -155,101 +155,21 @@ const QrEditor = () => {
                             )}
                         </p>
                     </div>
-                    {isEdit && isLoading ? (
-                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-                            <Card className="p-4">
-                                <Skeleton className="!h-10 rounded-lg" />
-                                <Skeleton className="mt-4 !h-64 rounded-xl" />
-                            </Card>
-                            <Card className="p-4">
-                                <Skeleton className="!h-64 rounded-lg" />
-                            </Card>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
-                            <Card className="p-4">
-                                {larger.xl ? null : (
-                                    <Card className="mb-4 p-4">
-                                        <QrPanel
-                                            value={qrUrl}
-                                            title={t('qrCodes.qr.title', 'QR code')}
-                                            subtitle={t(
-                                                'qrCodes.qr.carsCount',
-                                                '{{count}} vehicle(s)',
-                                                { count: selected.length },
-                                            )}
-                                            preview={!isEdit}
-                                            fileName={slug || 'qr-poster'}
-                                            emptyText={t(
-                                                'qrCodes.editor.empty',
-                                                'Enter a name to generate the landing link',
-                                            )}
-                                        />
-                                    </Card>
-                                )}
-                                <FormItem
-                                    label={t('qrCodes.editor.name', 'Poster name')}
-                                    invalid={nameInvalid}
-                                    errorMessage={t(
-                                        'qrCodes.editor.nameRequired',
-                                        'The name is required',
-                                    )}
-                                >
-                                    <Input
-                                        value={name}
-                                        placeholder={t(
-                                            'qrCodes.editor.namePlaceholder',
-                                            'e.g. Showroom — Casablanca',
-                                        )}
-                                        onChange={(e) => {
-                                            setName(e.target.value)
-                                            setNameTouched(true)
-                                        }}
-                                    />
-                                </FormItem>
-                                {slug.length > 0 && (
-                                    <p className="break-all text-xs text-gray-500 dark:text-gray-400">
-                                        {t(
-                                            'qrCodes.editor.slugHint',
-                                            'Landing link encoded in the QR: /r/{slug}',
-                                            { slug },
-                                        )}
-                                    </p>
-                                )}
-                                <div className="mt-4">
-                                    <CarsPicker
-                                        cars={cars}
-                                        selected={selected}
-                                        isLoading={fleetLoading}
-                                        max={MAX_QR_CARS}
-                                        onToggle={handleToggle}
-                                    />
-                                </div>
-                                {canWrite && (
-                                    <div className="mt-5 flex items-center justify-end gap-2">
-                                        <Button
-                                            variant="subtle"
-                                            size="sm"
-                                            onClick={goToList}
-                                        >
-                                            {t('qrCodes.editor.cancel', 'Cancel')}
-                                        </Button>
-                                        <Button
-                                            variant="solid"
-                                            size="sm"
-                                            loading={saving}
-                                            disabled={!valid}
-                                            onClick={handleSave}
-                                        >
-                                            {isEdit
-                                                ? t('qrCodes.editor.save', 'Save changes')
-                                                : t('qrCodes.editor.create', 'Create QR code')}
-                                        </Button>
-                                    </div>
-                                )}
-                            </Card>
-                            {larger.xl && (
-                                <Card className="p-4">
+                {isEdit && isLoading ? (
+                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+                        <Card className="sm:p-4">
+                            <Skeleton className="!h-10 rounded-lg" />
+                            <Skeleton className="mt-4 !h-64 rounded-xl" />
+                        </Card>
+                        <Card className="sm:p-4">
+                            <Skeleton className="!h-64 rounded-lg" />
+                        </Card>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
+                        <Card className="sm:p-4">
+                            {larger.xl ? null : (
+                                <Card className="mb-4 sm:p-4">
                                     <QrPanel
                                         value={qrUrl}
                                         title={t('qrCodes.qr.title', 'QR code')}
@@ -267,8 +187,88 @@ const QrEditor = () => {
                                     />
                                 </Card>
                             )}
-                        </div>
-                    )}
+                            <FormItem
+                                label={t('qrCodes.editor.name', 'Poster name')}
+                                invalid={nameInvalid}
+                                errorMessage={t(
+                                    'qrCodes.editor.nameRequired',
+                                    'The name is required',
+                                )}
+                            >
+                                <Input
+                                    value={name}
+                                    placeholder={t(
+                                        'qrCodes.editor.namePlaceholder',
+                                        'e.g. Showroom — Casablanca',
+                                    )}
+                                    onChange={(e) => {
+                                        setName(e.target.value)
+                                        setNameTouched(true)
+                                    }}
+                                />
+                            </FormItem>
+                            {slug.length > 0 && (
+                                <p className="break-all text-xs text-gray-500 dark:text-gray-400">
+                                    {t(
+                                        'qrCodes.editor.slugHint',
+                                        'Landing link encoded in the QR: /r/{slug}',
+                                        { slug },
+                                    )}
+                                </p>
+                            )}
+                            <div className="mt-4">
+                                <CarsPicker
+                                    cars={cars}
+                                    selected={selected}
+                                    isLoading={fleetLoading}
+                                    max={MAX_QR_CARS}
+                                    onToggle={handleToggle}
+                                />
+                            </div>
+                            {canWrite && (
+                                <div className="mt-5 flex items-center justify-end gap-2">
+                                    <Button
+                                        variant="subtle"
+                                        size="sm"
+                                        onClick={goToList}
+                                    >
+                                        {t('qrCodes.editor.cancel', 'Cancel')}
+                                    </Button>
+                                    <Button
+                                        variant="solid"
+                                        size="sm"
+                                        loading={saving}
+                                        disabled={!valid}
+                                        onClick={handleSave}
+                                    >
+                                        {isEdit
+                                            ? t('qrCodes.editor.save', 'Save changes')
+                                            : t('qrCodes.editor.create', 'Create QR code')}
+                                    </Button>
+                                </div>
+                            )}
+                        </Card>
+                        {larger.xl && (
+                            <Card className="sm:p-4">
+                                <QrPanel
+                                    value={qrUrl}
+                                    title={t('qrCodes.qr.title', 'QR code')}
+                                    subtitle={t(
+                                        'qrCodes.qr.carsCount',
+                                        '{{count}} vehicle(s)',
+                                        { count: selected.length },
+                                    )}
+                                    preview={!isEdit}
+                                    fileName={slug || 'qr-poster'}
+                                    emptyText={t(
+                                        'qrCodes.editor.empty',
+                                        'Enter a name to generate the landing link',
+                                    )}
+                                />
+                            </Card>
+                        )}
+                    </div>
+                )}
                 </div>
             </Card>
         </Container>

@@ -2,12 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Button from '@/components/ui/Button'
 import Tag from '@/components/ui/Tag'
 import Select from '@/components/ui/Select'
-import { Notification } from '@/components/ui/Notification'
-import { toast } from '@/components/ui/toast'
 import DebouceInput from '@/components/shared/DebouceInput'
 import DataTable from '@/components/shared/DataTable'
 import Container from '@/components/shared/Container'
-import OverflowTabs from '@/components/shared/OverflowTabs'
+import Tabs from '@/components/ui/Tabs'
 import { apiGetExpenses } from '@/services/LocationService'
 import type { Expense } from '@/@types/location'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -30,6 +28,8 @@ import ExpenseFormDialog from './ExpenseFormDialog'
 import { LiEdit } from '@/icons'
 import useTranslation from '@/utils/hooks/useTranslation'
 import usePermissions from '@/utils/hooks/usePermissions'
+
+const { TabNav, TabList } = Tabs
 
 const statusTabList = (t: Translator) => [
     {
@@ -269,15 +269,21 @@ const Expenses = () => {
                         </div>
                     </div>
 
-                    <OverflowTabs
-                        tabList={tabs}
+                    <Tabs
                         value={statusFilter}
                         onChange={(value) => {
                             setStatusFilter(value)
                             setPageIndex(1)
                         }}
-                        tabListClass="dark:border-gray-800"
-                    />
+                    >
+                        <TabList>
+                            {tabs.map((tab) => (
+                                <TabNav key={tab.value} value={tab.value}>
+                                    {tab.label}
+                                </TabNav>
+                            ))}
+                        </TabList>
+                    </Tabs>
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>

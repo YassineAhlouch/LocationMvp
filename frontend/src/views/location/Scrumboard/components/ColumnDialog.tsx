@@ -17,7 +17,6 @@ import { columnColorMap } from '../utils'
 import classNames from '@/utils/classNames'
 import useTranslation from '@/utils/hooks/useTranslation'
 import { LiGridEdit, LiAlignVertical2, LiCross } from '@/icons'
-import sleep from '@/utils/sleep'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -96,7 +95,7 @@ const ColumnDialog = () => {
 
     const handleFormSubmit = async (payload: FormSchema) => {
         if (columnDialog.type === 'edit') {
-            const updated = await apiUpdateTaskGroup<{ id: string }>({
+            const updated = await apiUpdateTaskGroup<{ id: string }, FormSchema>({
                 id: selectedColumn,
                 ...payload,
             })
@@ -111,7 +110,7 @@ const ColumnDialog = () => {
         }
 
         if (columnDialog.type === 'add') {
-            const created = await apiCreateTaskGroup<{ id: string }>(payload)
+            const created = await apiCreateTaskGroup<{ id: string }, FormSchema>(payload)
 
             const newData = {
                 id: created.id,

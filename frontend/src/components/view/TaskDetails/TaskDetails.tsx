@@ -166,7 +166,7 @@ const TaskDetails = ({
     const { t } = useTranslation()
     const { data, mutate } = useSWR(
         [`/api/project/tasks/${taskId}`, { id: taskId }],
-        ([, params]) => {
+        () => {
             if (taskId) {
                 return apiGetTask<Task, { id: string }>({ id: taskId })
             }

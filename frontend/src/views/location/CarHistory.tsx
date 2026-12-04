@@ -4,7 +4,6 @@ import dayjs from 'dayjs'
 import Card from '@/components/ui/Card'
 import Tag from '@/components/ui/Tag'
 import Button from '@/components/ui/Button'
-import InputGroup from '@/components/ui/InputGroup'
 import { APPS_PREFIX_PATH } from '@/constants/route.constant'
 import { LiBank, LiCar, LiWalletMoney } from '@/icons'
 import { apiGetCarHistory } from '@/services/LocationService'
@@ -31,6 +30,35 @@ type CarHistoryProps = {
 }
 
 type HistoryFilter = 'all' | 'car' | 'reservation' | 'expense' | 'payment'
+
+/** Filter chips shown above the timeline. */
+const HISTORY_FILTERS: Array<{
+    value: HistoryFilter
+    labelKey: string
+    fallback: string
+}> = [
+    { value: 'all', labelKey: 'cars.overview.history.all', fallback: 'All' },
+    {
+        value: 'car',
+        labelKey: 'cars.overview.history.vehicle',
+        fallback: 'Vehicle',
+    },
+    {
+        value: 'reservation',
+        labelKey: 'cars.overview.history.reservations',
+        fallback: 'Reservations',
+    },
+    {
+        value: 'expense',
+        labelKey: 'cars.overview.history.expenses',
+        fallback: 'Expenses',
+    },
+    {
+        value: 'payment',
+        labelKey: 'cars.overview.history.payments',
+        fallback: 'Payments',
+    },
+]
 
 type AuditSource = 'car' | 'expense' | 'payment'
 
@@ -229,7 +257,7 @@ const CarHistory = ({ carId, range }: CarHistoryProps) => {
 
     return (
         <Card bodyClass="p-4">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h6 className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
                         {t('cars.overview.history.title', 'History')}
@@ -241,49 +269,21 @@ const CarHistory = ({ carId, range }: CarHistoryProps) => {
                         )}
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <InputGroup>
+                <div className="flex flex-wrap items-center gap-1.5">
+                    {HISTORY_FILTERS.map((entry) => (
                         <Button
+                            key={entry.value}
                             size="sm"
-                            active={filter === 'all'}
+                            variant={
+                                filter === entry.value ? 'solid' : 'default'
+                            }
                             clickFeedback={false}
-                            onClick={() => setFilter('all')}
+                            className="whitespace-nowrap"
+                            onClick={() => setFilter(entry.value)}
                         >
-                            {t('cars.overview.history.all', 'All')}
+                            {t(entry.labelKey, entry.fallback)}
                         </Button>
-                        <Button
-                            size="sm"
-                            active={filter === 'car'}
-                            clickFeedback={false}
-                            onClick={() => setFilter('car')}
-                        >
-                            {t('cars.overview.history.vehicle', 'Vehicle')}
-                        </Button>
-                        <Button
-                            size="sm"
-                            active={filter === 'reservation'}
-                            clickFeedback={false}
-                            onClick={() => setFilter('reservation')}
-                        >
-                            {t('cars.overview.history.reservations', 'Reservations')}
-                        </Button>
-                        <Button
-                            size="sm"
-                            active={filter === 'expense'}
-                            clickFeedback={false}
-                            onClick={() => setFilter('expense')}
-                        >
-                            {t('cars.overview.history.expenses', 'Expenses')}
-                        </Button>
-                        <Button
-                            size="sm"
-                            active={filter === 'payment'}
-                            clickFeedback={false}
-                            onClick={() => setFilter('payment')}
-                        >
-                            {t('cars.overview.history.payments', 'Payments')}
-                        </Button>
-                    </InputGroup>
+                    ))}
                     {!loading && !error && (
                         <Tag className="rounded-full">{visible.length}</Tag>
                     )}
@@ -427,6 +427,7 @@ const CarHistory = ({ carId, range }: CarHistoryProps) => {
                                                 </div>
                                             )}
                                             {entry.changes.length === 0 &&
+                                                entry.source === 'car' &&
                                                 entry.description && (
                                                     <p className="text-xs text-gray-400 dark:text-gray-500">
                                                         {entry.description}

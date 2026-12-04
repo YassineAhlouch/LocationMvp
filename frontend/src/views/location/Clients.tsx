@@ -7,7 +7,7 @@ import Dialog from '@/components/ui/Dialog'
 import Select from '@/components/ui/Select'
 import ActionBar from '@/components/ui/ActionBar'
 import Container from '@/components/shared/Container'
-import OverflowTabs from '@/components/shared/OverflowTabs'
+import Tabs from '@/components/ui/Tabs'
 import DebouceInput from '@/components/shared/DebouceInput'
 import DataTable from '@/components/shared/DataTable'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
@@ -32,6 +32,8 @@ import classNames from '@/utils/classNames'
 import acronym from '@/utils/acronym'
 import useTranslation from '@/utils/hooks/useTranslation'
 import usePermissions from '@/utils/hooks/usePermissions'
+
+const { TabNav, TabList } = Tabs
 
 type ClientFormDialogProps = {
     open: boolean
@@ -427,16 +429,22 @@ const Clients = () => {
                         </div>
                     </div>
 
-                    <OverflowTabs
-                        tabList={tabs}
+                    <Tabs
                         value={statusFilter}
                         onChange={(value) => {
                             setSelectedRows([])
                             setStatusFilter(value)
                             setPageIndex(1)
                         }}
-                        tabListClass="dark:border-gray-800"
-                    />
+                    >
+                        <TabList>
+                            {tabs.map((tab) => (
+                                <TabNav key={tab.value} value={tab.value}>
+                                    {tab.label}
+                                </TabNav>
+                            ))}
+                        </TabList>
+                    </Tabs>
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>

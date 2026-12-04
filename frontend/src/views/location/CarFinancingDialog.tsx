@@ -15,6 +15,7 @@ import {
 } from '@/services/LocationService'
 import { apiErrorMessage, money, currencyCode } from './shared'
 import type { CarFinancing, CarFinancingPayload } from '@/@types/location'
+import type { Translator } from './shared'
 
 type CarFinancingDialogProps = {
     carId: number
@@ -49,9 +50,7 @@ const numberString = (
         })
 
 /** Builders that resolve at render time so labels follow the active locale. */
-const makeFinancingSchema = (
-    t: (key: string, fallback?: string, options?: Record<string, unknown>) => string,
-) => {
+const makeFinancingSchema = (t: Translator) => {
     const required = (key: string, fallbackText: string) =>
         `${t(key, fallbackText)} ${t('cars.overview.financing.isRequired', 'is required')}`
     const invalidNumber = t('cars.overview.financing.invalidNumber', 'Enter a valid number')

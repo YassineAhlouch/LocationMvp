@@ -10,5 +10,8 @@ dist-ssr
 *.local
 *.log
 
+# Production build config (public values; overrides the root .gitignore)
+!.env.production
+
 # OS
 .DS_Store
