@@ -272,7 +272,7 @@ const SectionContainer = ({
     show: boolean
     children: ReactNode
 }) => {
-    return <div className={show ? '' : 'hidden'}>{children}</div>
+    return <div className={show ? 'space-y-6' : 'hidden'}>{children}</div>
 }
 
 type FormSectionCardProps = {
@@ -287,12 +287,12 @@ const FormSectionCard = ({
     children,
 }: FormSectionCardProps) => {
     return (
-        <div className="border-gray-200 px-2 dark:border-gray-700">
-            <div className="mb-6 flex items-center justify-between gap-2">
+        <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800 sm:p-5">
+            <div className="mb-4 flex items-center justify-between gap-2 border-b border-gray-100 pb-3 dark:border-gray-700/70">
                 <div>
                     <h5 className="dark:text-gray-100">{title}</h5>
                     {description && (
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                             {description}
                         </p>
                     )}
@@ -2422,7 +2422,7 @@ const ReservationForm = ({
                             {fields.map((field, index) => (
                                 <div
                                     key={field.id}
-                                    className="rounded-xl border border-gray-200 p-4 dark:border-gray-700"
+                                    className="rounded-lg border border-gray-200 bg-gray-50/70 p-4 dark:border-gray-700 dark:bg-gray-900/40"
                                 >
                                     <div className="mb-3 flex items-center justify-between">
                                         <h6 className="text-sm font-semibold text-gray-600 dark:text-gray-300">
@@ -2618,104 +2618,103 @@ const ReservationForm = ({
                 </div>
                 </FormSectionCard>
                 <FormSectionCard
-                    title={t('reservations.form.summaryTitle', 'Summary')}
+                    title={t('reservations.pricingSummary', 'Pricing Summary')}
                     description={t(
                         'reservations.form.summaryDesc',
                         'Live totals — what the client pays for this rental.',
                     )}
                 >
-                    <dl className="space-y-2.5 text-sm">
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.totalDays', 'Total days')}
-                            </dt>
-                            <dd className="font-semibold text-gray-700 dark:text-gray-200">
-                                {rentalDays}{' '}
-                                {rentalDays === 1
-                                    ? t('reservations.form.day', 'day')
-                                    : t('reservations.form.days', 'days')}
-                            </dd>
+                    <div className="rounded-lg bg-gray-50 p-4 dark:bg-gray-900/50">
+                        <dl className="space-y-3 text-sm">
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.totalDays', 'Total days')}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    {rentalDays}{' '}
+                                    {rentalDays === 1
+                                        ? t('reservations.form.day', 'day')
+                                        : t('reservations.form.days', 'days')}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.dailyRate', 'Daily rate')}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    {money(effectiveDailyRate())} × {rentalDays}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.extrasLabel', 'Extras')}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    {money(extrasTotal)}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.durationDiscount', 'Duration discount')}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    −{money(quote ? quote.duration_discount : 0)}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.discount', 'Discount')}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    −{money(Number(tripValues.discount_amount) || 0)}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.taxWithRate', 'Tax ({{rate}}%)', {
+                                        rate: Math.round(
+                                            (quote?.tax_rate ?? effectiveTaxRate()) *
+                                                100,
+                                        ),
+                                    })}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    {money(effectiveTax)}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.cautionHeld', 'Caution (held, not charged)')}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    {money(Number(tripValues.deposit_amount) || 0)}
+                                </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="font-medium text-gray-500 dark:text-gray-400">
+                                    {t('reservations.form.franchiseHeld', 'Franchise (if damaged)')}
+                                </dt>
+                                <dd className="font-medium heading-text">
+                                    {money(Number(tripValues.franchise_amount) || 0)}
+                                </dd>
+                            </div>
+                        </dl>
+                        <div className="mt-3 border-t border-gray-200 pt-3 dark:border-gray-600">
+                            <div className="flex items-center justify-between gap-3">
+                                <span className="text-base font-semibold heading-text">
+                                    {t('reservations.form.totalToPay', 'Total to pay')}
+                                </span>
+                                <span className="text-base font-bold heading-text">
+                                    {money(effectiveTotal)}
+                                    {quoteFetching && (
+                                        <span className="ml-2 text-xs font-normal text-gray-400">
+                                            {t('reservations.form.updating', 'updating…')}
+                                        </span>
+                                    )}
+                                </span>
+                            </div>
                         </div>
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.dailyRate', 'Daily rate')}
-                            </dt>
-                            <dd className="text-gray-700 dark:text-gray-200">
-                                {money(effectiveDailyRate())} × {rentalDays}
-                            </dd>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.extrasLabel', 'Extras')}
-                            </dt>
-                            <dd className="text-gray-700 dark:text-gray-200">
-                                {money(extrasTotal)}
-                            </dd>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.durationDiscount', 'Duration discount')}
-                            </dt>
-                            <dd className="text-gray-700 dark:text-gray-200">
-                                −
-                                {money(
-                                    quote
-                                        ? quote.duration_discount
-                                        : 0,
-                                )}
-                            </dd>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.discount', 'Discount')}
-                            </dt>
-                            <dd className="text-gray-700 dark:text-gray-200">
-                                −{money(Number(tripValues.discount_amount) || 0)}
-                            </dd>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.taxWithRate', 'Tax ({{rate}}%)', {
-                                    rate: Math.round(
-                                        (quote?.tax_rate ?? effectiveTaxRate()) *
-                                            100,
-                                    ),
-                                })}
-                            </dt>
-                            <dd className="text-gray-700 dark:text-gray-200">
-                                {money(effectiveTax)}
-                            </dd>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.cautionHeld', 'Caution (held, not charged)')}
-                            </dt>
-                            <dd className="text-gray-700 dark:text-gray-200">
-                                {money(Number(tripValues.deposit_amount) || 0)}
-                            </dd>
-                        </div>
-                        <div className="flex items-center justify-between">
-                            <dt className="text-gray-500 dark:text-gray-400">
-                                {t('reservations.form.franchiseHeld', 'Franchise (if damaged)')}
-                            </dt>
-                            <dd className="text-gray-700 dark:text-gray-200">
-                                {money(Number(tripValues.franchise_amount) || 0)}
-                            </dd>
-                        </div>
-                        <div className="flex items-center justify-between border-t border-gray-200 pt-2.5 dark:border-gray-700">
-                            <dt className="font-semibold text-gray-700 dark:text-gray-200">
-                                {t('reservations.form.totalToPay', 'Total to pay')}
-                            </dt>
-                            <dd className="text-base font-semibold text-gray-800 dark:text-gray-100">
-                                {money(effectiveTotal)}
-                                {quoteFetching && (
-                                    <span className="ml-2 text-xs font-normal text-gray-400">
-                                        {t('reservations.form.updating', 'updating…')}
-                                    </span>
-                                )}
-                            </dd>
-                        </div>
-                    </dl>
+                    </div>
                 </FormSectionCard>
                 </SectionContainer>
 
