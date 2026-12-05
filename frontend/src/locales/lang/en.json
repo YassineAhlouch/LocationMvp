@@ -1618,6 +1618,8 @@
             "hide": "Hide",
             "colorRows": "Color reservation rows by status",
             "colorRowsHint": "Every table listing reservations gets light row colors matching each status, making large lists easier to scan.",
+            "digitalSignature": "Online contract signing",
+            "digitalSignatureHint": "Let clients sign the rental contract from a one-time link instead of signing a printed copy. The signature is printed on the invoice.",
             "save": "Save settings",
             "saved": "Rental settings saved",
             "saveFailed": "Could not save rental settings",

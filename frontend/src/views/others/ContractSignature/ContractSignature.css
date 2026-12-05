@@ -1,0 +1,16 @@
+@media print {
+    html,
+    body {
+        background: #fff;
+    }
+
+    .contract-signature-page {
+        padding: 0;
+        background: #fff;
+    }
+
+    .contract-signature-card {
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+}

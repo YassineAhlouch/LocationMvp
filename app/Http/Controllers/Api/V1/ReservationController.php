@@ -25,9 +25,6 @@ use App\Http\Requests\Reservations\IndexReservationRequest;
 use App\Http\Requests\Reservations\NoShowReservationRequest;
 use App\Http\Requests\Reservations\StoreReservationRequest;
 use App\Http\Requests\Reservations\UpdateReservationRequest;
-use App\Http\Resources\AgencyResource;
-use App\Http\Resources\ClientResource;
-use App\Http\Resources\PaymentResource;
 use App\Http\Resources\ReservationCalendarResource;
 use App\Http\Resources\ReservationChangeResource;
 use App\Http\Resources\ReservationResource;
@@ -194,33 +191,9 @@ class ReservationController extends Controller
      */
     public function contract(Request $request, Reservation $reservation): JsonResponse
     {
-        $reservation->load([
-            'car.brand',
-            'car.model',
-            'car.category',
-            'primaryClient',
-            'secondaryClient',
-            'extras',
-            'createdBy',
-            'approvedBy',
-        ]);
-
-        $agency = $request->user()->agency;
-        $payments = $reservation->payments()->with('createdBy')->orderBy('payment_date')->get();
-
-        return response()->json([
-            'reservation' => (new ReservationResource($reservation))->resolve(),
-            'agency' => $agency !== null ? (new AgencyResource($agency))->resolve() : null,
-            'car' => $this->contractCar($reservation),
-            'primary_client' => $reservation->primaryClient !== null
-                ? (new ClientResource($reservation->primaryClient))->resolve()
-                : null,
-            'secondary_client' => $reservation->secondaryClient !== null
-                ? (new ClientResource($reservation->secondaryClient))->resolve()
-                : null,
-            'payments' => PaymentResource::collection($payments)->resolve(),
-            'mileage' => $this->contracts->mileageSummary($reservation, $agency),
-        ]);
+        return response()->json(
+            $this->contracts->document($reservation, $request->user()->agency),
+        );
     }
 
     public function confirm(
@@ -294,34 +267,6 @@ class ReservationController extends Controller
             $request->validated('reason'),
             $request->user(),
         ));
-    }
-
-    /**
-     * Vehicle identity + specifications for the contract's "Informations du
-     * véhicule" block. Null only in the degenerate case of a reservation whose
-     * car has been hard-deleted.
-     *
-     * @return array<string, mixed>|null
-     */
-    private function contractCar(Reservation $reservation): ?array
-    {
-        $car = $reservation->car;
-
-        if ($car === null) {
-            return null;
-        }
-
-        return [
-            'id' => $car->id,
-            'registration_number' => $car->registration_number,
-            'brand' => $car->brand?->name,
-            'model' => $car->model?->name,
-            'category' => $car->category?->name,
-            'year' => $car->year,
-            'color' => $car->color,
-            'transmission_type' => $car->transmission_type?->value,
-            'fuel_type' => $car->fuel_type?->value,
-        ];
     }
 
     /**

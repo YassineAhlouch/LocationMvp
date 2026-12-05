@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\ReservationChangeController;
 use App\Http\Controllers\Api\V1\ReservationController;
+use App\Http\Controllers\Api\V1\ReservationSignatureController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -57,6 +58,14 @@ Route::get('reservations/{reservation}/contract', [ReservationController::class,
 Route::patch('reservations/{reservation}', [ReservationController::class, 'update'])
     ->middleware('permission:reservations.update')
     ->name('reservations.update');
+
+Route::post('reservations/{reservation}/signature-link', [ReservationSignatureController::class, 'store'])
+    ->middleware('permission:reservations.update')
+    ->name('reservations.signature-link.store');
+
+Route::delete('reservations/{reservation}/signature-link', [ReservationSignatureController::class, 'destroy'])
+    ->middleware('permission:reservations.update')
+    ->name('reservations.signature-link.destroy');
 
 Route::post('reservations/{reservation}/confirm', [ReservationController::class, 'confirm'])
     ->middleware('permission:reservations.confirm')

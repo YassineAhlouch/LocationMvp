@@ -2,16 +2,97 @@
 
 namespace App\Services\Reservations;
 
+use App\Http\Resources\AgencyResource;
+use App\Http\Resources\ClientResource;
+use App\Http\Resources\PaymentResource;
+use App\Http\Resources\ReservationResource;
 use App\Models\Agency;
 use App\Models\Reservation;
 
 /**
- * Derives the presentation values printed on a rental contract/invoice from
- * the reservation plus the agency's mileage policy. Kept out of the controller
- * so the arithmetic is unit-testable and agency defaults live in one place.
+ * Builds the printable rental contract/invoice payload shared by the
+ * authenticated invoice page and the public online-signing page, and derives
+ * the mileage arithmetic printed on it.
  */
 class ReservationContractService
 {
+    /**
+     * Full document payload: the reservation, agency letterhead, renter
+     * identities, payment ledger, mileage arithmetic and the captured online
+     * signature (if any).
+     *
+     * @return array<string, mixed>
+     */
+    public function document(Reservation $reservation, ?Agency $agency): array
+    {
+        $reservation->load([
+            'car.brand',
+            'car.model',
+            'car.category',
+            'primaryClient',
+            'secondaryClient',
+            'extras',
+            'createdBy',
+            'approvedBy',
+        ]);
+
+        $agency?->loadMissing(['invoiceTemplate', 'currency']);
+
+        $payments = $reservation->payments()
+            ->with('createdBy')
+            ->orderBy('payment_date')
+            ->get();
+
+        return [
+            'reservation' => (new ReservationResource($reservation))->resolve(),
+            'agency' => $agency !== null ? (new AgencyResource($agency))->resolve() : null,
+            'car' => $this->carSummary($reservation),
+            'primary_client' => $reservation->primaryClient !== null
+                ? (new ClientResource($reservation->primaryClient))->resolve()
+                : null,
+            'secondary_client' => $reservation->secondaryClient !== null
+                ? (new ClientResource($reservation->secondaryClient))->resolve()
+                : null,
+            'payments' => PaymentResource::collection($payments)->resolve(),
+            'mileage' => $this->mileageSummary($reservation, $agency),
+            'signature' => [
+                'signed' => $reservation->signature_signed_at !== null,
+                'signer_name' => $reservation->signature_signer_name,
+                'signed_at' => $reservation->signature_signed_at?->toIso8601String(),
+                // Rendered as an <img src> by both invoice templates.
+                'image' => $reservation->client_signature,
+            ],
+        ];
+    }
+
+    /**
+     * Vehicle identity + specifications for the contract's "Informations du
+     * véhicule" block. Null only in the degenerate case of a reservation whose
+     * car has been hard-deleted.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function carSummary(Reservation $reservation): ?array
+    {
+        $car = $reservation->car;
+
+        if ($car === null) {
+            return null;
+        }
+
+        return [
+            'id' => $car->id,
+            'registration_number' => $car->registration_number,
+            'brand' => $car->brand?->name,
+            'model' => $car->model?->name,
+            'category' => $car->category?->name,
+            'year' => $car->year,
+            'color' => $car->color,
+            'transmission_type' => $car->transmission_type?->value,
+            'fuel_type' => $car->fuel_type?->value,
+        ];
+    }
+
     /**
      * Fallbacks mirror the agencies table defaults so a contract still renders
      * for agencies created before the mileage policy columns existed.

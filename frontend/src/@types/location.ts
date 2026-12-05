@@ -509,8 +509,18 @@ export type Reservation = {
     /** Car condition snapshots; the pickup is taken on activation, the return on completion. */
     inspections?: ReservationInspection[]
     created_by?: { id: number; full_name: string } | null
+    /** Online contract signature state (image only on the contract payload). */
+    signature?: ReservationSignatureState
     created_at?: string | null
     updated_at?: string | null
+}
+
+export type ReservationSignatureState = {
+    signed: boolean
+    signer_name: string | null
+    signed_at: string | null
+    link_expires_at: string | null
+    link_active: boolean
 }
 
 /** One blocking booking returned by the car-availability probe. */
@@ -717,6 +727,8 @@ export type Agency = {
     show_max_mileage: boolean
     show_price_per_additional_km: boolean
     color_reservation_rows: boolean
+    /** Opt-in online contract signing (one-time client link). */
+    digital_signature_enabled: boolean
     invoice_template: InvoiceTemplate
     currency: Currency | null
 }
@@ -765,6 +777,14 @@ export type ReservationContractCar = {
  * Printable rental contract/invoice payload from
  * GET /v1/reservations/{id}/contract.
  */
+export type ContractSignature = {
+    signed: boolean
+    signer_name: string | null
+    signed_at: string | null
+    /** PNG data URL captured on the public signing page. */
+    image: string | null
+}
+
 export type ReservationContract = {
     reservation: Reservation
     agency: Agency | null
@@ -780,6 +800,25 @@ export type ReservationContract = {
         daily_allowance: number
         fee_per_km: number
     }
+    signature: ContractSignature
+}
+
+/** Public signing document from GET /v1/signature/{token}. */
+export type PublicSignatureDocument = ReservationContract & {
+    can_sign: boolean
+    expires_at: string | null
+}
+
+export type SignatureLink = {
+    token: string
+    path: string
+    expires_at: string
+}
+
+export type SignatureSubmission = {
+    signer_name: string
+    signature: string
+    consent: boolean
 }
 
 export type Expense = {

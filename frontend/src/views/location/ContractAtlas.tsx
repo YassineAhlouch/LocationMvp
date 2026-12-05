@@ -111,6 +111,7 @@ const ContractAtlas = ({ contract }: { contract: ReservationContract }) => {
         primary_client,
         secondary_client,
         mileage,
+        signature,
     } = contract
 
     const agencyName = (agency?.name ?? '').trim()
@@ -428,7 +429,15 @@ const ContractAtlas = ({ contract }: { contract: ReservationContract }) => {
                 />
 
                 <div className="sign-side">
-                    <div className="sig-box" />
+                    <div className="sig-box">
+                        {signature.signed && signature.image ? (
+                            <img
+                                className="sig-image"
+                                src={signature.image}
+                                alt="Signature du client"
+                            />
+                        ) : null}
+                    </div>
                     <div className="cap">
                         Signature client ·{' '}
                         <span lang="ar" dir="rtl">
@@ -436,7 +445,9 @@ const ContractAtlas = ({ contract }: { contract: ReservationContract }) => {
                         </span>
                     </div>
                     <div className="cap-line">
-                        {time(reservation.pickup_datetime)}
+                        {signature.signed && signature.signer_name
+                            ? signature.signer_name
+                            : time(reservation.pickup_datetime)}
                     </div>
                 </div>
             </div>

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/api/auth.php';
 require __DIR__.'/api/landing.php';
+require __DIR__.'/api/signature.php';
 
 /*
 |--------------------------------------------------------------------------

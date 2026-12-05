@@ -48,6 +48,9 @@ import type {
     ReservationCalendarItem,
     ReservationChange,
     ReservationContract,
+    PublicSignatureDocument,
+    SignatureLink,
+    SignatureSubmission,
     ReservationPayload,
     Role,
     RolePayload,
@@ -365,6 +368,41 @@ export const apiGetReservationContract = (id: number) =>
         method: 'get',
     })
 
+/**
+ * Issue (or rotate) the one-time link the client uses to sign the contract
+ * online. Only available when the agency enabled digital signatures.
+ */
+export const apiCreateSignatureLink = (id: number, expiresInDays = 7) =>
+    ApiService.fetchDataWithAxios<SignatureLink>({
+        url: `/v1/reservations/${id}/signature-link`,
+        method: 'post',
+        data: { expires_in_days: expiresInDays },
+    })
+
+export const apiRevokeSignatureLink = (id: number) =>
+    ApiService.fetchDataWithAxios<void>({
+        url: `/v1/reservations/${id}/signature-link`,
+        method: 'delete',
+    })
+
+// ---- Public online signing ----------------------------------------------
+
+export const apiGetPublicSignature = (token: string) =>
+    ApiService.fetchDataWithAxios<PublicSignatureDocument>({
+        url: `/v1/signature/${token}`,
+        method: 'get',
+    })
+
+export const apiSubmitPublicSignature = (
+    token: string,
+    payload: SignatureSubmission,
+) =>
+    ApiService.fetchDataWithAxios<PublicSignatureDocument>({
+        url: `/v1/signature/${token}`,
+        method: 'post',
+        data: payload,
+    })
+
 // ---- Agency --------------------------------------------------------------
 
 export const apiGetAgency = () =>
@@ -440,6 +478,7 @@ export const apiUpdateAgencyRentalSettings = (
         | 'show_max_mileage'
         | 'show_price_per_additional_km'
         | 'color_reservation_rows'
+        | 'digital_signature_enabled'
     >,
 ) =>
     ApiService.fetchDataWithAxios<Agency>({

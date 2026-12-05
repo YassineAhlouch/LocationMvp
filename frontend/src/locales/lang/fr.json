@@ -1618,6 +1618,8 @@
             "hide": "Masquer",
             "colorRows": "Colorer les lignes des réservations par statut",
             "colorRowsHint": "Chaque tableau listant des réservations reçoit des lignes de couleur claire selon leur statut, pour faciliter la lecture des longues listes.",
+            "digitalSignature": "Signature électronique des contrats",
+            "digitalSignatureHint": "Permettre aux clients de signer le contrat depuis un lien unique au lieu de signer une copie imprimée. La signature est imprimée sur la facture.",
             "save": "Enregistrer",
             "saved": "Paramètres de location enregistrés",
             "saveFailed": "Impossible d'enregistrer les paramètres de location",

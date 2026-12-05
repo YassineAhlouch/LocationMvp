@@ -14,6 +14,19 @@ const othersRoute: Routes = [
         },
     },
     {
+        key: 'contractSignature',
+        path: '/signature/:token',
+        component: lazy(
+            () => import('@/views/others/ContractSignature/ContractSignature'),
+        ),
+        access: 'public',
+        meta: {
+            pageContainerType: 'gutterless',
+            layout: 'blank',
+            footer: false,
+        },
+    },
+    {
         key: 'accessDenied',
         path: `${OTHERS_PREFIX_PATH}/access-denied`,
         component: lazy(() => import('@/views/others/AccessDenied')),

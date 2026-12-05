@@ -35,6 +35,7 @@ class UpdateAgencyRentalSettingsRequest extends FormRequest
             'show_max_mileage' => ['sometimes', 'boolean'],
             'show_price_per_additional_km' => ['sometimes', 'boolean'],
             'color_reservation_rows' => ['sometimes', 'boolean'],
+            'digital_signature_enabled' => ['sometimes', 'boolean'],
         ];
     }
 }

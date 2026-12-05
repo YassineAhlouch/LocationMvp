@@ -119,6 +119,7 @@ class SettingsController extends Controller
             'show_max_mileage',
             'show_price_per_additional_km',
             'color_reservation_rows',
+            'digital_signature_enabled',
         ];
 
         $old = $agency->only($fields);

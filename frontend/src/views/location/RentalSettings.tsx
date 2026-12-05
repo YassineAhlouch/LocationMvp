@@ -32,6 +32,7 @@ type RentalSettingsForm = {
     showMaxMileage: boolean
     showPricePerAdditionalKm: boolean
     colorReservationRows: boolean
+    digitalSignatureEnabled: boolean
 }
 
 const emptyForm: RentalSettingsForm = {
@@ -46,6 +47,7 @@ const emptyForm: RentalSettingsForm = {
     showMaxMileage: true,
     showPricePerAdditionalKm: true,
     colorReservationRows: false,
+    digitalSignatureEnabled: false,
 }
 
 const fromAgency = (agency: Agency): RentalSettingsForm => ({
@@ -75,6 +77,7 @@ const fromAgency = (agency: Agency): RentalSettingsForm => ({
     showMaxMileage: agency.show_max_mileage,
     showPricePerAdditionalKm: agency.show_price_per_additional_km,
     colorReservationRows: agency.color_reservation_rows,
+    digitalSignatureEnabled: agency.digital_signature_enabled,
 })
 
 const nullableNumber = (value: string): number | null => {
@@ -158,6 +161,7 @@ const RentalSettings = () => {
                 show_max_mileage: form.showMaxMileage,
                 show_price_per_additional_km: form.showPricePerAdditionalKm,
                 color_reservation_rows: form.colorReservationRows,
+                digital_signature_enabled: form.digitalSignatureEnabled,
             })
 
             setForm(fromAgency(agency))
@@ -440,6 +444,34 @@ const RentalSettings = () => {
                                 checked={form.colorReservationRows}
                                 onChange={(checked) =>
                                     update('colorReservationRows', checked)
+                                }
+                            />
+                        </div>
+
+                        <div className="mt-6 flex items-start justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-700">
+                            <div>
+                                <label
+                                    htmlFor="digital-signature-enabled"
+                                    className="block text-sm font-medium"
+                                >
+                                    {t(
+                                        'settings.rental.digitalSignature',
+                                        'Online contract signing',
+                                    )}
+                                </label>
+                                <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
+                                    {t(
+                                        'settings.rental.digitalSignatureHint',
+                                        'Let clients sign the rental contract from a one-time link instead of signing a printed copy. The signature is printed on the invoice.',
+                                    )}
+                                </p>
+                            </div>
+                            <Switcher
+                                id="digital-signature-enabled"
+                                name="digital_signature_enabled"
+                                checked={form.digitalSignatureEnabled}
+                                onChange={(checked) =>
+                                    update('digitalSignatureEnabled', checked)
                                 }
                             />
                         </div>

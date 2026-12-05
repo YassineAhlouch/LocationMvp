@@ -48,6 +48,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'remarks',
     'reported_issues',
     'created_by',
+    'signature_token',
+    'signature_token_expires_at',
+    'client_signature',
+    'signature_signer_name',
+    'signature_signed_at',
+    'signature_signed_ip',
 ])]
 class Reservation extends Model
 {
@@ -87,6 +93,8 @@ class Reservation extends Model
             'franchise_exists' => 'boolean',
             'franchise_applied_amount' => 'decimal:2',
             'total_amount' => 'decimal:2',
+            'signature_token_expires_at' => 'datetime',
+            'signature_signed_at' => 'datetime',
         ];
     }
 
@@ -110,6 +118,26 @@ class Reservation extends Model
     public function excessMileageCharge(): float
     {
         return round($this->excessMileage() * (float) $this->price_per_additional_km, 2);
+    }
+
+    /**
+     * Whether the client already signed the contract online.
+     */
+    public function isSignedOnline(): bool
+    {
+        return $this->signature_signed_at !== null;
+    }
+
+    /**
+     * A signing link is still usable only while its token exists and has not
+     * expired. Signed reservations keep their token so the link can report the
+     * signed state instead of becoming a 404.
+     */
+    public function hasValidSignatureToken(): bool
+    {
+        return $this->signature_token !== null
+            && $this->signature_token_expires_at !== null
+            && $this->signature_token_expires_at->isFuture();
     }
 
     public function car(): BelongsTo

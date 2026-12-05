@@ -47,6 +47,9 @@ class AgencyResource extends JsonResource
             // Display preference for the reservations table: tint each row by
             // status so a long list stays easy to scan.
             'color_reservation_rows' => (bool) $this->color_reservation_rows,
+            // Opt-in: the agency lets clients sign the contract online through
+            // a one-time link instead of printing and signing by hand.
+            'digital_signature_enabled' => (bool) $this->digital_signature_enabled,
             'invoice_template' => $this->invoiceTemplate
                 ? new InvoiceTemplateResource($this->invoiceTemplate)
                 : null,

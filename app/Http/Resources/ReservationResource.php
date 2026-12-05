@@ -101,6 +101,17 @@ class ReservationResource extends JsonResource
             'created_by' => $this->userSummary($this->createdBy),
             'approved_by' => $this->userSummary($this->approvedBy),
 
+            // Online contract signature state. The image itself is only
+            // exposed in the contract document payload.
+            'signature' => [
+                'signed' => $this->signature_signed_at !== null,
+                'signer_name' => $this->signature_signer_name,
+                'signed_at' => $this->signature_signed_at?->toIso8601String(),
+                'link_expires_at' => $this->signature_token_expires_at?->toIso8601String(),
+                'link_active' => ! $this->signature_signed_at
+                    && $this->hasValidSignatureToken(),
+            ],
+
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

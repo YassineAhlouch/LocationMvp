@@ -377,6 +377,32 @@
     height: 5mm;
 }
 
+/* Captured online signature printed above the locataire line. */
+.reservation-contract .sig-item-client {
+    align-items: flex-start;
+}
+
+.reservation-contract .sig-signed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5mm;
+    border-bottom: 1pt solid #888;
+    padding: 0 1mm 0.5mm;
+}
+
+.reservation-contract .sig-image {
+    width: 45mm;
+    height: 13mm;
+    object-fit: contain;
+}
+
+.reservation-contract .sig-caption {
+    font-size: 6.5pt;
+    color: #666;
+    line-height: 1.2;
+}
+
 /* ─── FOOTER ───────────────────────────────────────────── */
 .reservation-contract .footer {
     margin-top: 4mm;

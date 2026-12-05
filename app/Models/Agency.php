@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'show_max_mileage',
     'show_price_per_additional_km',
     'color_reservation_rows',
+    'digital_signature_enabled',
     'invoice_template_id',
     'currency_id',
     'is_active',
@@ -55,6 +56,7 @@ class Agency extends Model
             'show_max_mileage' => 'boolean',
             'show_price_per_additional_km' => 'boolean',
             'color_reservation_rows' => 'boolean',
+            'digital_signature_enabled' => 'boolean',
             'is_active' => 'boolean',
         ];
     }
