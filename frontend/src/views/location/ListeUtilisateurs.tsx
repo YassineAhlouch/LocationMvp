@@ -400,8 +400,8 @@ const ListeUtilisateurs = () => {
 
                     {currentTab === 'users' && (
                         <div>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div>
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="w-full sm:w-auto sm:min-w-[250px] sm:flex-1">
                                     <DebouceInput
                                         placeholder={t(
                                             'users.search',
@@ -417,8 +417,8 @@ const ListeUtilisateurs = () => {
                                         }}
                                     />
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    <div className="w-48">
+                                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                                    <div className="w-full sm:w-48">
                                         <Select
                                             options={roleOptions}
                                             value={
@@ -439,6 +439,7 @@ const ListeUtilisateurs = () => {
                                     {can('users.create') && (
                                         <Button
                                             variant="solid"
+                                            className="w-full shrink-0 whitespace-nowrap sm:w-auto"
                                             onClick={() =>
                                                 navigate(
                                                     `${APPS_PREFIX_PATH}/utilisateurs/ajouter`,
@@ -451,7 +452,7 @@ const ListeUtilisateurs = () => {
                                 </div>
                             </div>
 
-                            <div className="mb-4">
+                            <div className="mt-4 mb-4">
                                 <DataTable<StaffUser>
                                     compact
                                     selectable={can('users.update')}
@@ -490,7 +491,7 @@ const ListeUtilisateurs = () => {
                             <ActionBar
                                 open={can('users.update') && selectedRows.length > 0}
                             >
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="font-medium">
                                         <span className="heading-text font-semibold">
                                             {t(

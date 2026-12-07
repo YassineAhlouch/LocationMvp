@@ -116,7 +116,7 @@ const EmployeeGridView = ({ onViewDetails }: EmployeeGridViewProps) => {
                             handlePageSizeChange(option?.value || 20)
                         }
                         isSearchable={false}
-                        className="min-w-[120px]"
+                        className="w-[140px] shrink-0"
                     />
                 </div>
             </div>

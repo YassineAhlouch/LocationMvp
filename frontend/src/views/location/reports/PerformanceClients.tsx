@@ -183,7 +183,7 @@ const PerformanceClients = () => {
                     <h5>{t('reports.clients.title', 'Client performance')}</h5>
                 </div>
                 {loading ? (
-                    <Table hoverable={false}>
+                    <Table hoverable={false} className="whitespace-nowrap">
                         <THead>
                             <Tr>
                                 <Th>{t('reports.clients.columns.client', 'Client')}</Th>
@@ -215,7 +215,7 @@ const PerformanceClients = () => {
                         </TBody>
                     </Table>
                 ) : clients.length > 0 ? (
-                    <Table>
+                    <Table className="whitespace-nowrap">
                         <THead>
                             <Tr>
                                 <Th>{t('reports.clients.columns.client', 'Client')}</Th>
@@ -233,15 +233,15 @@ const PerformanceClients = () => {
                             {clients.map((client) => (
                                 <Tr key={client.client_id}>
                                     <Td>
-                                        <div>
+                                        <div className="flex items-center gap-2">
                                             <span className="font-medium heading-text">
                                                 {client.full_name ?? '—'}
                                             </span>
-                                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                                            <span className="text-xs text-gray-500 dark:text-gray-400">
                                                 {client.phone ??
                                                     client.email ??
                                                     '—'}
-                                            </div>
+                                            </span>
                                         </div>
                                     </Td>
                                     <Td>

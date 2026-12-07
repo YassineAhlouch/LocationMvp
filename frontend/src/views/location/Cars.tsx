@@ -829,7 +829,7 @@ const Cars = () => {
                                     />
                                 ))}
                             </div>
-                            <div className="py-4 flex justify-between">
+                            <div className="py-4 flex flex-wrap items-center justify-between gap-2">
                                 <Pagination
                                     pageSize={pageSize}
                                     currentPage={pageIndex}
@@ -838,7 +838,7 @@ const Cars = () => {
                                 />
                                 <Select
                                     size="sm"
-                                    className="w-[120px]"
+                                    className="w-[140px] shrink-0"
                                     placement="top"
                                     isSearchable={false}
                                     value={

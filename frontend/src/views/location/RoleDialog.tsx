@@ -326,7 +326,7 @@ const RoleDialog = ({ isOpen, role, onClose, onSaved }: RoleDialogProps) => {
                     )}
                 </FormItem>
             </Form>
-            <div className="mt-6 flex w-full items-center justify-end gap-2">
+            <div className="mt-6 flex w-full flex-wrap items-center justify-end gap-2">
                 <Button onClick={handleDiscard} disabled={submitting}>
                     {t('common.cancel', 'Cancel')}
                 </Button>
@@ -334,6 +334,7 @@ const RoleDialog = ({ isOpen, role, onClose, onSaved }: RoleDialogProps) => {
                     variant="solid"
                     type="submit"
                     loading={submitting}
+                    className="whitespace-nowrap"
                     onClick={handleSubmit(onSubmit)}
                 >
                     {isEdit

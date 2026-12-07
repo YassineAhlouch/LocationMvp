@@ -46,29 +46,37 @@ const ScrumboardHeader = () => {
     }
 
     const renderActionSection = () => (
-        <div className="flex items-center gap-2 my-2">
+        <div className="my-2 flex flex-col gap-2 md:flex-row md:items-center">
             <DebouceInput
+                className="w-full md:max-w-xs"
                 placeholder={t('tasks.header.search')}
                 prefix={<LiSearch />}
                 onChange={(e) => setQuery(e.target.value)}
             />
-            <PopoverFilter
-                data={columnOptions}
-                placement="bottom-end"
-                title={
-                    <span className="flex items-center gap-2">
-                        <LiSetting4 className="text-lg" />{' '}
-                        <span>{t('tasks.header.filter')}</span>
-                    </span>
-                }
-                value={displayedColumns}
-                onChange={(data) => {
-                    setDisplayedColumns(data.map((item) => item.value))
-                }}
-            />
-            <Button icon={<LiAdd />} variant="subtle" onClick={handleAddColumn}>
-                {t('tasks.header.addColumn')}
-            </Button>
+            <div className="flex flex-col gap-2 md:ml-auto md:flex-row md:items-center">
+                <PopoverFilter
+                    data={columnOptions}
+                    placement="bottom-end"
+                    title={
+                        <span className="flex items-center justify-center gap-2 whitespace-nowrap">
+                            <LiSetting4 className="text-lg" />{' '}
+                            <span>{t('tasks.header.filter')}</span>
+                        </span>
+                    }
+                    value={displayedColumns}
+                    onChange={(data) => {
+                        setDisplayedColumns(data.map((item) => item.value))
+                    }}
+                />
+                <Button
+                    icon={<LiAdd />}
+                    variant="subtle"
+                    className="w-full shrink-0 whitespace-nowrap md:w-auto"
+                    onClick={handleAddColumn}
+                >
+                    {t('tasks.header.addColumn')}
+                </Button>
+            </div>
         </div>
     )
 
@@ -81,7 +89,7 @@ const ScrumboardHeader = () => {
                             <h4 className="">{t('tasks.project.title')}</h4>
                             <p className="mt-2">{t('tasks.project.subtitle')}</p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <UsersAvatarGroup
                                 users={projectMeta.participantMembers}
                             />

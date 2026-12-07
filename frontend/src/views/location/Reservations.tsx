@@ -168,11 +168,12 @@ const ReservationFormDialog = ({
         isOpen={open}
         onClose={onClose}
         width={880}
-        className="max-h-[90vh] overflow-y-auto"
+        className="max-h-[90dvh] overflow-hidden"
     >
         <ReservationForm
             reservation={reservation}
             isOpen={open}
+            embedded
             onCancel={onClose}
             onSaved={onSaved}
         />
@@ -978,7 +979,7 @@ const ExpandableReservationDetails = ({
                         </div>
                     </div>
 
-                    <div className="flex justify-end gap-2 border-t border-gray-200 dark:border-gray-600 pt-4">
+                    <div className="flex flex-wrap items-center justify-start gap-2 border-t border-gray-200 dark:border-gray-600 pt-4 sm:justify-end">
                         {can('reservations.confirm') &&
                             ['pending', 'reserved'].includes(
                                 reservation.status,
@@ -1547,9 +1548,11 @@ const Reservations = () => {
     return (
         <Container className="">
             <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4">
-                    <h4>{t('reservations.reservations', 'Reservations')}</h4>
-                    <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="min-w-0">
+                        {t('reservations.reservations', 'Reservations')}
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-2">
                         <PeriodPicker
                             value={range}
                             onChange={(value) => {
@@ -1562,7 +1565,7 @@ const Reservations = () => {
                             data={csvData}
                             headers={csvHeaders(t)}
                         >
-                            <Button icon={<LiDownload />}>
+                            <Button icon={<LiDownload />} className="shrink-0">
                                 {larger.sm && t('reservations.export', 'Export')}
                             </Button>
                         </CSVLink>
@@ -1570,6 +1573,7 @@ const Reservations = () => {
                             <Button
                                 variant="solid"
                                 icon={<LiAdd />}
+                                className="shrink-0"
                                 onClick={() => {
                                     setEditing(null)
                                     setDialogOpen(true)
@@ -1607,8 +1611,8 @@ const Reservations = () => {
                     </TabList>
                 </Tabs>
 
-                <div className="flex items-center justify-between gap-2">
-                    <div className="flex-1 sm:flex-none sm:min-w-[250px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="w-full flex-1 sm:w-auto sm:flex-none sm:min-w-[250px]">
                         <DebouceInput
                             prefix={<LiSearch className="heading-text" />}
                             placeholder={t('reservations.searchPlaceholder', 'Search reservations…')}
@@ -1618,7 +1622,7 @@ const Reservations = () => {
                             }}
                         />
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Segment
                             value={viewMode}
                             onChange={(value) =>
@@ -1962,7 +1966,7 @@ const Reservations = () => {
                                 </Card>
                             ))}
                         </div>
-                        <div className="py-4 flex justify-between">
+                        <div className="py-4 flex flex-wrap items-center justify-between gap-2">
                             <Pagination
                                 pageSize={pageSize}
                                 currentPage={pageIndex}
@@ -1971,7 +1975,7 @@ const Reservations = () => {
                             />
                             <Select
                                 size="sm"
-                                className="w-[120px]"
+                                className="w-[140px] shrink-0"
                                 placement="top"
                                 isSearchable={false}
                                 value={

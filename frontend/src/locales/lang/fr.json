@@ -440,7 +440,7 @@
             "primaryClient": "Client principal",
             "selectClient": "Sélectionner un client",
             "secondaryClient": "Client secondaire",
-            "selectOptionalClient": "Sélectionner un client (facultatif)",
+            "selectOptionalClient": "Client facultatif",
             "clientOverlapTitle": "Ce client a déjà une réservation sur cette période",
             "clientOverlapCanContinue": "Vous pouvez quand même créer cette réservation.",
             "status": "Statut",
@@ -1460,7 +1460,7 @@
             "updateError": "Impossible de mettre à jour les permissions",
             "selectedCount": "{{n}} autorisation(s) sélectionnée(s)",
             "fullAccess": "Accès complet (*)",
-            "save": "Enregistrer les modifications"
+            "save": "Enregistrer"
         },
         "checklist": {
             "actionCount": "{{n}} action(s)",

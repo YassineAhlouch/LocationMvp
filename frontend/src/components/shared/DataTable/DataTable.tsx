@@ -375,17 +375,17 @@ function DataTable<T>(props: DataTableProps<T>) {
     return (
         <Loading loading={Boolean(loading && data.length !== 0)} type="cover">
             {children ? children({ table }) : renderTable()}
-            <div className="flex items-center justify-between mt-4 px-2">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-2">
                 <Pagination
                     pageSize={pageSize}
                     currentPage={pageIndex}
                     total={total}
                     onChange={handlePaginationChange}
                 />
-                <div>
+                <div className="shrink-0">
                     <Select
                         size="sm"
-                        className="w-[120px]"
+                        className="w-[140px]"
                         placement="top"
                         isSearchable={false}
                         value={pageSizeOption.find(

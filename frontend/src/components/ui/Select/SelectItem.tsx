@@ -49,7 +49,7 @@ const SelectItem = <T,>(props: SelectItemProps<T>) => {
                 })
             ) : (
                 <>
-                    {option.label}
+                    <span className="min-w-0 truncate">{option.label}</span>
                     {selected && <Check />}
                 </>
             )}

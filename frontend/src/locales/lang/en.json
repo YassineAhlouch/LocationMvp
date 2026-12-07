@@ -440,7 +440,7 @@
             "primaryClient": "Primary client",
             "selectClient": "Select client",
             "secondaryClient": "Secondary client",
-            "selectOptionalClient": "Select optional client",
+            "selectOptionalClient": "Optional client",
             "clientOverlapTitle": "This client already has a reservation in this period",
             "clientOverlapCanContinue": "You can still create this reservation.",
             "status": "Status",

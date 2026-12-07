@@ -187,7 +187,7 @@ const PerformanceCars = () => {
                     <h5>{t('reports.cars.title', 'Vehicle performance')}</h5>
                 </div>
                 {loading ? (
-                    <Table hoverable={false}>
+                    <Table hoverable={false} className="whitespace-nowrap">
                         <THead>
                             <Tr>
                                 <Th>{t('reports.cars.columns.vehicle', 'Vehicle')}</Th>
@@ -218,7 +218,7 @@ const PerformanceCars = () => {
                         </TBody>
                     </Table>
                 ) : cars.length > 0 ? (
-                    <Table>
+                    <Table className="whitespace-nowrap">
                         <THead>
                             <Tr>
                                 <Th>{t('reports.cars.columns.vehicle', 'Vehicle')}</Th>
@@ -241,19 +241,19 @@ const PerformanceCars = () => {
                                                     <LiCar />
                                                 </span>
                                             </IconFrame>
-                                            <div>
+                                            <div className="flex items-center gap-2">
                                                 <span className="font-medium heading-text">
                                                     {
                                                         car.registration_number
                                                     }
                                                 </span>
                                                 {car.brand && (
-                                                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                                                    <span className="text-xs text-gray-500 dark:text-gray-400">
                                                         {car.brand}
                                                         {car.model
                                                             ? ` · ${car.model}`
                                                             : ''}
-                                                    </div>
+                                                    </span>
                                                 )}
                                             </div>
                                         </div>

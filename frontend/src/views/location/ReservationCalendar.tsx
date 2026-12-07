@@ -325,12 +325,13 @@ const ReservationCalendar = () => {
                 isOpen={dialogOpen}
                 onClose={() => setDialogOpen(false)}
                 width={880}
-                className="max-h-[90vh] overflow-y-auto"
+                className="max-h-[90dvh] overflow-hidden"
             >
                 <ReservationForm
                     reservation={editing}
                     initialDate={selectedDate}
                     isOpen={dialogOpen}
+                    embedded
                     onCancel={() => setDialogOpen(false)}
                     onSaved={() => {
                         setDialogOpen(false)

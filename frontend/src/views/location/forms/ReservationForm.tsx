@@ -19,7 +19,7 @@ import Container from '@/components/shared/Container'
 import IconFrame from '@/components/shared/IconFrame'
 import OverflowTabs from '@/components/shared/OverflowTabs'
 import { APPS_PREFIX_PATH } from '@/constants/route.constant'
-import { LiAdd, LiBank, LiCalendar, LiCar, LiPrinter } from '@/icons'
+import { LiAdd, LiBank, LiCalendar, LiCar, LiReceipt } from '@/icons'
 import classNames from '@/utils/classNames'
 import {
     apiCreateReservation,
@@ -854,6 +854,8 @@ type ReservationFormProps = {
     onSaved: () => void
     /** Optional left column rendered next to the sections (e.g. change history). */
     sidebar?: ReactNode
+    /** Rendered inside a dialog instead of a full page. */
+    embedded?: boolean
 }
 
 const ReservationForm = ({
@@ -863,6 +865,7 @@ const ReservationForm = ({
     onCancel,
     onSaved,
     sidebar,
+    embedded = false,
 }: ReservationFormProps) => {
     const { t } = useTranslation()
     const { can } = usePermissions()
@@ -1748,8 +1751,16 @@ const ReservationForm = ({
 
     return (
         <>
-            {/* Header with section tabs — mirrors apps/sales ProductDetails */}
-            <div className="border-b border-gray-200 pt-4 dark:border-gray-800">
+            <div
+                className={classNames(
+                    'flex w-full min-w-0 flex-col',
+                    embedded
+                        ? 'max-h-[calc(90dvh-2rem)] overflow-hidden'
+                        : 'flex-1 min-h-[calc(100dvh-5rem)]',
+                )}
+            >
+                {/* Header with section tabs — mirrors apps/sales ProductDetails */}
+                <div className="shrink-0 border-b border-gray-200 pt-4 dark:border-gray-800">
                 <Container className="px-4 sm:px-6 lg:px-8">
                     <div className="flex flex-col gap-4 md:flex-row md:justify-between">
                         <div className="flex items-center gap-4">
@@ -1762,24 +1773,23 @@ const ReservationForm = ({
                                         ? t('reservations.form.editTitle', 'Edit reservation')
                                         : t('reservations.form.title', 'New reservation')}
                                 </h5>
-                                <span className="text-sm text-gray-500 dark:text-gray-400">
-                                    {isEditing && reservation
-                                        ? t(
-                                              'reservations.form.tripSummary',
-                                              '{{number}} — trip, pricing and payments below.',
-                                              { number: reservation.reservation_number },
-                                          )
-                                        : t(
-                                              'reservations.form.subtitle',
-                                              'Book a car for a client — details live in the tabs below.',
-                                          )}
-                                </span>
+                                {isEditing && reservation && (
+                                    <span className="block text-sm text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'reservations.form.tripSummary',
+                                            '{{number}} — trip, pricing and payments below.',
+                                            {
+                                                number: reservation.reservation_number,
+                                            },
+                                        )}
+                                    </span>
+                                )}
                             </div>
                         </div>
                         {isEditing && reservation && (
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2 md:justify-end">
                                 <Tag
-                                    className={`capitalize ${tagToneClass[
+                                    className={`shrink-0 capitalize ${tagToneClass[
                                         reservationStatusTone[reservation.status]
                                     ]}`}
                                 >
@@ -1789,25 +1799,32 @@ const ReservationForm = ({
                                     )}
                                 </Tag>
                                 <Tag
-                                    className={`capitalize ${tagToneClass[
+                                    className={`shrink-0 capitalize ${tagToneClass[
                                         paymentStatusTone[
                                             reservation.payment_status
                                         ]
                                     ]}`}
                                 >
-                                    {reservation.payment_status}
+                                    {t(
+                                        `reservations.payment.${reservation.payment_status}`,
+                                        reservation.payment_status,
+                                    )}
                                 </Tag>
                                 <Button
                                     size="sm"
-                                    variant="subtle"
-                                    icon={<LiPrinter />}
+                                    variant="default"
+                                    icon={<LiReceipt />}
+                                    className="shrink-0 whitespace-nowrap"
                                     onClick={() =>
                                         navigate(
                                             `${APPS_PREFIX_PATH}/reservations/${reservation.id}/facture`,
                                         )
                                     }
                                 >
-                                    Invoice
+                                    {t(
+                                        'reservations.actions.invoice',
+                                        'Invoice',
+                                    )}
                                 </Button>
                             </div>
                         )}
@@ -1843,11 +1860,13 @@ const ReservationForm = ({
             </div>
 
             <div
-                className={
+                className={classNames(
+                    'flex-1',
                     sidebar
-                        ? 'flex flex-1 flex-col-reverse lg:flex-row'
-                        : 'flex-1'
-                }
+                        ? 'flex flex-col-reverse lg:flex-row'
+                        : '',
+                    embedded && 'min-h-0 overflow-y-auto',
+                )}
             >
                 {sidebar && (
                     <aside className="w-full shrink-0 border-t border-gray-200 px-4 py-6 dark:border-gray-800 sm:px-6 lg:w-80 lg:border-r lg:border-t-0 lg:px-8">
@@ -1950,7 +1969,7 @@ const ReservationForm = ({
                                     }}
                                     options={clients}
                                     className="min-w-0 flex-1"
-                                    value={clientOptionFor(field.value)}
+                                    value={clientOptionFor(field.value) ?? null}
                                     onChange={(option) =>
                                         field.onChange(option?.value)
                                     }
@@ -1981,8 +2000,9 @@ const ReservationForm = ({
                             <div className="flex items-center gap-2">
                                 <Select
                                     isSearchable
+                                    isClearable
                                     isLoading={clientsLoading}
-                                    placeholder={t('reservations.form.selectOptionalClient', 'Select optional client')}
+                                    placeholder={t('reservations.form.selectOptionalClient', 'Optional client')}
                                     searchInputProps={{
                                         placeholder: t(
                                             'clients.searchClients',
@@ -1991,10 +2011,11 @@ const ReservationForm = ({
                                     }}
                                     options={clients}
                                     className="min-w-0 flex-1"
-                                    value={clientOptionFor(field.value)}
+                                    value={clientOptionFor(field.value) ?? null}
                                     onChange={(option) =>
                                         field.onChange(option?.value)
                                     }
+                                    onClear={() => field.onChange(undefined)}
                                     onInputChange={onClientSearch}
                                     filter={({ options }) => options}
                                 />
@@ -3145,21 +3166,24 @@ const ReservationForm = ({
             </div>
 
             {/* Sticky footer — mirrors apps/sales ProductFooter */}
-            <div className="sticky bottom-0 left-0 right-0 z-10 mt-8 border-t border-gray-200 bg-white py-4 dark:border-gray-700 dark:bg-gray-800">
-                <Container className="px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between gap-2">
+            <div className="sticky bottom-0 left-0 right-0 z-20 shrink-0 border-t border-gray-200 bg-white shadow-[0_-4px_12px_rgba(15,23,42,0.06)] pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 dark:border-gray-700 dark:bg-gray-800 sm:py-4">
+                <Container className="px-3 sm:px-6 lg:px-8">
+                    <div className="flex items-center gap-2">
                         <Button
                             type="button"
                             variant="ghost"
-                            className="text-error hover:bg-error-subtle"
+                            size="sm"
+                            className="shrink-0 whitespace-nowrap px-2 text-error hover:bg-error-subtle sm:px-3"
                             onClick={onCancel}
                         >
                             {isEditing ? t('common.cancel', 'Cancel') : t('reservations.form.discard', 'Discard')}
                         </Button>
-                        <div className="flex items-center gap-2">
+                        <div className="ml-auto flex min-w-0 items-center justify-end gap-2">
                             {hasNextSection && (
                                 <Button
                                     type="button"
+                                    size="sm"
+                                    className="shrink-0 whitespace-nowrap"
                                     onClick={() => handleNextSection()}
                                 >
                                     {t('reservations.form.next', 'Next')}
@@ -3167,8 +3191,10 @@ const ReservationForm = ({
                             )}
                             <Button
                                 variant="solid"
+                                size="sm"
                                 form="reservation-form"
                                 loading={submitting}
+                                className="shrink-0 whitespace-nowrap"
                             >
                                 {isEditing
                                     ? t('reservations.form.saveChanges', 'Save changes')
@@ -3177,6 +3203,7 @@ const ReservationForm = ({
                         </div>
                     </div>
                 </Container>
+            </div>
             </div>
 
             <Dialog

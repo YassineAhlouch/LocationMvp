@@ -413,7 +413,7 @@
             "primaryClient": "العميل الرئيسي",
             "selectClient": "اختر العميل",
             "secondaryClient": "العميل الثانوي",
-            "selectOptionalClient": "اختر عميلًا (اختياري)",
+            "selectOptionalClient": "عميل اختياري",
             "clientOverlapTitle": "هذا العميل لديه بالفعل حجز خلال هذه الفترة",
             "clientOverlapCanContinue": "لا يزال بإمكانك إنشاء هذا الحجز.",
             "status": "الحالة",

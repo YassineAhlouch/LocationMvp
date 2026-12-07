@@ -93,12 +93,18 @@ const ManagePermissionsDialog = ({
     }
 
     return (
-        <Dialog isOpen={isOpen} onClose={onClose} closable={false} width={900}>
+        <Dialog
+            isOpen={isOpen}
+            onClose={onClose}
+            closable={false}
+            width={900}
+            className="max-h-[90dvh] overflow-y-auto"
+        >
             {role && (
                 <div className="flex flex-col">
-                    <div className="flex items-center justify-between p-4">
+                    <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
-                            <h5 className="truncate">
+                            <h5 className="break-words text-base font-semibold leading-snug dark:text-gray-100">
                                 {t(
                                     'roles.permissions.title',
                                     'Manage Permissions for “{{name}}”',
@@ -112,8 +118,10 @@ const ManagePermissionsDialog = ({
                                 )}
                             </p>
                         </div>
-                        <div className="flex flex-shrink-0 items-center gap-2">
+                        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-shrink-0 sm:justify-end">
                             <Button
+                                size="sm"
+                                className="whitespace-nowrap"
                                 onClick={() =>
                                     setPermissions(role.permissions ?? [])
                                 }
@@ -123,6 +131,8 @@ const ManagePermissionsDialog = ({
                             </Button>
                             <Button
                                 variant="solid"
+                                size="sm"
+                                className="whitespace-nowrap"
                                 onClick={handleSave}
                                 loading={saving}
                                 disabled={!changed || permissions.length === 0}
@@ -135,6 +145,7 @@ const ManagePermissionsDialog = ({
                             <Button
                                 variant="subtle"
                                 size="sm"
+                                className="shrink-0"
                                 onClick={onClose}
                                 icon={<LiCross className="text-2xl" />}
                             />
@@ -150,7 +161,7 @@ const ManagePermissionsDialog = ({
                                 prefix={<LuSearch className="text-lg" />}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
-                            <div className="mt-2 flex items-center justify-between">
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-xs text-gray-400 dark:text-gray-500">
                                     {t(
                                         'roles.permissions.selectedCount',
@@ -171,7 +182,7 @@ const ManagePermissionsDialog = ({
                     </div>
                     <Scroll.FlexSize
                         edgeShadow
-                        className="max-h-[calc(100vh-250px)] px-4"
+                        className="max-h-[calc(100dvh-330px)] px-4 sm:max-h-[calc(100dvh-250px)]"
                     >
                         <PermissionChecklist
                             catalog={catalog}

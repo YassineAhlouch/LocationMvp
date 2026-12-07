@@ -6,7 +6,7 @@ import SelectItem from './SelectItem'
 import SelectMenu from './SelectMenu'
 import ListElement from './ListElement'
 import FilterInput from './FilterInput'
-import { ChevronDown, ChevronUp } from '../Icons'
+import { ChevronDown, ChevronUp, Cross } from '../Icons'
 import Spinner from '../Spinner'
 import { CONTROL_SIZES } from '../utils/constants'
 import classNames from '../utils/classNames'
@@ -33,6 +33,8 @@ export interface SelectProps<ExtraOption = object>
     defaultValue?: SingleOption<ExtraOption> | null
     value?: SingleOption<ExtraOption> | null
     onChange?: (value: SingleOption<ExtraOption>) => void
+    onClear?: () => void
+    isClearable?: boolean
     customInputDisplay?: (
         selectedItem: SingleOption<ExtraOption> | null,
     ) => ReactNode
@@ -47,6 +49,7 @@ const Select = <ExtraOption,>(props: SelectProps<ExtraOption>) => {
         filter,
         id,
         invalid,
+        isClearable = false,
         isCreatable,
         isDisabled,
         isSearchable,
@@ -56,6 +59,7 @@ const Select = <ExtraOption,>(props: SelectProps<ExtraOption>) => {
         noOptionsMessage = 'No options',
         options: _options = [],
         onChange,
+        onClear,
         onInputChange,
         onMenuOpen,
         placeholder,
@@ -91,9 +95,9 @@ const Select = <ExtraOption,>(props: SelectProps<ExtraOption>) => {
     ) => {
         if (newSelectedItem) {
             onChange?.(newSelectedItem)
-            if (typeof value === 'undefined') {
-                setUnControlledSelectedItem(newSelectedItem)
-            }
+        }
+        if (typeof value === 'undefined') {
+            setUnControlledSelectedItem(newSelectedItem)
         }
     }
 
@@ -226,23 +230,25 @@ const Select = <ExtraOption,>(props: SelectProps<ExtraOption>) => {
         [handleItemClick, selectState, keyboardHandlers, accessibility],
     )
 
+    const toggleMenu = useCallback(() => {
+        if (selectState.isOpen) {
+            selectState.closeMenu()
+            accessibility.handleMenuClose()
+        } else {
+            selectState.openMenu()
+            accessibility.handleMenuOpen()
+        }
+    }, [selectState, accessibility])
+
     const getTriggerProps = useCallback(
         () => ({
-            onClick: () => {
-                if (selectState.isOpen) {
-                    selectState.closeMenu()
-                    accessibility.handleMenuClose()
-                } else {
-                    selectState.openMenu()
-                    accessibility.handleMenuOpen()
-                }
-            },
+            onClick: toggleMenu,
             onKeyDown: keyboardHandlers.handleTriggerKeyDown,
             type: 'button' as const,
             disabled: isDisabled,
             ...accessibility.accessibilityProps.triggerProps,
         }),
-        [selectState, keyboardHandlers, isDisabled, accessibility],
+        [toggleMenu, keyboardHandlers, isDisabled, accessibility],
     )
 
     const getMenuProps = useCallback(
@@ -398,20 +404,38 @@ const Select = <ExtraOption,>(props: SelectProps<ExtraOption>) => {
                                 {placeholder}
                             </span>
                         )}
-                        <div className="select-indicator-wrapper">
-                            {isLoading && (
-                                <Spinner size={16} className="select-spinner" />
-                            )}
-                            <span>
-                                {selectState.isOpen ? (
-                                    <ChevronUp />
-                                ) : (
-                                    <ChevronDown />
-                                )}
-                            </span>
-                        </div>
                     </span>
                 </button>
+                <div className="select-indicator-wrapper">
+                    {isClearable && selectedItem && !isDisabled && (
+                        <button
+                            type="button"
+                            aria-label="Clear selection"
+                            className="select-clear-button"
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={(event) => {
+                                event.stopPropagation()
+                                handleChange(null)
+                                onClear?.()
+                            }}
+                        >
+                            <Cross height="1.25em" width="1.25em" />
+                        </button>
+                    )}
+                    {isLoading && (
+                        <Spinner size={16} className="select-spinner" />
+                    )}
+                    <button
+                        type="button"
+                        aria-label="select indicator"
+                        className="select-indicator"
+                        onClick={toggleMenu}
+                        tabIndex={-1}
+                        disabled={isDisabled}
+                    >
+                        {selectState.isOpen ? <ChevronUp /> : <ChevronDown />}
+                    </button>
+                </div>
             </div>
             <SelectMenu
                 {...getMenuProps()}

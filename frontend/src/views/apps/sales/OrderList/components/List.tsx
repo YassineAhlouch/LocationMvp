@@ -209,7 +209,7 @@ const List = () => {
                             </Card>
                         ))}
                     </div>
-                    <div className="py-4 flex justify-between print:hidden">
+                    <div className="py-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
                         <Pagination
                             pageSize={pagingState.pageSize}
                             currentPage={pagingState.pageIndex}
@@ -218,7 +218,7 @@ const List = () => {
                         />
                         <Select
                             size="sm"
-                            className="w-[120px]"
+                            className="w-[140px] shrink-0"
                             placement="top"
                             isSearchable={false}
                             value={pageSizeOption.find(

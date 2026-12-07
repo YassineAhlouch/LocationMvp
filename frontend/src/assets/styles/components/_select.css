@@ -40,11 +40,15 @@
   }
 
   .select-display {
-    @apply flex items-center justify-between px-3 h-full w-full text-gray-900 dark:text-gray-100;
+    @apply flex min-w-0 items-center justify-between gap-1 px-3 h-full w-full text-gray-900 dark:text-gray-100;
+  }
+
+  .select-display > span {
+    @apply min-w-0 truncate;
   }
 
   .select-placeholder {
-    @apply text-gray-400 dark:text-gray-500;
+    @apply text-gray-400 dark:text-gray-500 truncate;
   }
 
   .select-multi-input {
@@ -68,7 +72,7 @@
   }
 
   .select-item {
-    @apply px-3 py-2 rounded-md flex justify-between items-center cursor-auto text-gray-600 dark:text-gray-100 font-medium;
+    @apply px-3 py-2 rounded-md flex justify-between items-center gap-2 cursor-auto text-gray-600 dark:text-gray-100 font-medium min-w-0 whitespace-nowrap;
 
     &.select-item-hovered {
       @apply bg-gray-100 dark:bg-gray-700;
@@ -88,7 +92,7 @@
   }
 
   .select-item-group-label {
-    @apply font-bold text-gray-800 dark:text-gray-100 py-2 rounded-md flex justify-between items-center;
+    @apply font-bold text-gray-800 dark:text-gray-100 py-2 rounded-md flex justify-between items-center whitespace-nowrap;
   }
 
   .select-item-message {
@@ -100,7 +104,7 @@
   }
 
   .select-display-wrapper {
-    @apply h-full w-full flex items-center;
+    @apply h-full w-full min-w-0 flex items-center;
   } 
 
   .select-tag-wrapper {
