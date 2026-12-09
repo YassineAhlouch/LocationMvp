@@ -139,7 +139,7 @@ const InvoiceTemplateSettings = () => {
                             'Invoice templates',
                         )}
                     </h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="max-w-2xl text-xs text-gray-500 dark:text-gray-400">
                         {t(
                             'settings.invoiceTemplates.description',
                             'Assign one contract layout to each agency. Agencies cannot switch it themselves.',
@@ -159,70 +159,60 @@ const InvoiceTemplateSettings = () => {
                         )}
                     </p>
                 ) : (
-                    <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
-                        <table className="w-full text-sm">
-                            <thead className="bg-gray-50 dark:bg-gray-800">
-                                <tr>
-                                    <th className="px-4 py-3 text-left font-semibold">
-                                        {t(
-                                            'settings.invoiceTemplates.agency',
-                                            'Agency',
-                                        )}
-                                    </th>
-                                    <th className="px-4 py-3 text-left font-semibold">
-                                        {t(
+                    <div className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                        <div className="hidden grid-cols-[minmax(0,1fr)_16rem] gap-4 pb-3 text-xs font-semibold tracking-wide text-gray-400 uppercase sm:grid dark:text-gray-500">
+                            <span>
+                                {t(
+                                    'settings.invoiceTemplates.agency',
+                                    'Agency',
+                                )}
+                            </span>
+                            <span>
+                                {t(
+                                    'settings.invoiceTemplates.template',
+                                    'Invoice template',
+                                )}
+                            </span>
+                        </div>
+
+                        <div className="divide-y divide-gray-200 dark:divide-gray-700">
+                            {agencies.map((agency) => (
+                                <div
+                                    key={agency.id}
+                                    className="grid grid-cols-1 gap-2 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center sm:gap-4"
+                                >
+                                    <div>
+                                        <div className="text-sm font-medium">
+                                            {agency.name}
+                                        </div>
+                                        {agency.city ? (
+                                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                                                {agency.city}
+                                            </div>
+                                        ) : null}
+                                    </div>
+                                    <Select
+                                        options={templateOptions}
+                                        value={
+                                            templateOptions.find(
+                                                (option) =>
+                                                    option.value ===
+                                                    agency.invoice_template?.id,
+                                            ) ?? null
+                                        }
+                                        placeholder={t(
                                             'settings.invoiceTemplates.template',
                                             'Invoice template',
                                         )}
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {agencies.map((agency) => (
-                                    <tr
-                                        key={agency.id}
-                                        className="border-t border-gray-200 dark:border-gray-700"
-                                    >
-                                        <td className="px-4 py-3">
-                                            <div className="font-medium">
-                                                {agency.name}
-                                            </div>
-                                            {agency.city ? (
-                                                <div className="text-xs text-gray-500 dark:text-gray-400">
-                                                    {agency.city}
-                                                </div>
-                                            ) : null}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <div className="w-64">
-                                                <Select
-                                                    options={templateOptions}
-                                                    value={
-                                                        templateOptions.find(
-                                                            (option) =>
-                                                                option.value ===
-                                                                agency
-                                                                    .invoice_template
-                                                                    ?.id,
-                                                        ) ?? null
-                                                    }
-                                                    isSearchable={false}
-                                                    isDisabled={
-                                                        savingId === agency.id
-                                                    }
-                                                    onChange={(option) =>
-                                                        handleChange(
-                                                            agency,
-                                                            option.value,
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                        isSearchable={false}
+                                        isDisabled={savingId === agency.id}
+                                        onChange={(option) =>
+                                            handleChange(agency, option.value)
+                                        }
+                                    />
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 )}
             </div>
