@@ -6,6 +6,7 @@ import UsersAvatarGroup from '@/components/shared/UsersAvatarGroup'
 import PeriodPicker from '@/components/shared/PeriodPicker'
 import ProjectTab from '@/components/view/ProjectTab'
 import { useScrumboardStore } from '../store/scrumboardStore'
+import { useApplyDefaultPeriod } from '../../useDefaultPeriodRange'
 import useResponsive from '@/utils/hooks/useResponsive'
 import useScrumboard from '../hooks/useScrumboardData'
 import useTranslation from '@/utils/hooks/useTranslation'
@@ -27,7 +28,12 @@ const ScrumboardHeader = () => {
     )
     const setColumnDialog = useScrumboardStore((state) => state.setColumnDialog)
     const dateRange = useScrumboardStore((state) => state.dateRange)
+    const dateRangeTouched = useScrumboardStore(
+        (state) => state.dateRangeTouched,
+    )
     const setDateRange = useScrumboardStore((state) => state.setDateRange)
+
+    useApplyDefaultPeriod(dateRange, dateRangeTouched, setDateRange)
 
     const columnOptions = useMemo(
         () =>

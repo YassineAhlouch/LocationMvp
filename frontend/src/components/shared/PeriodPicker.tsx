@@ -19,14 +19,16 @@ import {
     useRole,
 } from '@floating-ui/react'
 import type { CommonProps, TypeAttributes } from '@/components/ui/@types/common'
+import type { PeriodPreset } from '@/@types/location'
 
 dayjs.extend(quarterOfYear)
 
+export type { PeriodPreset }
+
 export type DateRange = { from: Date; to: Date }
 
-export type PeriodPreset = 'today' | 'week' | 'month' | 'quarter' | 'year'
-
-const PRESETS: {
+/** Quick windows offered by the picker, reused by the settings screen. */
+export const PERIOD_PRESETS: {
     key: PeriodPreset
     labelKey: string
     defaultLabel: string
@@ -84,7 +86,7 @@ const isSameRange = (a: DateRange, b: DateRange) =>
 
 /** The preset a range aligns with exactly, if any. */
 export const activePreset = (range: DateRange): PeriodPreset | null =>
-    PRESETS.find((preset) => isSameRange(presetRange(preset.key), range))
+    PERIOD_PRESETS.find((preset) => isSameRange(presetRange(preset.key), range))
         ?.key ?? null
 
 /**
@@ -158,7 +160,7 @@ const PeriodPicker = ({
 
     const label = useMemo(() => {
         if (active) {
-            const preset = PRESETS.find((item) => item.key === active)
+            const preset = PERIOD_PRESETS.find((item) => item.key === active)
             return t(preset?.labelKey ?? '', preset?.defaultLabel)
         }
         return `${dayjs(value.from).format('DD MMM YYYY')} – ${dayjs(
@@ -225,7 +227,7 @@ const PeriodPicker = ({
                         <div className="picker-panel">
                             <div className="flex flex-col sm:flex-row">
                                 <div className="flex w-full shrink-0 gap-1 overflow-x-auto border-gray-200 p-2 sm:w-36 sm:flex-col sm:overflow-visible sm:border-e dark:border-gray-700">
-                                    {PRESETS.map((preset) => (
+                                    {PERIOD_PRESETS.map((preset) => (
                                         <Button
                                             key={preset.key}
                                             size="sm"

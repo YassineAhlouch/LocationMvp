@@ -702,6 +702,9 @@ export type Currency = {
     decimals: number
 }
 
+/** Period presets offered by the workspace date-range filter. */
+export type PeriodPreset = 'today' | 'week' | 'month' | 'quarter' | 'year'
+
 /** Agency letterhead + mileage policy (mirrors App\Http\Resources\AgencyResource). */
 export type Agency = {
     id: number
@@ -729,6 +732,8 @@ export type Agency = {
     color_reservation_rows: boolean
     /** Opt-in online contract signing (one-time client link). */
     digital_signature_enabled: boolean
+    /** Period pre-selected on every date-range filter (still editable). */
+    default_period: PeriodPreset
     invoice_template: InvoiceTemplate
     currency: Currency | null
 }

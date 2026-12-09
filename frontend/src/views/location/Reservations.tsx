@@ -20,10 +20,7 @@ import Collapsible from '@/components/ui/Collapsible'
 import Tooltip from '@/components/ui/Tooltip'
 import DebouceInput from '@/components/shared/DebouceInput'
 import DataTable from '@/components/shared/DataTable'
-import PeriodPicker, {
-    currentMonthRange,
-} from '@/components/shared/PeriodPicker'
-import type { DateRange } from '@/components/shared/PeriodPicker'
+import PeriodPicker from '@/components/shared/PeriodPicker'
 import type { ColumnDef } from '@tanstack/react-table'
 import { Form, FormItem } from '@/components/ui/Form'
 import { Notification } from '@/components/ui/Notification'
@@ -57,6 +54,7 @@ import CarInspection from './CarInspection'
 import type { CarInspectionHandle } from './CarInspection'
 import ReservationInspectionsDrawer from './ReservationInspectionsDrawer'
 import { useReservationRowColoring } from './useReservationRowColoring'
+import { useDefaultPeriodRange } from './useDefaultPeriodRange'
 import {
     money,
     currencyCode,
@@ -1109,7 +1107,7 @@ const Reservations = () => {
     const [q, setQ] = useState('')
     const [statusFilter, setStatusFilter] = useState('')
     const [paymentStatusFilter, setPaymentStatusFilter] = useState('')
-    const [range, setRange] = useState<DateRange>(currentMonthRange)
+    const [range, setRange] = useDefaultPeriodRange()
     const [sortBy, setSortBy] = useState('')
     const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
     const [expandedId, setExpandedId] = useState<number | null>(null)

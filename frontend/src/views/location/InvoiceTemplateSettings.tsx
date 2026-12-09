@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import useTranslation from '@/utils/hooks/useTranslation'
-import Container from '@/components/shared/Container'
 import Select from '@/components/ui/Select'
 import Spinner from '@/components/ui/Spinner'
 import { Notification } from '@/components/ui/Notification'
@@ -12,6 +11,7 @@ import {
     apiUpdateAgencyTemplate,
 } from '@/services/LocationService'
 import { isVerbGranted } from './PermissionChecklist'
+import SettingsLayout from './SettingsLayout'
 import type { Agency, InvoiceTemplate } from '@/@types/location'
 
 /**
@@ -130,7 +130,7 @@ const InvoiceTemplateSettings = () => {
     }
 
     return (
-        <Container className="">
+        <SettingsLayout>
             <div className="space-y-4">
                 <div>
                     <h4>
@@ -226,7 +226,7 @@ const InvoiceTemplateSettings = () => {
                     </div>
                 )}
             </div>
-        </Container>
+        </SettingsLayout>
     )
 }
 

@@ -295,6 +295,17 @@ const appsRoute: Routes = [
         },
     },
     {
+        key: 'gestion.parametres.systeme',
+        path: `${APPS_PREFIX_PATH}/parametres/systeme`,
+        component: lazy(() => import('@/views/location/SystemSettings')),
+        authority: [ADMIN],
+        access: 'protected',
+        meta: {
+            pageContainerType: 'contained',
+            footer: false,
+        },
+    },
+    {
         key: 'gestion.parametres.location',
         path: `${APPS_PREFIX_PATH}/parametres/location`,
         component: lazy(() => import('@/views/location/RentalSettings')),

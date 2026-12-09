@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\CarStatus;
+use App\Enums\PeriodPreset;
 use App\Models\Agency;
 use App\Models\Car;
 use App\Models\Client;
@@ -175,6 +176,52 @@ class RentalSettingsTest extends TestCase
             ->assertForbidden();
 
         $this->assertNull($agency->refresh()->default_tax_rate);
+    }
+
+    public function test_default_filter_period_defaults_to_the_current_month_and_can_be_changed(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $this->assertSame(PeriodPreset::Month, $agency->refresh()->default_period);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/system', [
+                'default_period' => 'today',
+            ])
+            ->assertOk()
+            ->assertJsonPath('default_period', 'today');
+
+        $this->assertSame(PeriodPreset::Today, $agency->refresh()->default_period);
+    }
+
+    public function test_default_filter_period_rejects_an_unknown_value(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/system', [
+                'default_period' => 'fortnight',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('default_period');
+
+        $this->assertSame(PeriodPreset::Month, $agency->refresh()->default_period);
+    }
+
+    public function test_default_filter_period_requires_the_settings_permission(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['reservations.*']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/system', [
+                'default_period' => 'today',
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(PeriodPreset::Month, $agency->refresh()->default_period);
     }
 
     public function test_rental_defaults_reject_a_tax_rate_above_one_hundred_percent(): void

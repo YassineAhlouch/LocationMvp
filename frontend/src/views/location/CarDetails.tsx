@@ -3,16 +3,14 @@ import { Route, Routes, useNavigate, useParams } from 'react-router'
 import Button from '@/components/ui/Button'
 import Spinner from '@/components/ui/Spinner'
 import OverflowTabs from '@/components/shared/OverflowTabs'
-import PeriodPicker, {
-    currentMonthRange,
-} from '@/components/shared/PeriodPicker'
-import type { DateRange } from '@/components/shared/PeriodPicker'
+import PeriodPicker from '@/components/shared/PeriodPicker'
 import CarDetailsInfo from './CarDetailsInfo'
 import { apiGetCar } from '@/services/LocationService'
 import { APPS_PREFIX_PATH } from '@/constants/route.constant'
 import { useSessionUser } from '@/store/authStore'
 import { LiChevronLeft, LiChevronRight } from '@/icons'
 import { isVerbGranted } from './PermissionChecklist'
+import { useDefaultPeriodRange } from './useDefaultPeriodRange'
 import useTranslation from '@/utils/hooks/useTranslation'
 import type { Car } from '@/@types/location'
 
@@ -71,7 +69,7 @@ const CarDetails = () => {
     const [failed, setFailed] = useState(false)
     // One period for the whole vehicle dossier: every tab scopes its data to
     // it (defaulting to the current month).
-    const [range, setRange] = useState<DateRange>(currentMonthRange)
+    const [range, setRange] = useDefaultPeriodRange()
     // The specs panel (image + characteristics) can be tucked away so the
     // tabs take the full width.
     const [specsOpen, setSpecsOpen] = useState(true)

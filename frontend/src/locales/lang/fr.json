@@ -51,6 +51,8 @@
             "utilisateursAjouterDesc": "Ajouter un utilisateur",
             "parametres": "Paramètres",
             "parametresDesc": "Paramètres de l'application",
+            "parametresSysteme": "Paramètres du système",
+            "parametresSystemeDesc": "Préférences globales de l'espace de travail",
             "parametresFactures": "Modèles de factures",
             "parametresFacturesDesc": "Gérer les modèles de facture",
             "rapports": "Rapports",
@@ -1578,6 +1580,23 @@
         "tabs": {
             "profile": "Profil",
             "security": "Sécurité"
+        },
+        "sidebar": {
+            "label": "Sections des paramètres",
+            "system": "Système",
+            "reservations": "Réservations"
+        },
+        "system": {
+            "title": "Paramètres du système",
+            "description": "Préférences qui s'appliquent à l'ensemble de l'espace de travail.",
+            "defaultPeriod": "Période de filtre par défaut",
+            "defaultPeriodHint": "Le filtre de dates s'ouvre sur cette période dans le tableau de bord, les rapports et les réservations. Le personnel peut toujours la modifier depuis le filtre.",
+            "save": "Enregistrer",
+            "saved": "Paramètres du système enregistrés",
+            "saveFailed": "Impossible d'enregistrer les paramètres du système",
+            "loadFailed": "Impossible de charger les paramètres du système",
+            "accessRestricted": "Accès restreint",
+            "accessRestrictedDescription": "Seuls les administrateurs peuvent modifier les paramètres du système."
         },
         "invoiceTemplates": {
             "title": "Modèles de facture",

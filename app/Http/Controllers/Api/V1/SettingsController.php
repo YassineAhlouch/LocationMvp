@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\UpdateAgencyCurrencyRequest;
 use App\Http\Requests\Settings\UpdateAgencyRentalSettingsRequest;
+use App\Http\Requests\Settings\UpdateAgencySystemSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencyTemplateRequest;
 use App\Http\Resources\AgencyResource;
 use App\Http\Resources\CurrencyResource;
@@ -134,6 +135,36 @@ class SettingsController extends Controller
             'Rental settings updated',
             $old,
             $agency->only($fields),
+        );
+
+        return response()->json(
+            (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
+        );
+    }
+
+    /**
+     * Workspace-wide preferences that are not attached to a single module.
+     * The default period only seeds the date filters; changing it never
+     * rewrites a range a staff member has already picked.
+     */
+    public function updateSystemSettings(UpdateAgencySystemSettingsRequest $request): JsonResponse
+    {
+        $agency = $request->user()->agency;
+
+        abort_if($agency === null, 404, 'No agency is associated with this account.');
+
+        $old = $agency->only(['default_period']);
+
+        $agency->update($request->validated());
+
+        $this->logActivity(
+            'settings',
+            'updated',
+            $agency,
+            $request->user(),
+            'System settings updated',
+            $old,
+            $agency->only(['default_period']),
         );
 
         return response()->json(

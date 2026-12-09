@@ -41,6 +41,7 @@ import type {
     PaymentOverview,
     PaymentRecordPayload,
     PermissionModule,
+    PeriodPreset,
     PricingQuote,
     QrCode,
     QrCodePayload,
@@ -485,6 +486,15 @@ export const apiUpdateAgencyRentalSettings = (
         url: '/v1/settings/rental',
         method: 'patch',
         data: settings,
+    })
+
+// ---- Settings: workspace-wide preferences (admin only) -------------------
+
+export const apiUpdateAgencyDefaultPeriod = (defaultPeriod: PeriodPreset) =>
+    ApiService.fetchDataWithAxios<Agency>({
+        url: '/v1/settings/system',
+        method: 'patch',
+        data: { default_period: defaultPeriod },
     })
 
 export const apiCreateReservation = (data: ReservationPayload) =>

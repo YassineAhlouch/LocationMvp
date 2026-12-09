@@ -16,14 +16,13 @@ import { ReportEmpty, ReportHeader, ReportMetrics } from './shared'
 import { rangeToQuery } from './shared'
 import type { ReportMetric } from './shared'
 import type { PaymentOverview } from '@/@types/location'
-import { currentMonthRange } from '@/components/shared/PeriodPicker'
-import type { DateRange } from '@/components/shared/PeriodPicker'
+import { useDefaultPeriodRange } from '../useDefaultPeriodRange'
 
 const { Tr, Th, Td, THead, TBody } = Table
 
 const PerformanceCollections = () => {
     const { t } = useTranslation()
-    const [range, setRange] = useState<DateRange>(currentMonthRange)
+    const [range, setRange] = useDefaultPeriodRange()
     const [overview, setOverview] = useState<PaymentOverview | null>(null)
     const [loading, setLoading] = useState(true)
 

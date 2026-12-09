@@ -15,6 +15,8 @@ export type TasksState = {
     taskDialog: TaskDialogState
     addTaskDialogOpen: boolean
     dateRange: DateRange
+    /** Whether the picker value was set (by the user or the agency default). */
+    dateRangeTouched: boolean
 }
 
 type TasksAction = {
@@ -32,6 +34,7 @@ const initialState: TasksState = {
     },
     addTaskDialogOpen: false,
     dateRange: currentMonthRange(),
+    dateRangeTouched: false,
 }
 
 export const useTasksStore = create<TasksState & TasksAction>((set) => ({
@@ -39,5 +42,6 @@ export const useTasksStore = create<TasksState & TasksAction>((set) => ({
     setAllMembers: (members) => set({ allMembers: members }),
     setTaskDialog: (payload) => set({ taskDialog: payload }),
     setAddTaskDialogOpen: (open) => set({ addTaskDialogOpen: open }),
-    setDateRange: (payload) => set({ dateRange: payload }),
+    setDateRange: (payload) =>
+        set({ dateRange: payload, dateRangeTouched: true }),
 }))

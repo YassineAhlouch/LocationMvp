@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { mutate } from 'swr'
 import useTranslation from '@/utils/hooks/useTranslation'
-import Container from '@/components/shared/Container'
 import Select from '@/components/ui/Select'
 import Spinner from '@/components/ui/Spinner'
 import { Notification } from '@/components/ui/Notification'
@@ -16,6 +15,7 @@ import {
 } from '@/services/LocationService'
 import { money } from './shared'
 import { isVerbGranted } from './PermissionChecklist'
+import SettingsLayout from './SettingsLayout'
 import type { Currency } from '@/@types/location'
 
 /**
@@ -145,7 +145,7 @@ const ParametrageDevise = () => {
     }
 
     return (
-        <Container className="">
+        <SettingsLayout>
             <div className="space-y-4">
                 <div>
                     <h4>{t('settings.currency.title', 'Currency')}</h4>
@@ -201,7 +201,7 @@ const ParametrageDevise = () => {
                     </div>
                 )}
             </div>
-        </Container>
+        </SettingsLayout>
     )
 }
 

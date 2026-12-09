@@ -26,7 +26,6 @@ import 'dayjs/locale/zh'
 import 'dayjs/locale/en'
 import { useSessionUser } from '@/store/authStore'
 import PeriodPicker, {
-    currentMonthRange,
     previousPeriod,
 } from '@/components/shared/PeriodPicker'
 import type { DateRange } from '@/components/shared/PeriodPicker'
@@ -36,6 +35,7 @@ import {
     apiGetCarReports,
 } from '@/services/LocationService'
 import { money } from './shared'
+import { useDefaultPeriodRange } from './useDefaultPeriodRange'
 import { useLocaleStore } from '@/store/localeStore'
 import useTranslation from '@/utils/hooks/useTranslation'
 import { APPS_PREFIX_PATH } from '@/constants/route.constant'
@@ -1069,7 +1069,7 @@ const LocationDashboard = () => {
     const { windowWidth } = useResponsive()
     const { t } = useTranslation()
 
-    const [range, setRange] = useState<DateRange>(currentMonthRange)
+    const [range, setRange] = useDefaultPeriodRange()
 
     const [summary, setSummary] = useState<DashboardSummary | null>(null)
     const [prevSummary, setPrevSummary] = useState<DashboardSummary | null>(

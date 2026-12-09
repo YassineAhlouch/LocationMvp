@@ -83,6 +83,7 @@ const navigationIcon: NavigationIcons = {
     gestionFinances: <LiMoneys className={CLASS_NAME} />,
     gestionUtilisateurs: <LiUserCircle className={CLASS_NAME} />,
     gestionParametres: <LiSetting className={CLASS_NAME} />,
+    gestionParametresSysteme: <LiSetting className={CLASS_NAME} />,
     gestionParametresDevise: <LiCoin className={CLASS_NAME} />,
     gestionParametresLocation: <LiSetting2 className={CLASS_NAME} />,
     gestionParametresFactures: <LiReceiptEdit className={CLASS_NAME} />,

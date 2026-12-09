@@ -32,6 +32,22 @@ const parametrageNavigationConfig: NavigationTree[] = [
         },
         subMenu: [
             {
+                key: 'gestion.parametres.systeme',
+                path: `${APPS_PREFIX_PATH}/parametres/systeme`,
+                title: 'System settings',
+                translateKey: 'nav.gestion.parametresSysteme',
+                icon: 'gestionParametresSysteme',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN],
+                meta: {
+                    description: {
+                        translateKey: 'nav.gestion.parametresSystemeDesc',
+                        label: 'Workspace-wide preferences',
+                    },
+                },
+                subMenu: [],
+            },
+            {
                 key: 'gestion.parametres.devise',
                 path: `${APPS_PREFIX_PATH}/parametres/devise`,
                 title: 'Currency',
@@ -48,22 +64,6 @@ const parametrageNavigationConfig: NavigationTree[] = [
                 subMenu: [],
             },
             {
-                key: 'gestion.parametres.location',
-                path: `${APPS_PREFIX_PATH}/parametres/location`,
-                title: 'Rental settings',
-                translateKey: 'nav.gestion.parametresLocation',
-                icon: 'gestionParametresLocation',
-                type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN],
-                meta: {
-                    description: {
-                        translateKey: 'nav.gestion.parametresLocationDesc',
-                        label: 'Defaults for new reservations',
-                    },
-                },
-                subMenu: [],
-            },
-            {
                 key: 'gestion.parametres.factures',
                 path: `${APPS_PREFIX_PATH}/parametres/factures`,
                 title: 'Invoice templates',
@@ -75,6 +75,22 @@ const parametrageNavigationConfig: NavigationTree[] = [
                     description: {
                         translateKey: 'nav.gestion.parametresFacturesDesc',
                         label: 'Assign a contract layout to each agency',
+                    },
+                },
+                subMenu: [],
+            },
+            {
+                key: 'gestion.parametres.location',
+                path: `${APPS_PREFIX_PATH}/parametres/location`,
+                title: 'Rental settings',
+                translateKey: 'nav.gestion.parametresLocation',
+                icon: 'gestionParametresLocation',
+                type: NAV_ITEM_TYPE_ITEM,
+                authority: [ADMIN],
+                meta: {
+                    description: {
+                        translateKey: 'nav.gestion.parametresLocationDesc',
+                        label: 'Defaults for new reservations',
                     },
                 },
                 subMenu: [],

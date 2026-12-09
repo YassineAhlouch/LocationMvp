@@ -23,8 +23,7 @@ import { rangeToQuery } from './shared'
 import ReservationHistoryDrawer from './ReservationHistoryDrawer'
 import type { ReportMetric } from './shared'
 import type { CarReport } from '@/@types/location'
-import { currentMonthRange } from '@/components/shared/PeriodPicker'
-import type { DateRange } from '@/components/shared/PeriodPicker'
+import { useDefaultPeriodRange } from '../useDefaultPeriodRange'
 
 const { Tr, Th, Td, THead, TBody } = Table
 
@@ -40,7 +39,7 @@ const compactMAD = (value: number) => {
 
 const PerformanceCars = () => {
     const { t } = useTranslation()
-    const [range, setRange] = useState<DateRange>(currentMonthRange)
+    const [range, setRange] = useDefaultPeriodRange()
     const [cars, setCars] = useState<CarReport[]>([])
     const [loading, setLoading] = useState(true)
     const [historyCar, setHistoryCar] = useState<CarReport | null>(null)

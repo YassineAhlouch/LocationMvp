@@ -51,6 +51,8 @@
             "utilisateursAjouterDesc": "Add a staff member",
             "parametres": "Settings",
             "parametresDesc": "Application settings",
+            "parametresSysteme": "System settings",
+            "parametresSystemeDesc": "Workspace-wide preferences",
             "parametresFactures": "Invoice templates",
             "parametresFacturesDesc": "Assign a contract layout to each agency",
             "rapports": "Reports",
@@ -1578,6 +1580,23 @@
         "tabs": {
             "profile": "Profile",
             "security": "Security"
+        },
+        "sidebar": {
+            "label": "Settings sections",
+            "system": "System",
+            "reservations": "Reservations"
+        },
+        "system": {
+            "title": "System settings",
+            "description": "Preferences that apply across the whole workspace.",
+            "defaultPeriod": "Default filter period",
+            "defaultPeriodHint": "The date filter starts on this period across the dashboard, reports and reservations. Staff can still change it from the filter.",
+            "save": "Save settings",
+            "saved": "System settings saved",
+            "saveFailed": "Could not save system settings",
+            "loadFailed": "Could not load system settings",
+            "accessRestricted": "Access restricted",
+            "accessRestrictedDescription": "Only administrators can change system settings."
         },
         "invoiceTemplates": {
             "title": "Invoice templates",

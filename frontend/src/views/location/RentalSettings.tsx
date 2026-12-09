@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { mutate } from 'swr'
 import useTranslation from '@/utils/hooks/useTranslation'
-import Container from '@/components/shared/Container'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Radio from '@/components/ui/Radio'
@@ -18,6 +17,7 @@ import {
 } from '@/services/LocationService'
 import { currencyCode } from './shared'
 import { isVerbGranted } from './PermissionChecklist'
+import SettingsLayout from './SettingsLayout'
 import type { Agency } from '@/@types/location'
 
 type RentalSettingsForm = {
@@ -238,7 +238,7 @@ const RentalSettings = () => {
     }
 
     return (
-        <Container className="">
+        <SettingsLayout>
             <div className="space-y-4">
                 <div>
                     <h4>{t('settings.rental.title', 'Rental settings')}</h4>
@@ -484,7 +484,7 @@ const RentalSettings = () => {
                     </form>
                 )}
             </div>
-        </Container>
+        </SettingsLayout>
     )
 }
 

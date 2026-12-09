@@ -31,4 +31,7 @@ Route::middleware('permission:settings.manage')->group(function () {
 
     Route::patch('settings/rental', [SettingsController::class, 'updateRentalSettings'])
         ->name('settings.rental.update');
+
+    Route::patch('settings/system', [SettingsController::class, 'updateSystemSettings'])
+        ->name('settings.system.update');
 });

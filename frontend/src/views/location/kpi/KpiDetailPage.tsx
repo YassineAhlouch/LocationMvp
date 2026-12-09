@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router'
 import Container from '@/components/shared/Container'
 import GrowShrinkTag from '@/components/shared/GrowShrinkTag'
 import PeriodPicker, {
-    currentMonthRange,
     previousPeriod,
 } from '@/components/shared/PeriodPicker'
 import Skeleton from '@/components/ui/Skeleton'
@@ -21,7 +20,7 @@ import { LiArrowLeft } from '@/icons'
 import { rangeToQuery } from '../reports/shared'
 import { money } from '../shared'
 import { findKpi } from './registry'
-import type { DateRange } from '@/components/shared/PeriodPicker'
+import { useDefaultPeriodRange } from '../useDefaultPeriodRange'
 import type { KpiDetail } from '@/@types/location'
 
 /**
@@ -35,7 +34,7 @@ const KpiDetailPage = () => {
 
     const entry = useMemo(() => findKpi(metric), [metric])
 
-    const [range, setRange] = useState<DateRange>(currentMonthRange)
+    const [range, setRange] = useDefaultPeriodRange()
     const [detail, setDetail] = useState<KpiDetail | null>(null)
     const [previous, setPrevious] = useState<KpiDetail | null>(null)
     const [loading, setLoading] = useState(true)

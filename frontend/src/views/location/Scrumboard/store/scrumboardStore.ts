@@ -18,6 +18,8 @@ export type ScrumboardState = {
     query: string
     displayedColumns: string[]
     dateRange: DateRange
+    /** Whether the picker value was set (by the user or the agency default). */
+    dateRangeTouched: boolean
 }
 
 type ScrumboardAction = {
@@ -45,6 +47,7 @@ const initialState: ScrumboardState = {
     query: '',
     displayedColumns: [],
     dateRange: currentMonthRange(),
+    dateRangeTouched: false,
 }
 
 export const useScrumboardStore = create<ScrumboardState & ScrumboardAction>(
@@ -61,6 +64,7 @@ export const useScrumboardStore = create<ScrumboardState & ScrumboardAction>(
         setQuery: (payload) => set(() => ({ query: payload })),
         setDisplayedColumns: (payload) =>
             set(() => ({ displayedColumns: payload })),
-        setDateRange: (payload) => set(() => ({ dateRange: payload })),
+        setDateRange: (payload) =>
+            set(() => ({ dateRange: payload, dateRangeTouched: true })),
     }),
 )

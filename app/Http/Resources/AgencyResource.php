@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\PeriodPreset;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -50,6 +51,9 @@ class AgencyResource extends JsonResource
             // Opt-in: the agency lets clients sign the contract online through
             // a one-time link instead of printing and signing by hand.
             'digital_signature_enabled' => (bool) $this->digital_signature_enabled,
+            // Period pre-selected on every date-range filter. Staff can still
+            // change it from the filter; this is only the starting window.
+            'default_period' => ($this->default_period ?? PeriodPreset::Month)->value,
             'invoice_template' => $this->invoiceTemplate
                 ? new InvoiceTemplateResource($this->invoiceTemplate)
                 : null,

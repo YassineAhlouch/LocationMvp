@@ -3,6 +3,7 @@ import PeriodPicker from '@/components/shared/PeriodPicker'
 import ProjectTab from '@/components/view/ProjectTab'
 import useTasksData from '../hooks/useTasksData'
 import { useTasksStore } from '../store/tasksStore'
+import { useApplyDefaultPeriod } from '../../useDefaultPeriodRange'
 import useTranslation from '@/utils/hooks/useTranslation'
 
 const TasksHeader = () => {
@@ -10,7 +11,10 @@ const TasksHeader = () => {
     const { t } = useTranslation()
 
     const dateRange = useTasksStore((state) => state.dateRange)
+    const dateRangeTouched = useTasksStore((state) => state.dateRangeTouched)
     const setDateRange = useTasksStore((state) => state.setDateRange)
+
+    useApplyDefaultPeriod(dateRange, dateRangeTouched, setDateRange)
 
     return (
         <div className="pt-4 px-4 border-b border-gray-200 dark:border-gray-800">

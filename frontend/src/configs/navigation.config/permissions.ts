@@ -46,6 +46,7 @@ const navigationPermissions: Record<string, string | string[]> = {
     // Settings.
     parametrage: 'settings.manage',
     'gestion.parametres.devise': 'settings.manage',
+    'gestion.parametres.systeme': 'settings.manage',
     'gestion.parametres.location': 'settings.manage',
     'gestion.parametres.factures': 'settings.manage',
 }

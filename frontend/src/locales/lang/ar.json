@@ -51,6 +51,8 @@
             "utilisateursAjouterDesc": "إضافة عضو إلى الفريق",
             "parametres": "الإعدادات",
             "parametresDesc": "إعدادات التطبيق",
+            "parametresSysteme": "إعدادات النظام",
+            "parametresSystemeDesc": "تفضيلات على مستوى مساحة العمل",
             "parametresFactures": "قوالب الفواتير",
             "parametresFacturesDesc": "تعيين نموذج عقد لكل وكالة",
             "rapports": "التقارير",
@@ -1551,6 +1553,23 @@
         "tabs": {
             "profile": "الملف الشخصي",
             "security": "الأمان"
+        },
+        "sidebar": {
+            "label": "أقسام الإعدادات",
+            "system": "النظام",
+            "reservations": "الحجوزات"
+        },
+        "system": {
+            "title": "إعدادات النظام",
+            "description": "تفضيلات تنطبق على مساحة العمل بأكملها.",
+            "defaultPeriod": "فترة التصفية الافتراضية",
+            "defaultPeriodHint": "يبدأ مرشح التاريخ على هذه الفترة في لوحة التحكم والتقارير والحجوزات. يمكن للموظفين تغييرها من المرشح.",
+            "save": "حفظ الإعدادات",
+            "saved": "تم حفظ إعدادات النظام",
+            "saveFailed": "تعذّر حفظ إعدادات النظام",
+            "loadFailed": "تعذّر تحميل إعدادات النظام",
+            "accessRestricted": "الوصول مقيّد",
+            "accessRestrictedDescription": "يمكن للمسؤولين فقط تغيير إعدادات النظام."
         },
         "invoiceTemplates": {
             "title": "قوالب الفواتير",

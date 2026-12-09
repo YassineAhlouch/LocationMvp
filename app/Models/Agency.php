@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PeriodPreset;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'show_price_per_additional_km',
     'color_reservation_rows',
     'digital_signature_enabled',
+    'default_period',
     'invoice_template_id',
     'currency_id',
     'is_active',
@@ -57,6 +59,7 @@ class Agency extends Model
             'show_price_per_additional_km' => 'boolean',
             'color_reservation_rows' => 'boolean',
             'digital_signature_enabled' => 'boolean',
+            'default_period' => PeriodPreset::class,
             'is_active' => 'boolean',
         ];
     }
