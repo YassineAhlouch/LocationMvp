@@ -634,6 +634,7 @@
     },
     "cars": {
         "title": "Véhicules",
+        "all": "Tous",
         "addCar": "Ajouter un véhicule",
         "search": "Rechercher",
         "filter": "Filtrer",

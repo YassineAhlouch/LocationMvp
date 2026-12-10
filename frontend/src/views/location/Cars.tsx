@@ -11,7 +11,7 @@ import Skeleton from '@/components/ui/Skeleton'
 import Select from '@/components/ui/Select'
 import Pagination from '@/components/ui/Pagination'
 import Segment from '@/components/ui/Segment'
-import Popover from '@/components/ui/Popover'
+import Tabs from '@/components/ui/Tabs'
 import ActionBar from '@/components/ui/ActionBar'
 import Progress from '@/components/ui/Progress'
 import { Notification } from '@/components/ui/Notification'
@@ -19,7 +19,6 @@ import { toast } from '@/components/ui/toast'
 import ConfirmDialog from '@/components/shared/ConfirmDialog'
 import DebouceInput from '@/components/shared/DebouceInput'
 import DataTable from '@/components/shared/DataTable'
-import classNames from '@/utils/classNames'
 import useResponsive from '@/utils/hooks/useResponsive'
 import type { ColumnDef, Row } from '@/components/shared/DataTable'
 import { CSVLink } from 'react-csv'
@@ -31,10 +30,7 @@ import {
     LiEdit2,
     LiElement3,
     LiEye,
-    LiKey,
-    LiSetting4,
     LiTextAlignLeft,
-    LiTickCircle,
     LiTrash,
 } from '@/icons'
 import { APPS_PREFIX_PATH } from '@/constants/route.constant'
@@ -45,12 +41,11 @@ import {
 } from '@/services/LocationService'
 import type { Car, CarStatus, DashboardSummary } from '@/@types/location'
 import CarForm from './forms/CarForm'
-import StatCards from './StatCards'
 import useTranslation from '@/utils/hooks/useTranslation'
 import usePermissions from '@/utils/hooks/usePermissions'
-import { money, carStatusOptions, carStatusTone, tagToneClass } from './shared'
+import { money, carStatusTone, tagToneClass } from './shared'
 
-type CarStatusOption = { value: string; label: string }
+const { TabNav, TabList } = Tabs
 
 const PAGE_SIZE_VALUES = [10, 25, 50, 100]
 
@@ -60,6 +55,18 @@ const fuelLevelColor = (level: number) => {
     if (level <= 50) return 'bg-warning'
     return 'bg-success'
 }
+
+/** Tab count badge colours, mirroring the car status tones. */
+const tabCountClass: Record<CarStatus, string> = {
+    available: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    reserved: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+    rented: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+    maintenance: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+    inactive: 'bg-gray-200 text-gray-700 dark:bg-gray-600/40 dark:text-gray-300',
+}
+
+const tabCountTotalClass =
+    'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
 
 const VehicleColumn = ({ car }: { car: Car }) => {
     const cover =
@@ -275,79 +282,12 @@ const CarFormDialog = ({ open, car, onClose, onSaved }: CarFormDialogProps) => {
     )
 }
 
-const StatusFilter = ({
-    value,
-    onChange,
-}: {
-    value: string
-    onChange: (value: string) => void
-}) => {
-    const { t } = useTranslation()
-    const [filterOpen, setFilterOpen] = useState(false)
-    const { larger } = useResponsive()
-    const statusFilterOptions: CarStatusOption[] = carStatusOptions(t)
-
-    const handleSelect = (status: string) => {
-        onChange(value === status ? '' : status)
-        setFilterOpen(false)
-    }
-
-    const handleReset = () => {
-        onChange('')
-        setFilterOpen(false)
-    }
-
-    return (
-        <Popover
-            renderTrigger={
-                <Button icon={<LiSetting4 />}>
-                    {larger.sm && t('cars.filter', 'Filter')}
-                </Button>
-            }
-            open={filterOpen}
-            placement="bottom-start"
-            onOpenChange={setFilterOpen}
-            style={{ width: 260 }}
-        >
-            <div className="p-4">
-                <h6 className="mb-3">{t('cars.columns.status', 'Status')}</h6>
-                <div className="flex flex-wrap gap-2">
-                    {statusFilterOptions.map((status) => (
-                        <button
-                            key={status.value}
-                            type="button"
-                            onClick={() => handleSelect(status.value)}
-                        >
-                            <Tag
-                                className={classNames(
-                                    'bg-transparent capitalize',
-                                    value === status.value
-                                        ? 'border-primary text-primary'
-                                        : 'opacity-50 hover:opacity-100',
-                                )}
-                            >
-                                {status.label}
-                            </Tag>
-                        </button>
-                    ))}
-                </div>
-                <div className="flex justify-end gap-2 mt-4">
-                    <Button size="sm" type="button" onClick={handleReset}>
-                        {t('cars.reset', 'Reset')}
-                    </Button>
-                </div>
-            </div>
-        </Popover>
-    )
-}
-
 const Cars = () => {
     const { t } = useTranslation()
     const { can } = usePermissions()
     const [cars, setCars] = useState<Car[]>([])
     const [loading, setLoading] = useState(true)
     const [summary, setSummary] = useState<DashboardSummary | null>(null)
-    const [summaryLoading, setSummaryLoading] = useState(false)
     const [total, setTotal] = useState(0)
     const [pageIndex, setPageIndex] = useState(1)
     const [pageSize, setPageSize] = useState(10)
@@ -392,11 +332,9 @@ const Cars = () => {
     }, [fetchCars])
 
     useEffect(() => {
-        setSummaryLoading(true)
         apiGetDashboardSummary()
             .then(setSummary)
             .catch(() => setSummary(null))
-            .finally(() => setSummaryLoading(false))
     }, [])
 
     const handlePageChange = (page: number) => {
@@ -643,35 +581,29 @@ const Cars = () => {
         [t],
     )
 
-    const statCards = useMemo(
-        () => [
-            {
-                id: 'total',
-                label: t('cars.stats.total', 'Total'),
-                value: summary?.fleet.total_cars ?? 0,
-                icon: <LiCar />,
-            },
-            {
-                id: 'available',
-                label: t('cars.status.available', 'Available'),
-                value: summary?.fleet.by_status.available ?? 0,
-                icon: <LiTickCircle />,
-            },
-            {
-                id: 'rented',
-                label: t('cars.status.rented', 'Rented'),
-                value: summary?.fleet.by_status.rented ?? 0,
-                icon: <LiKey />,
-            },
-            {
-                id: 'maintenance',
-                label: t('cars.status.maintenance', 'Maintenance'),
-                value: summary?.fleet.by_status.maintenance ?? 0,
-                icon: <LiSetting4 />,
-            },
-        ],
-        [summary, t],
-    )
+    /**
+     * Count shown next to a status tab. The fleet summary and the table both
+     * describe every car in the agency, so the numbers match the list.
+     */
+    const tabLabel = (label: string, status?: CarStatus) => {
+        const count = summary
+            ? status
+                ? summary.fleet.by_status[status]
+                : summary.fleet.total_cars
+            : '…'
+        const countClass = status ? tabCountClass[status] : tabCountTotalClass
+
+        return (
+            <span className="flex items-center gap-1.5">
+                {label}
+                <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${countClass}`}
+                >
+                    {count}
+                </span>
+            </span>
+        )
+    }
 
     const pageSizeOptions = useMemo(
         () =>
@@ -702,7 +634,50 @@ const Cars = () => {
                         )}
                     </div>
 
-                    <StatCards items={statCards} loading={summaryLoading} />
+                    <Tabs
+                        value={statusFilter}
+                        onChange={(val) => {
+                            setStatusFilter(val)
+                            setSelectedRows([])
+                            setPageIndex(1)
+                        }}
+                    >
+                        <TabList>
+                            <TabNav value="">
+                                {tabLabel(t('cars.all', 'All'))}
+                            </TabNav>
+                            <TabNav value="available">
+                                {tabLabel(
+                                    t('cars.status.available', 'Available'),
+                                    'available',
+                                )}
+                            </TabNav>
+                            <TabNav value="reserved">
+                                {tabLabel(
+                                    t('cars.status.reserved', 'Reserved'),
+                                    'reserved',
+                                )}
+                            </TabNav>
+                            <TabNav value="rented">
+                                {tabLabel(
+                                    t('cars.status.rented', 'Rented'),
+                                    'rented',
+                                )}
+                            </TabNav>
+                            <TabNav value="maintenance">
+                                {tabLabel(
+                                    t('cars.status.maintenance', 'Maintenance'),
+                                    'maintenance',
+                                )}
+                            </TabNav>
+                            <TabNav value="inactive">
+                                {tabLabel(
+                                    t('cars.status.inactive', 'Inactive'),
+                                    'inactive',
+                                )}
+                            </TabNav>
+                        </TabList>
+                    </Tabs>
 
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex-1 sm:flex-none">
@@ -730,16 +705,6 @@ const Cars = () => {
                                     <LiTextAlignLeft />
                                 </Segment.Item>
                             </Segment>
-                            <div>
-                                <StatusFilter
-                                    value={statusFilter}
-                                    onChange={(value) => {
-                                        setStatusFilter(value)
-                                        setSelectedRows([])
-                                        setPageIndex(1)
-                                    }}
-                                />
-                            </div>
                             <div>
                                 <CSVLink
                                     className="w-full"

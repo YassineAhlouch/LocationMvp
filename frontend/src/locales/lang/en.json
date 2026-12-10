@@ -634,6 +634,7 @@
     },
     "cars": {
         "title": "Cars",
+        "all": "All",
         "addCar": "Add Car",
         "search": "Search",
         "filter": "Filter",
