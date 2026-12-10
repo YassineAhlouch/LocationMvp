@@ -47,54 +47,6 @@ const parametrageNavigationConfig: NavigationTree[] = [
                 },
                 subMenu: [],
             },
-            {
-                key: 'gestion.parametres.devise',
-                path: `${APPS_PREFIX_PATH}/parametres/devise`,
-                title: 'Currency',
-                translateKey: 'nav.gestion.parametresDevise',
-                icon: 'gestionParametresDevise',
-                type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN],
-                meta: {
-                    description: {
-                        translateKey: 'nav.gestion.parametresDeviseDesc',
-                        label: 'Choose the currency amounts are shown in',
-                    },
-                },
-                subMenu: [],
-            },
-            {
-                key: 'gestion.parametres.factures',
-                path: `${APPS_PREFIX_PATH}/parametres/factures`,
-                title: 'Invoice templates',
-                translateKey: 'nav.gestion.parametresFactures',
-                icon: 'gestionParametresFactures',
-                type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN],
-                meta: {
-                    description: {
-                        translateKey: 'nav.gestion.parametresFacturesDesc',
-                        label: 'Assign a contract layout to each agency',
-                    },
-                },
-                subMenu: [],
-            },
-            {
-                key: 'gestion.parametres.location',
-                path: `${APPS_PREFIX_PATH}/parametres/location`,
-                title: 'Rental settings',
-                translateKey: 'nav.gestion.parametresLocation',
-                icon: 'gestionParametresLocation',
-                type: NAV_ITEM_TYPE_ITEM,
-                authority: [ADMIN],
-                meta: {
-                    description: {
-                        translateKey: 'nav.gestion.parametresLocationDesc',
-                        label: 'Defaults for new reservations',
-                    },
-                },
-                subMenu: [],
-            },
         ],
     },
 ]
