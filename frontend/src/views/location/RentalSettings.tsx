@@ -577,8 +577,6 @@ const RentalSettings = () => {
                                         form.showTaxRate,
                                         (visible) => update('showTaxRate', visible),
                                     )}
-
-                                    )}
                                 </div>
                                 <div className="block text-sm">
                                     <label htmlFor="rental-franchise" className="mb-1 block font-medium">
