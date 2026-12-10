@@ -64,14 +64,12 @@ import {
     tagToneClass,
 } from './shared'
 import type { Translator } from './shared'
-import StatCards from './StatCards'
 import {
     LiSearch,
     LiArrowUp,
     LiArrowDown,
     LiDownload,
     LiAdd,
-    LiBox,
     LiBoxTick,
     LiBoxTime,
     LiCar,
@@ -148,6 +146,20 @@ const paymentTextColor: Record<PaymentStatus, string> = {
     partial: 'text-warning',
     unpaid: 'text-error',
 }
+
+/** Tab count badge colours, mirroring the reservation row tints. */
+const tabCountClass: Record<ReservationStatus, string> = {
+    pending: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+    confirmed: 'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+    reserved: 'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300',
+    active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+    completed: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
+    cancelled: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
+    no_show: 'bg-gray-200 text-gray-700 dark:bg-gray-600/40 dark:text-gray-300',
+}
+
+const tabCountTotalClass =
+    'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
 
 type ReservationFormDialogProps = {
     open: boolean
@@ -1114,7 +1126,6 @@ const Reservations = () => {
     const [viewMode, setViewMode] = useState<'card' | 'table'>('table')
 
     const [summary, setSummary] = useState<DashboardSummary | null>(null)
-    const [summaryLoading, setSummaryLoading] = useState(false)
 
     const [dialogOpen, setDialogOpen] = useState(false)
     const [editing, setEditing] = useState<Reservation | null>(null)
@@ -1177,14 +1188,12 @@ const Reservations = () => {
     }, [fetchReservations])
 
     useEffect(() => {
-        setSummaryLoading(true)
         apiGetDashboardSummary({
             from: dayjs(range.from).format('YYYY-MM-DD'),
             to: dayjs(range.to).format('YYYY-MM-DD'),
         })
             .then(setSummary)
             .catch(() => setSummary(null))
-            .finally(() => setSummaryLoading(false))
     }, [range])
 
     const handleConfirm = useCallback(
@@ -1484,35 +1493,29 @@ const Reservations = () => {
         [can, handleConfirm, navigate, t],
     )
 
-    const statCards = useMemo(
-        () => [
-            {
-                id: 'total',
-                label: t('reservations.total', 'Total'),
-                value: summary?.reservations.total ?? 0,
-                icon: <LiBox />,
-            },
-            {
-                id: 'pending',
-                label: t('reservations.status.pending', 'Pending'),
-                value: summary?.reservations.by_status.pending ?? 0,
-                icon: <LiBoxTime />,
-            },
-            {
-                id: 'active',
-                label: t('reservations.status.active', 'Active'),
-                value: summary?.reservations.by_status.active ?? 0,
-                icon: <LiCar />,
-            },
-            {
-                id: 'completed',
-                label: t('reservations.status.completed', 'Completed'),
-                value: summary?.reservations.by_status.completed ?? 0,
-                icon: <LiBoxTick />,
-            },
-        ],
-        [summary, t],
-    )
+    /**
+     * Count shown next to a status tab. The summary is scoped to the selected
+     * period, so the tabs and the table describe the same set of reservations.
+     */
+    const tabLabel = (label: string, status?: ReservationStatus) => {
+        const count = summary
+            ? status
+                ? summary.reservations.by_status[status]
+                : summary.reservations.total
+            : '…'
+        const countClass = status ? tabCountClass[status] : tabCountTotalClass
+
+        return (
+            <span className="flex items-center gap-1.5">
+                {label}
+                <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${countClass}`}
+                >
+                    {count}
+                </span>
+            </span>
+        )
+    }
 
     const csvData = useMemo(
         () =>
@@ -1587,8 +1590,6 @@ const Reservations = () => {
                     </div>
                 </div>
 
-                <StatCards items={statCards} loading={summaryLoading} />
-
                 <Tabs
                     value={statusFilter}
                     onChange={(val) => {
@@ -1598,14 +1599,51 @@ const Reservations = () => {
                     }}
                 >
                     <TabList>
-                        <TabNav value="">{t('reservations.all', 'All')}</TabNav>
-                        <TabNav value="pending">{t('reservations.status.pending', 'Pending')}</TabNav>
-                        <TabNav value="confirmed">{t('reservations.status.confirmed', 'Confirmed')}</TabNav>
-                        <TabNav value="reserved">{t('reservations.status.reserved', 'Reserved')}</TabNav>
-                        <TabNav value="active">{t('reservations.status.active', 'Active')}</TabNav>
-                        <TabNav value="completed">{t('reservations.status.completed', 'Completed')}</TabNav>
-                        <TabNav value="cancelled">{t('reservations.status.cancelled', 'Cancelled')}</TabNav>
-                        <TabNav value="no_show">{t('reservations.status.no_show', 'No Show')}</TabNav>
+                        <TabNav value="">
+                            {tabLabel(t('reservations.all', 'All'))}
+                        </TabNav>
+                        <TabNav value="pending">
+                            {tabLabel(
+                                t('reservations.status.pending', 'Pending'),
+                                'pending',
+                            )}
+                        </TabNav>
+                        <TabNav value="confirmed">
+                            {tabLabel(
+                                t('reservations.status.confirmed', 'Confirmed'),
+                                'confirmed',
+                            )}
+                        </TabNav>
+                        <TabNav value="reserved">
+                            {tabLabel(
+                                t('reservations.status.reserved', 'Reserved'),
+                                'reserved',
+                            )}
+                        </TabNav>
+                        <TabNav value="active">
+                            {tabLabel(
+                                t('reservations.status.active', 'Active'),
+                                'active',
+                            )}
+                        </TabNav>
+                        <TabNav value="completed">
+                            {tabLabel(
+                                t('reservations.status.completed', 'Completed'),
+                                'completed',
+                            )}
+                        </TabNav>
+                        <TabNav value="cancelled">
+                            {tabLabel(
+                                t('reservations.status.cancelled', 'Cancelled'),
+                                'cancelled',
+                            )}
+                        </TabNav>
+                        <TabNav value="no_show">
+                            {tabLabel(
+                                t('reservations.status.no_show', 'No Show'),
+                                'no_show',
+                            )}
+                        </TabNav>
                     </TabList>
                 </Tabs>
 
