@@ -188,16 +188,21 @@ const ContractAtlas = ({ contract }: { contract: ReservationContract }) => {
                         ar="رقم جواز السفر"
                     />
                     <MainRow
+                        label="Né(e) le / à"
+                        value={[date(primary_client?.birth_date), txt(primary_client?.birth_place)].filter(Boolean).join(' à ')}
+                        ar="تاريخ ومكان الازدياد"
+                    />
+                    <MainRow
                         label="N° Permis"
                         value={txt(primary_client?.driving_license_number)}
                         ar="رقم رخصة السياقة"
                     />
                     <MainRow
                         label="Validité Permis"
-                        value={EMPTY}
+                        value={date(primary_client?.driving_license_expiry)}
                         ar="صلاحية الرخصة"
                     />
-                    <MainRow label="Délivré à" value="" ar="مكان التسليم" />
+                    <MainRow label="Délivré à" value={txt(reservation.pickup_location)} ar="مكان التسليم" />
 
                     <SectionBar>السائق الآخر - Autre Conducteur</SectionBar>
                     <MainRow
@@ -222,7 +227,7 @@ const ContractAtlas = ({ contract }: { contract: ReservationContract }) => {
                     />
                     <MainRow
                         label="Validité Permis"
-                        value={EMPTY}
+                        value={date(secondary_client?.driving_license_expiry)}
                         ar="صلاحية الرخصة"
                     />
 

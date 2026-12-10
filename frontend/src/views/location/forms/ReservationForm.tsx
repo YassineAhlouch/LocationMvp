@@ -1234,7 +1234,8 @@ const ReservationForm = ({
             })
             .catch(() => {
                 if (active) {
-                    setAgencyDefaults(null)
+                    // Still apply Moroccan defaults when agency settings can't load.
+                    setAgencyDefaults({} as Agency)
                 }
             })
         return () => {
@@ -1244,33 +1245,39 @@ const ReservationForm = ({
 
     // Apply the agency defaults once they arrive. Only the five rental fields
     // are touched, so a client/car already picked by the user is preserved.
+    // Falls back to Moroccan market defaults when the agency has no value saved,
+    // so the booking is prefilled even before the settings are configured.
     useEffect(() => {
         if (!isOpen || isEditing || !agencyDefaults) {
             return
         }
+        const MOROCCAN_DEFAULTS = {
+            taxRate: 20,
+            deposit: 5000,
+            franchise: 5000,
+            maxMileage: 1000,
+            pricePerAdditionalKm: 2,
+        }
         const apply = (
             field: keyof ReservationFormValues,
-            value: number | null,
+            value: number | null | undefined,
+            fallback: number,
         ) => {
-            if (value != null) {
-                setValue(field, String(value))
-            }
+            setValue(field, String(value ?? fallback))
         }
-        apply('deposit_amount', agencyDefaults.default_deposit_amount)
-        apply('franchise_amount', agencyDefaults.default_franchise_amount)
-        apply('max_mileage', agencyDefaults.default_max_mileage)
+        apply('deposit_amount', agencyDefaults.default_deposit_amount, MOROCCAN_DEFAULTS.deposit)
+        apply('franchise_amount', agencyDefaults.default_franchise_amount, MOROCCAN_DEFAULTS.franchise)
+        apply('max_mileage', agencyDefaults.default_max_mileage, MOROCCAN_DEFAULTS.maxMileage)
         apply(
             'price_per_additional_km',
             agencyDefaults.default_price_per_additional_km,
+            MOROCCAN_DEFAULTS.pricePerAdditionalKm,
         )
-        if (agencyDefaults.default_tax_rate != null) {
-            setValue(
-                'tax_rate',
-                String(
-                    Math.round(agencyDefaults.default_tax_rate * 10000) / 100,
-                ),
-            )
-        }
+        const taxRate =
+            agencyDefaults.default_tax_rate != null
+                ? Math.round(agencyDefaults.default_tax_rate * 10000) / 100
+                : MOROCCAN_DEFAULTS.taxRate
+        setValue('tax_rate', String(taxRate))
     }, [agencyDefaults, isOpen, isEditing, setValue])
 
     useEffect(() => {
@@ -1912,21 +1919,27 @@ const ReservationForm = ({
                                                 ) ?? 0,
                                             ),
                                         )
-                                        // An explicit agency default wins;
-                                        // the car's own excess is only the
-                                        // fallback when none is configured.
+                                        // An explicit agency default wins.
+                                        // Only fall back to the car's own
+                                        // franchise when no agency default is
+                                        // configured and the car defines one.
                                         if (
                                             agencyDefaults?.default_franchise_amount ==
                                             null
                                         ) {
-                                            setValue(
-                                                'franchise_amount',
-                                                String(
-                                                    carFranchises.current.get(
-                                                        option.value,
-                                                    ) ?? 0,
-                                                ),
-                                            )
+                                            const carFranchise =
+                                                carFranchises.current.get(
+                                                    option.value,
+                                                )
+                                            if (
+                                                carFranchise != null &&
+                                                carFranchise > 0
+                                            ) {
+                                                setValue(
+                                                    'franchise_amount',
+                                                    String(carFranchise),
+                                                )
+                                            }
                                         }
                                     }
                                 }}

@@ -8,7 +8,6 @@ use App\Http\Requests\Settings\UpdateAgencyArtworkSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencyCurrencyRequest;
 use App\Http\Requests\Settings\UpdateAgencyRentalSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencySystemSettingsRequest;
-use App\Http\Requests\Settings\UpdateAgencyTemplateRequest;
 use App\Http\Resources\AgencyResource;
 use App\Http\Resources\CurrencyResource;
 use App\Http\Resources\InvoiceTemplateResource;
@@ -41,17 +40,19 @@ class SettingsController extends Controller
     }
 
     /**
-     * Every agency with its assigned layout. Agencies are the tenant root and
-     * carry no agency scope, so this legitimately spans all of them.
+     * The authenticated user's own agency with its assigned layout. Scoped to
+     * the current user's agency so one tenant never sees another tenant's
+     * configuration.
      */
-    public function agencies(): JsonResponse
+    public function agencies(Request $request): JsonResponse
     {
-        $agencies = Agency::query()
-            ->with(['invoiceTemplate', 'currency'])
-            ->orderBy('name')
-            ->get();
+        $agency = $request->user()->agency;
 
-        return response()->json(AgencyResource::collection($agencies)->resolve());
+        abort_if($agency === null, 404, 'No agency is associated with this account.');
+
+        $agency->load(['invoiceTemplate', 'currency']);
+
+        return response()->json([(new AgencyResource($agency))->resolve()]);
     }
 
     /**
@@ -352,30 +353,5 @@ class SettingsController extends Controller
         return response()->json(
             (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
         );
-    }
-
-    /**
-     * Assign one invoice layout to an agency. Administrative decision: an
-     * agency user can never switch layouts themselves.
-     */
-    public function updateAgencyTemplate(UpdateAgencyTemplateRequest $request, Agency $agency): JsonResponse
-    {
-        $old = ['invoice_template_id' => $agency->invoice_template_id];
-
-        $agency->update([
-            'invoice_template_id' => $request->integer('invoice_template_id'),
-        ]);
-
-        $this->logActivity(
-            'settings',
-            'updated',
-            $agency,
-            $request->user(),
-            'Invoice template changed',
-            $old,
-            ['invoice_template_id' => $agency->invoice_template_id],
-        );
-
-        return response()->json((new AgencyResource($agency->load(['invoiceTemplate', 'currency'])))->resolve());
     }
 }

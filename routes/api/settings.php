@@ -20,9 +20,6 @@ Route::middleware('permission:settings.manage')->group(function () {
     Route::get('agencies', [SettingsController::class, 'agencies'])
         ->name('agencies.index');
 
-    Route::patch('agencies/{agency}', [SettingsController::class, 'updateAgencyTemplate'])
-        ->name('agencies.update-template');
-
     Route::get('currencies', [SettingsController::class, 'currencies'])
         ->name('settings.currencies');
 

@@ -1,23 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import useTranslation from '@/utils/hooks/useTranslation'
-import Select from '@/components/ui/Select'
 import Spinner from '@/components/ui/Spinner'
 import { Notification } from '@/components/ui/Notification'
 import { toast } from '@/components/ui/toast'
 import { useSessionUser } from '@/store/authStore'
-import {
-    apiGetAgencies,
-    apiGetInvoiceTemplates,
-    apiUpdateAgencyTemplate,
-} from '@/services/LocationService'
+import { apiGetAgencies } from '@/services/LocationService'
 import { isVerbGranted } from './PermissionChecklist'
 import SettingsLayout from './SettingsLayout'
-import type { Agency, InvoiceTemplate } from '@/@types/location'
+import type { Agency } from '@/@types/location'
 
 /**
- * Administration screen that assigns one invoice/contract layout to each
- * agency. This is the only place a template is chosen: an agency user never
- * switches it from the invoice page, they always print what they were given.
+ * Read-only view of the invoice/contract layout assigned to this agency.
+ * The template is chosen on the platform (parent) dashboard when managing the
+ * agency; agency users cannot change it.
  */
 const InvoiceTemplateSettings = () => {
     const { user } = useSessionUser()
@@ -28,10 +23,8 @@ const InvoiceTemplateSettings = () => {
         'manage',
     )
 
-    const [templates, setTemplates] = useState<InvoiceTemplate[]>([])
     const [agencies, setAgencies] = useState<Agency[]>([])
     const [loading, setLoading] = useState(true)
-    const [savingId, setSavingId] = useState<number | null>(null)
 
     useEffect(() => {
         if (!canManage) {
@@ -40,13 +33,11 @@ const InvoiceTemplateSettings = () => {
         }
         let active = true
         setLoading(true)
-        Promise.all([apiGetInvoiceTemplates(), apiGetAgencies()])
-            .then(([templateList, agencyList]) => {
-                if (!active) {
-                    return
+        apiGetAgencies()
+            .then((agencyList) => {
+                if (active) {
+                    setAgencies(agencyList)
                 }
-                setTemplates(templateList)
-                setAgencies(agencyList)
             })
             .catch(() => {
                 if (active) {
@@ -71,45 +62,6 @@ const InvoiceTemplateSettings = () => {
         }
     }, [canManage, t])
 
-    const templateOptions = useMemo(
-        () => templates.map((template) => ({ value: template.id, label: template.name })),
-        [templates],
-    )
-
-    const handleChange = async (agency: Agency, templateId: number) => {
-        if (agency.invoice_template?.id === templateId) {
-            return
-        }
-        setSavingId(agency.id)
-        try {
-            const updated = await apiUpdateAgencyTemplate(agency.id, templateId)
-            setAgencies((current) =>
-                current.map((item) => (item.id === updated.id ? updated : item)),
-            )
-            toast.push(
-                <Notification
-                    type="success"
-                    title={t(
-                        'settings.invoiceTemplates.updated',
-                        'Invoice template updated',
-                    )}
-                />,
-            )
-        } catch {
-            toast.push(
-                <Notification
-                    type="danger"
-                    title={t(
-                        'settings.invoiceTemplates.updateFailed',
-                        'Could not update invoice template',
-                    )}
-                />,
-            )
-        } finally {
-            setSavingId(null)
-        }
-    }
-
     if (!canManage) {
         return (
             <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 p-4 text-center">
@@ -122,7 +74,7 @@ const InvoiceTemplateSettings = () => {
                 <p className="text-sm text-gray-400 dark:text-gray-500">
                     {t(
                         'settings.invoiceTemplates.accessRestrictedDescription',
-                        'Only administrators can assign invoice templates.',
+                        'Only administrators can view invoice template settings.',
                     )}
                 </p>
             </div>
@@ -139,10 +91,10 @@ const InvoiceTemplateSettings = () => {
                             'Invoice templates',
                         )}
                     </h4>
-                    <p className="max-w-2xl text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                         {t(
                             'settings.invoiceTemplates.description',
-                            'Assign one contract layout to each agency. Agencies cannot switch it themselves.',
+                            'The contract layout assigned to your agency. It is managed by the platform and cannot be changed here.',
                         )}
                     </p>
                 </div>
@@ -159,60 +111,53 @@ const InvoiceTemplateSettings = () => {
                         )}
                     </p>
                 ) : (
-                    <div className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700">
-                        <div className="hidden grid-cols-[minmax(0,1fr)_16rem] gap-4 pb-3 text-xs font-semibold tracking-wide text-gray-400 uppercase sm:grid dark:text-gray-500">
-                            <span>
-                                {t(
-                                    'settings.invoiceTemplates.agency',
-                                    'Agency',
-                                )}
-                            </span>
-                            <span>
-                                {t(
-                                    'settings.invoiceTemplates.template',
-                                    'Invoice template',
-                                )}
-                            </span>
-                        </div>
-
-                        <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                            {agencies.map((agency) => (
-                                <div
-                                    key={agency.id}
-                                    className="grid grid-cols-1 gap-2 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-center sm:gap-4"
-                                >
-                                    <div>
-                                        <div className="text-sm font-medium">
-                                            {agency.name}
-                                        </div>
-                                        {agency.city ? (
-                                            <div className="text-xs text-gray-500 dark:text-gray-400">
-                                                {agency.city}
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                    <Select
-                                        options={templateOptions}
-                                        value={
-                                            templateOptions.find(
-                                                (option) =>
-                                                    option.value ===
-                                                    agency.invoice_template?.id,
-                                            ) ?? null
-                                        }
-                                        placeholder={t(
+                    <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+                        <table className="w-full text-sm">
+                            <thead className="bg-gray-50 dark:bg-gray-800">
+                                <tr>
+                                    <th className="px-4 py-3 text-left font-semibold">
+                                        {t(
+                                            'settings.invoiceTemplates.agency',
+                                            'Agency',
+                                        )}
+                                    </th>
+                                    <th className="px-4 py-3 text-left font-semibold">
+                                        {t(
                                             'settings.invoiceTemplates.template',
                                             'Invoice template',
                                         )}
-                                        isSearchable={false}
-                                        isDisabled={savingId === agency.id}
-                                        onChange={(option) =>
-                                            handleChange(agency, option.value)
-                                        }
-                                    />
-                                </div>
-                            ))}
-                        </div>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {agencies.map((agency) => (
+                                    <tr
+                                        key={agency.id}
+                                        className="border-t border-gray-200 dark:border-gray-700"
+                                    >
+                                        <td className="px-4 py-3">
+                                            <div className="font-medium">
+                                                {agency.name}
+                                            </div>
+                                            {agency.city ? (
+                                                <div className="text-xs text-gray-500 dark:text-gray-400">
+                                                    {agency.city}
+                                                </div>
+                                            ) : null}
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            <span className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                                                {agency.invoice_template?.name ??
+                                                    t(
+                                                        'settings.invoiceTemplates.notAssigned',
+                                                        'Not assigned',
+                                                    )}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 )}
             </div>

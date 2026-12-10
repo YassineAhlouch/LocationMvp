@@ -95,6 +95,8 @@ const buildDriver = (
         passport: string | null
         license: string | null
     },
+    permitIssuedAt: string = EMPTY,
+    permitIssuedOn: string = EMPTY,
 ): DriverFields => {
     const split = splitName(fallback.name)
 
@@ -109,8 +111,8 @@ const buildDriver = (
                 .join(', ') || EMPTY,
         telephone: txt(client?.phone) || txt(fallback.phone),
         permis: txt(client?.driving_license_number) || txt(fallback.license),
-        permisDelivreLe: EMPTY,
-        permisDelivreA: EMPTY,
+        permisDelivreLe: permitIssuedOn,
+        permisDelivreA: permitIssuedAt,
         passeport: txt(client?.passport_number) || txt(fallback.passport),
         passeportDelivreLe: EMPTY,
         passeportDelivreA: EMPTY,
@@ -286,13 +288,15 @@ const ReservationInvoice = () => {
         txt(car?.registration_number) ||
         txt(reservation.car?.registration_number)
 
-    // ── Drivers ─────────────────────────────────────────────────────────
-    const driver1 = buildDriver(primary_client, reservation.primary_driver)
-    const driver2 = buildDriver(secondary_client, reservation.secondary_driver)
-
     // ── Duration ────────────────────────────────────────────────────────
     const pickup = reservation.pickup_datetime
     const dropoff = reservation.expected_return_datetime
+
+    // ── Drivers ─────────────────────────────────────────────────────────
+    const pickupLocation = txt(reservation.pickup_location)
+    const pickupDateTime = formatDateTime(pickup)
+    const driver1 = buildDriver(primary_client, reservation.primary_driver, pickupLocation, pickupDateTime)
+    const driver2 = buildDriver(secondary_client, reservation.secondary_driver, pickupLocation, pickupDateTime)
     const depart = {
         j: datePart(pickup, 'DD'),
         m: datePart(pickup, 'MM'),

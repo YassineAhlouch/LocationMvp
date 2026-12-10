@@ -44,12 +44,24 @@ type RentalSettingsForm = {
     digitalSignatureEnabled: boolean
 }
 
+/**
+ * Pre-filled defaults aligned with common Moroccan car-rental practice.
+ * Used when an agency has no value saved yet, so the form is never blank.
+ */
+const MOROCCAN_DEFAULTS = {
+    taxRate: '20',
+    deposit: '5000',
+    franchise: '5000',
+    maxMileage: '1000',
+    pricePerAdditionalKm: '2',
+} as const
+
 const emptyForm: RentalSettingsForm = {
-    taxRate: '',
-    deposit: '',
-    franchise: '',
-    maxMileage: '',
-    pricePerAdditionalKm: '',
+    taxRate: MOROCCAN_DEFAULTS.taxRate,
+    deposit: MOROCCAN_DEFAULTS.deposit,
+    franchise: MOROCCAN_DEFAULTS.franchise,
+    maxMileage: MOROCCAN_DEFAULTS.maxMileage,
+    pricePerAdditionalKm: MOROCCAN_DEFAULTS.pricePerAdditionalKm,
     showTaxRate: true,
     showDeposit: true,
     showFranchise: true,
@@ -62,23 +74,23 @@ const emptyForm: RentalSettingsForm = {
 const fromAgency = (agency: Agency): RentalSettingsForm => ({
     taxRate:
         agency.default_tax_rate == null
-            ? ''
+            ? MOROCCAN_DEFAULTS.taxRate
             : String(Math.round(agency.default_tax_rate * 10000) / 100),
     deposit:
         agency.default_deposit_amount == null
-            ? ''
+            ? MOROCCAN_DEFAULTS.deposit
             : String(agency.default_deposit_amount),
     franchise:
         agency.default_franchise_amount == null
-            ? ''
+            ? MOROCCAN_DEFAULTS.franchise
             : String(agency.default_franchise_amount),
     maxMileage:
         agency.default_max_mileage == null
-            ? ''
+            ? MOROCCAN_DEFAULTS.maxMileage
             : String(agency.default_max_mileage),
     pricePerAdditionalKm:
         agency.default_price_per_additional_km == null
-            ? ''
+            ? MOROCCAN_DEFAULTS.pricePerAdditionalKm
             : String(agency.default_price_per_additional_km),
     showTaxRate: agency.show_tax_rate,
     showDeposit: agency.show_deposit_amount,
@@ -557,7 +569,7 @@ const RentalSettings = () => {
                                     <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
                                         {t(
                                             'settings.rental.taxRateHint',
-                                            'Leave empty to use the platform default.',
+                                            'Moroccan VAT default: 20%.',
                                         )}
                                     </span>
                                     {visibilityPicker(
@@ -565,24 +577,7 @@ const RentalSettings = () => {
                                         form.showTaxRate,
                                         (visible) => update('showTaxRate', visible),
                                     )}
-                                </div>
-                                <div className="block text-sm">
-                                    <label htmlFor="rental-deposit" className="mb-1 block font-medium">
-                                        {t('settings.rental.deposit', 'Caution ({{currency}})', { currency: currencyCode() })}
-                                    </label>
-                                    <Input
-                                        id="rental-deposit"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        placeholder="0"
-                                        value={form.deposit}
-                                        onChange={(event) => update('deposit', event.target.value)}
-                                    />
-                                    {visibilityPicker(
-                                        'show_deposit_amount',
-                                        form.showDeposit,
-                                        (visible) => update('showDeposit', visible),
+
                                     )}
                                 </div>
                                 <div className="block text-sm">
