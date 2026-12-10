@@ -34,4 +34,10 @@ Route::middleware('permission:settings.manage')->group(function () {
 
     Route::patch('settings/system', [SettingsController::class, 'updateSystemSettings'])
         ->name('settings.system.update');
+
+    Route::post('settings/signature', [SettingsController::class, 'updateSignature'])
+        ->name('settings.signature.update');
+
+    Route::delete('settings/signature', [SettingsController::class, 'destroySignature'])
+        ->name('settings.signature.destroy');
 });

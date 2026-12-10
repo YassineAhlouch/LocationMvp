@@ -45,7 +45,7 @@ class ReservationContractService
 
         return [
             'reservation' => (new ReservationResource($reservation))->resolve(),
-            'agency' => $agency !== null ? (new AgencyResource($agency))->resolve() : null,
+            'agency' => $agency !== null ? $this->agencyLetterhead($agency, $reservation) : null,
             'car' => $this->carSummary($reservation),
             'primary_client' => $reservation->primaryClient !== null
                 ? (new ClientResource($reservation->primaryClient))->resolve()
@@ -63,6 +63,24 @@ class ReservationContractService
                 'image' => $reservation->client_signature,
             ],
         ];
+    }
+
+    /**
+     * The agency letterhead printed on one reservation. The signature is the
+     * snapshot taken when the booking was created/signed, so replacing the
+     * agency artwork never rewrites a contract that was already issued.
+     * Reservations predating the snapshot fall back to the live signature.
+     *
+     * @return array<string, mixed>
+     */
+    private function agencyLetterhead(Agency $agency, Reservation $reservation): array
+    {
+        $letterhead = (new AgencyResource($agency))->resolve();
+
+        $letterhead['signature'] = $reservation->agency_signature_path
+            ?? $letterhead['signature'];
+
+        return $letterhead;
     }
 
     /**

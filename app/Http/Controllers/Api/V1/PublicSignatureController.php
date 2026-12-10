@@ -70,6 +70,9 @@ class PublicSignatureController extends Controller
                 'signature_signer_name' => $request->validated('signer_name'),
                 'signature_signed_at' => now(),
                 'signature_signed_ip' => $request->ip(),
+                // Freeze the agency artwork current at the actual signing
+                // moment, so a later signature change cannot alter it.
+                'agency_signature_path' => $reservation->agency?->signature_path,
             ]);
 
         if ($signed === 0) {

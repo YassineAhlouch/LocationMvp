@@ -247,6 +247,32 @@ class OnlineSignatureTest extends TestCase
         $this->assertNotNull($reservation->signature_signed_ip);
     }
 
+    public function test_signing_freezes_the_agency_signature_current_at_that_moment(): void
+    {
+        $reservation = $this->reservation([
+            'agency_signature_path' => '/storage/agencies/signatures/old.png',
+        ]);
+        $link = $this->issuedLink($reservation);
+
+        // The agency replaced its artwork between booking and signing.
+        $this->agency->update([
+            'signature_path' => '/storage/agencies/signatures/new.png',
+        ]);
+
+        $this->postJson('/api/v1/signature/'.$link['token'], [
+            'signer_name' => 'Jane Doe',
+            'signature' => self::PNG,
+            'consent' => true,
+        ])
+            ->assertOk()
+            ->assertJsonPath('agency.signature', '/storage/agencies/signatures/new.png');
+
+        $this->assertSame(
+            '/storage/agencies/signatures/new.png',
+            $reservation->refresh()->agency_signature_path,
+        );
+    }
+
     public function test_a_second_signature_is_rejected_without_overwriting_the_first(): void
     {
         $reservation = $this->reservation();

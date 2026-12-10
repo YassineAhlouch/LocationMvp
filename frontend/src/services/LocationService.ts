@@ -412,6 +412,27 @@ export const apiGetAgency = () =>
         method: 'get',
     })
 
+/**
+ * The agency signature is uploaded on its own (multipart) rather than with the
+ * rental defaults form so it saves immediately, like the profile photo.
+ */
+export const apiUploadAgencySignature = (file: File) => {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    return ApiService.fetchDataWithAxios<Agency, FormData>({
+        url: '/v1/settings/signature',
+        method: 'post',
+        data: formData,
+    })
+}
+
+export const apiDeleteAgencySignature = () =>
+    ApiService.fetchDataWithAxios<Agency>({
+        url: '/v1/settings/signature',
+        method: 'delete',
+    })
+
 // ---- Subscription --------------------------------------------------------
 
 /**

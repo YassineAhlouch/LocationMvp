@@ -11,6 +11,8 @@ use App\Models\Reservation;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RentalSettingsTest extends TestCase
@@ -387,5 +389,177 @@ class RentalSettingsTest extends TestCase
             ->assertJsonPath('subtotal', 1200)
             ->assertJsonPath('tax_amount', 120)
             ->assertJsonPath('total_amount', 1320);
+    }
+
+    public function test_agency_signature_can_be_uploaded_and_is_returned(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $response = $this->actingAs($actor, 'sanctum')
+            ->post(
+                '/api/v1/settings/signature',
+                ['file' => UploadedFile::fake()->image('signature.png', 600, 200)],
+                ['Accept' => 'application/json'],
+            );
+
+        $response->assertOk();
+
+        $path = $agency->refresh()->signature_path;
+
+        $this->assertNotNull($path);
+        $this->assertStringStartsWith('/storage/agencies/signatures/', $path);
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', $path));
+
+        $response->assertJsonPath('signature', $path);
+    }
+
+    public function test_replacing_the_agency_signature_deletes_the_previous_file(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        Storage::disk('public')->put('agencies/signatures/old.png', 'old signature');
+        $agency->update(['signature_path' => '/storage/agencies/signatures/old.png']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->post(
+                '/api/v1/settings/signature',
+                ['file' => UploadedFile::fake()->image('new.png', 600, 200)],
+                ['Accept' => 'application/json'],
+            )
+            ->assertOk();
+
+        $newPath = $agency->refresh()->signature_path;
+
+        $this->assertNotSame('/storage/agencies/signatures/old.png', $newPath);
+        Storage::disk('public')->assertMissing('agencies/signatures/old.png');
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', $newPath));
+    }
+
+    public function test_replacing_the_agency_signature_keeps_the_file_an_issued_reservation_references(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        Storage::disk('public')->put('agencies/signatures/old.png', 'old signature');
+        $agency->update(['signature_path' => '/storage/agencies/signatures/old.png']);
+
+        Reservation::factory()->create([
+            'agency_id' => $agency->id,
+            'car_id' => $this->car($agency)->id,
+            'primary_client_id' => $this->client($agency)->id,
+            'agency_signature_path' => '/storage/agencies/signatures/old.png',
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->post(
+                '/api/v1/settings/signature',
+                ['file' => UploadedFile::fake()->image('new.png', 600, 200)],
+                ['Accept' => 'application/json'],
+            )
+            ->assertOk();
+
+        $this->assertNotSame('/storage/agencies/signatures/old.png', $agency->refresh()->signature_path);
+        Storage::disk('public')->assertExists('agencies/signatures/old.png');
+    }
+
+    public function test_removing_the_agency_signature_keeps_the_file_an_issued_reservation_references(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        Storage::disk('public')->put('agencies/signatures/old.png', 'old signature');
+        $agency->update(['signature_path' => '/storage/agencies/signatures/old.png']);
+
+        Reservation::factory()->create([
+            'agency_id' => $agency->id,
+            'car_id' => $this->car($agency)->id,
+            'primary_client_id' => $this->client($agency)->id,
+            'agency_signature_path' => '/storage/agencies/signatures/old.png',
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->deleteJson('/api/v1/settings/signature')
+            ->assertOk()
+            ->assertJsonPath('signature', null);
+
+        Storage::disk('public')->assertExists('agencies/signatures/old.png');
+    }
+
+    public function test_creating_a_reservation_freezes_the_agency_signature(): void
+    {
+        $agency = Agency::factory()->create([
+            'signature_path' => '/storage/agencies/signatures/signature.png',
+        ]);
+        $actor = $this->actor($agency, ['reservations.*']);
+        $car = $this->car($agency);
+        $client = $this->client($agency);
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/reservations', $this->storePayload($car, $client))
+            ->assertCreated();
+
+        $reservation = Reservation::query()->latest('id')->firstOrFail();
+
+        $this->assertSame(
+            '/storage/agencies/signatures/signature.png',
+            $reservation->agency_signature_path,
+        );
+    }
+
+    public function test_agency_signature_upload_rejects_non_images(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->post(
+                '/api/v1/settings/signature',
+                ['file' => UploadedFile::fake()->create('contract.pdf', 100, 'application/pdf')],
+                ['Accept' => 'application/json'],
+            )
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('file');
+
+        $this->assertNull($agency->refresh()->signature_path);
+    }
+
+    public function test_agency_signature_can_be_removed(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        Storage::disk('public')->put('agencies/signatures/signature.png', 'signature');
+        $agency->update(['signature_path' => '/storage/agencies/signatures/signature.png']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->deleteJson('/api/v1/settings/signature')
+            ->assertOk()
+            ->assertJsonPath('signature', null);
+
+        $this->assertNull($agency->refresh()->signature_path);
+        Storage::disk('public')->assertMissing('agencies/signatures/signature.png');
+    }
+
+    public function test_agency_signature_requires_the_settings_manage_permission(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['reservations.view']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->post(
+                '/api/v1/settings/signature',
+                ['file' => UploadedFile::fake()->image('signature.png')],
+                ['Accept' => 'application/json'],
+            )
+            ->assertForbidden();
     }
 }

@@ -10,9 +10,9 @@ class AgencyResource extends JsonResource
 {
     /**
      * Full agency profile, including the legal/document fields printed on
-     * rental contracts (ICE, registre de commerce, logo), the mileage policy
-     * used to quote excess distance, and the single invoice layout the agency
-     * prints.
+     * rental contracts (ICE, registre de commerce, logo, signature), the
+     * mileage policy used to quote excess distance, and the single invoice
+     * layout the agency prints.
      *
      * @return array<string, mixed>
      */
@@ -29,6 +29,9 @@ class AgencyResource extends JsonResource
             'ice' => $this->ice,
             'rc' => $this->rc,
             'logo' => $this->logo_path,
+            // Signature artwork printed where the agency (loueur) signs the
+            // contract. Null means staff sign the printed copy by hand.
+            'signature' => $this->signature_path,
             'daily_mileage_allowance' => (int) $this->daily_mileage_allowance,
             'extra_mileage_fee_per_km' => (float) $this->extra_mileage_fee_per_km,
             // Null means "not configured": the booking engine falls back to

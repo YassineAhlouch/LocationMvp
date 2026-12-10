@@ -11,8 +11,8 @@ import {
 } from '@/services/LocationService'
 import { formatDate, formatDateTime } from '@/views/location/shared'
 import { CONDITIONS } from '@/views/location/contractConditions'
-import SignaturePad from './SignaturePad'
-import type { SignaturePadHandle } from './SignaturePad'
+import SignaturePad from '@/components/shared/SignaturePad'
+import type { SignaturePadHandle } from '@/components/shared/SignaturePad'
 import type { PublicSignatureDocument } from '@/@types/location'
 import './ContractSignature.css'
 

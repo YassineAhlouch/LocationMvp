@@ -207,6 +207,40 @@ class ReservationContractTest extends TestCase
             ->assertStatus(404);
     }
 
+    public function test_contract_returns_the_agency_signature_for_the_printed_document(): void
+    {
+        $this->agency->update(['signature_path' => '/storage/agencies/signatures/signature.png']);
+        $actor = $this->actor(['reservations.view']);
+        $reservation = $this->reservation();
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}/contract")
+            ->assertOk()
+            ->assertJsonPath('agency.signature', '/storage/agencies/signatures/signature.png');
+    }
+
+    public function test_contract_keeps_the_signature_the_reservation_was_issued_with(): void
+    {
+        $this->agency->update([
+            'signature_path' => '/storage/agencies/signatures/original.png',
+        ]);
+
+        $actor = $this->actor(['reservations.view']);
+        $reservation = $this->reservation([
+            'agency_signature_path' => '/storage/agencies/signatures/original.png',
+        ]);
+
+        // The agency later replaces its artwork.
+        $this->agency->update([
+            'signature_path' => '/storage/agencies/signatures/new.png',
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}/contract")
+            ->assertOk()
+            ->assertJsonPath('agency.signature', '/storage/agencies/signatures/original.png');
+    }
+
     public function test_agency_endpoint_returns_the_authenticated_users_agency(): void
     {
         $actor = $this->actor([]);

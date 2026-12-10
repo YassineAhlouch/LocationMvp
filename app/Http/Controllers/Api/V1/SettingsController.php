@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\StoreAgencySignatureRequest;
 use App\Http\Requests\Settings\UpdateAgencyCurrencyRequest;
 use App\Http\Requests\Settings\UpdateAgencyRentalSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencySystemSettingsRequest;
@@ -13,8 +14,11 @@ use App\Http\Resources\InvoiceTemplateResource;
 use App\Models\Agency;
 use App\Models\Currency;
 use App\Models\InvoiceTemplate;
+use App\Models\Reservation;
 use App\Services\Activity\LogsActivity;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class SettingsController extends Controller
 {
@@ -140,6 +144,92 @@ class SettingsController extends Controller
         return response()->json(
             (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
         );
+    }
+
+    /**
+     * Store the agency's signature artwork. It is printed automatically where
+     * the agency (loueur) signs the contract, so staff never have to paste it
+     * by hand. Replacing it deletes the previous file.
+     */
+    public function updateSignature(StoreAgencySignatureRequest $request): JsonResponse
+    {
+        $agency = $request->user()->agency;
+
+        abort_if($agency === null, 404, 'No agency is associated with this account.');
+
+        $previous = $agency->signature_path;
+
+        $path = $request->file('file')->store('agencies/signatures', 'public');
+
+        $agency->update(['signature_path' => '/storage/'.$path]);
+
+        $this->deleteSignatureFile($previous);
+
+        $this->logActivity(
+            'settings',
+            'updated',
+            $agency,
+            $request->user(),
+            'Agency signature updated',
+            ['signature_path' => $previous],
+            ['signature_path' => $agency->signature_path],
+        );
+
+        return response()->json(
+            (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
+        );
+    }
+
+    /**
+     * Remove the uploaded signature and fall back to the printed blank line
+     * so staff can sign the contract by hand.
+     */
+    public function destroySignature(Request $request): JsonResponse
+    {
+        $agency = $request->user()->agency;
+
+        abort_if($agency === null, 404, 'No agency is associated with this account.');
+
+        $previous = $agency->signature_path;
+
+        if ($previous !== null) {
+            $agency->update(['signature_path' => null]);
+
+            $this->deleteSignatureFile($previous);
+
+            $this->logActivity(
+                'settings',
+                'updated',
+                $agency,
+                $request->user(),
+                'Agency signature removed',
+                ['signature_path' => $previous],
+                ['signature_path' => null],
+            );
+        }
+
+        return response()->json(
+            (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
+        );
+    }
+
+    /**
+     * Public URLs are stored as /storage/... so they resolve through the app;
+     * the disk path is the same value without that prefix. A file still
+     * referenced by an issued reservation is kept, because that contract must
+     * keep the signature it was printed with.
+     */
+    private function deleteSignatureFile(?string $url): void
+    {
+        if ($url === null) {
+            return;
+        }
+
+        if (Reservation::query()->where('agency_signature_path', $url)->exists()) {
+            return;
+        }
+
+        Storage::disk('public')->delete(ltrim(str_replace('/storage/', '', $url), '/'));
     }
 
     /**

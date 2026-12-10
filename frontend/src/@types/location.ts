@@ -717,6 +717,8 @@ export type Agency = {
     ice: string | null
     rc: string | null
     logo: string | null
+    /** Uploaded agency signature printed where the agency (loueur) signs. */
+    signature: string | null
     daily_mileage_allowance: number
     extra_mileage_fee_per_km: number
     default_tax_rate: number | null

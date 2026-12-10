@@ -1,19 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { mutate } from 'swr'
 import useTranslation from '@/utils/hooks/useTranslation'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import Radio from '@/components/ui/Radio'
+import Segment from '@/components/ui/Segment'
 import Switcher from '@/components/ui/Switcher'
 import Spinner from '@/components/ui/Spinner'
+import Upload from '@/components/ui/Upload'
 import { Notification } from '@/components/ui/Notification'
 import { toast } from '@/components/ui/toast'
+import SignaturePad from '@/components/shared/SignaturePad'
+import type { SignaturePadHandle } from '@/components/shared/SignaturePad'
 import { useSessionUser } from '@/store/authStore'
 import { AGENCY_SWR_KEY } from '@/constants/agency.constant'
 import {
+    apiDeleteAgencySignature,
     apiGetAgency,
     apiUpdateAgencyRentalSettings,
+    apiUploadAgencySignature,
 } from '@/services/LocationService'
 import { currencyCode } from './shared'
 import { isVerbGranted } from './PermissionChecklist'
@@ -86,6 +92,28 @@ const nullableNumber = (value: string): number | null => {
     return trimmed === '' ? null : Number(trimmed)
 }
 
+const SIGNATURE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024
+
+type SignatureMode = 'upload' | 'draw'
+
+/**
+ * The on-screen pad exports a PNG data URL; turning it into a File lets the
+ * drawing reuse the same multipart upload as a scanned image.
+ */
+const dataUrlToFile = (dataUrl: string, filename: string): File => {
+    const [header, base64] = dataUrl.split(',')
+    const mime = /data:(.*?);/.exec(header)?.[1] ?? 'image/png'
+    const binary = atob(base64)
+    const bytes = new Uint8Array(binary.length)
+
+    for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index)
+    }
+
+    return new File([bytes], filename, { type: mime })
+}
+
 /**
  * Agency-wide defaults copied into every new booking. Values already saved on
  * a reservation are snapshots, so editing this screen never changes them.
@@ -100,8 +128,14 @@ const RentalSettings = () => {
     )
 
     const [form, setForm] = useState<RentalSettingsForm>(emptyForm)
+    const [signature, setSignature] = useState<string | null>(null)
+    const [signatureMode, setSignatureMode] = useState<SignatureMode>('upload')
+    const [padEmpty, setPadEmpty] = useState(true)
+    const [uploadingSignature, setUploadingSignature] = useState(false)
+    const [removingSignature, setRemovingSignature] = useState(false)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
+    const padRef = useRef<SignaturePadHandle>(null)
 
     useEffect(() => {
         let active = true
@@ -110,6 +144,7 @@ const RentalSettings = () => {
             .then((agency) => {
                 if (active) {
                     setForm(fromAgency(agency))
+                    setSignature(agency.signature)
                 }
             })
             .catch(() => {
@@ -191,10 +226,124 @@ const RentalSettings = () => {
         }
     }
 
-    /**
-     * Per-field control: whether the booking form exposes this default for
-     * manual overrides. The saved value is still applied when hidden.
-     */
+    const validateSignature = (files: FileList | null): boolean | string => {
+        const file = files?.[0]
+
+        if (!file) {
+            return true
+        }
+
+        if (!SIGNATURE_MIME_TYPES.includes(file.type)) {
+            return t(
+                'settings.rental.agencySignatureType',
+                'Upload a PNG, JPG or WebP image.',
+            )
+        }
+
+        if (file.size > SIGNATURE_MAX_BYTES) {
+            return t(
+                'settings.rental.agencySignatureSize',
+                'The image must be 2 MB or smaller.',
+            )
+        }
+
+        return true
+    }
+
+    const handleSignatureUpload = async (file: File): Promise<boolean> => {
+        setUploadingSignature(true)
+
+        try {
+            const agency = await apiUploadAgencySignature(file)
+            setSignature(agency.signature)
+            void mutate(AGENCY_SWR_KEY, agency, false)
+
+            toast.push(
+                <Notification
+                    type="success"
+                    title={t(
+                        'settings.rental.agencySignatureSaved',
+                        'Agency signature saved',
+                    )}
+                />,
+            )
+
+            return true
+        } catch {
+            toast.push(
+                <Notification
+                    type="danger"
+                    title={t(
+                        'settings.rental.agencySignatureFailed',
+                        'Could not save the agency signature',
+                    )}
+                />,
+            )
+
+            return false
+        } finally {
+            setUploadingSignature(false)
+        }
+    }
+
+    const handleSignatureRemove = async () => {
+        setRemovingSignature(true)
+
+        try {
+            const agency = await apiDeleteAgencySignature()
+            setSignature(agency.signature)
+            void mutate(AGENCY_SWR_KEY, agency, false)
+
+            toast.push(
+                <Notification
+                    type="success"
+                    title={t(
+                        'settings.rental.agencySignatureRemoved',
+                        'Agency signature removed',
+                    )}
+                />,
+            )
+        } catch {
+            toast.push(
+                <Notification
+                    type="danger"
+                    title={t(
+                        'settings.rental.agencySignatureRemoveFailed',
+                        'Could not remove the agency signature',
+                    )}
+                />,
+            )
+        } finally {
+            setRemovingSignature(false)
+        }
+    }
+
+    const handleSignatureDrawSave = async () => {
+        const dataUrl = padRef.current?.toDataURL()
+
+        if (!dataUrl) {
+            toast.push(
+                <Notification
+                    type="warning"
+                    title={t(
+                        'settings.rental.agencySignatureDrawRequired',
+                        'Draw the signature first.',
+                    )}
+                />,
+            )
+            return
+        }
+
+        const saved = await handleSignatureUpload(
+            dataUrlToFile(dataUrl, 'agency-signature.png'),
+        )
+
+        if (saved) {
+            padRef.current?.clear()
+            setPadEmpty(true)
+        }
+    }
+
     const visibilityPicker = (
         name: string,
         visible: boolean,
@@ -202,10 +351,7 @@ const RentalSettings = () => {
     ) => (
         <div className="mt-2 flex flex-wrap items-center gap-3">
             <span className="text-xs text-gray-500 dark:text-gray-400">
-                {t(
-                    'settings.rental.showInReservation',
-                    'Show in reservation form',
-                )}
+                {t('settings.rental.showInReservation', 'Show in reservation form')}
             </span>
             <Radio.Group
                 name={name}
@@ -222,10 +368,7 @@ const RentalSettings = () => {
         return (
             <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 p-4 text-center">
                 <h5 className="dark:text-gray-100">
-                    {t(
-                        'settings.rental.accessRestricted',
-                        'Access restricted',
-                    )}
+                    {t('settings.rental.accessRestricted', 'Access restricted')}
                 </h5>
                 <p className="text-sm text-gray-400 dark:text-gray-500">
                     {t(
@@ -255,233 +398,302 @@ const RentalSettings = () => {
                         <Spinner />
                     </div>
                 ) : (
-                    <form
-                        onSubmit={handleSubmit}
-                        className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700"
-                    >
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div className="block text-sm">
-                                <label
-                                    htmlFor="rental-tax-rate"
-                                    className="mb-1 block font-medium"
-                                >
-                                    {t(
-                                        'settings.rental.taxRate',
-                                        'Tax (%)',
+                    <>
+                        <form
+                            onSubmit={handleSubmit}
+                            className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700"
+                        >
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div className="block text-sm">
+                                    <label htmlFor="rental-tax-rate" className="mb-1 block font-medium">
+                                        {t('settings.rental.taxRate', 'Tax (%)')}
+                                    </label>
+                                    <Input
+                                        id="rental-tax-rate"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        placeholder="20"
+                                        value={form.taxRate}
+                                        onChange={(event) => update('taxRate', event.target.value)}
+                                    />
+                                    <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'settings.rental.taxRateHint',
+                                            'Leave empty to use the platform default.',
+                                        )}
+                                    </span>
+                                    {visibilityPicker(
+                                        'show_tax_rate',
+                                        form.showTaxRate,
+                                        (visible) => update('showTaxRate', visible),
                                     )}
-                                </label>
-                                <Input
-                                    id="rental-tax-rate"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.01"
-                                    placeholder="20"
-                                    value={form.taxRate}
-                                    onChange={(event) =>
-                                        update('taxRate', event.target.value)
-                                    }
-                                />
-                                <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">
-                                    {t(
-                                        'settings.rental.taxRateHint',
-                                        'Leave empty to use the platform default.',
+                                </div>
+                                <div className="block text-sm">
+                                    <label htmlFor="rental-deposit" className="mb-1 block font-medium">
+                                        {t('settings.rental.deposit', 'Caution ({{currency}})', { currency: currencyCode() })}
+                                    </label>
+                                    <Input
+                                        id="rental-deposit"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0"
+                                        value={form.deposit}
+                                        onChange={(event) => update('deposit', event.target.value)}
+                                    />
+                                    {visibilityPicker(
+                                        'show_deposit_amount',
+                                        form.showDeposit,
+                                        (visible) => update('showDeposit', visible),
                                     )}
-                                </span>
-                                {visibilityPicker(
-                                    'show_tax_rate',
-                                    form.showTaxRate,
-                                    (visible) => update('showTaxRate', visible),
-                                )}
+                                </div>
+                                <div className="block text-sm">
+                                    <label htmlFor="rental-franchise" className="mb-1 block font-medium">
+                                        {t('settings.rental.franchise', 'Franchise ({{currency}})', { currency: currencyCode() })}
+                                    </label>
+                                    <Input
+                                        id="rental-franchise"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0"
+                                        value={form.franchise}
+                                        onChange={(event) => update('franchise', event.target.value)}
+                                    />
+                                    {visibilityPicker(
+                                        'show_franchise_amount',
+                                        form.showFranchise,
+                                        (visible) => update('showFranchise', visible),
+                                    )}
+                                </div>
+                                <div className="block text-sm">
+                                    <label htmlFor="rental-max-mileage" className="mb-1 block font-medium">
+                                        {t('settings.rental.maxMileage', 'Maximum mileage (km)')}
+                                    </label>
+                                    <Input
+                                        id="rental-max-mileage"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        placeholder="0"
+                                        value={form.maxMileage}
+                                        onChange={(event) => update('maxMileage', event.target.value)}
+                                    />
+                                    {visibilityPicker(
+                                        'show_max_mileage',
+                                        form.showMaxMileage,
+                                        (visible) => update('showMaxMileage', visible),
+                                    )}
+                                </div>
+                                <div className="block text-sm">
+                                    <label htmlFor="rental-price-per-additional-km" className="mb-1 block font-medium">
+                                        {t('settings.rental.pricePerAdditionalKm', 'Additional kilometer price ({{currency}}/km)', { currency: currencyCode() })}
+                                    </label>
+                                    <Input
+                                        id="rental-price-per-additional-km"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0"
+                                        value={form.pricePerAdditionalKm}
+                                        onChange={(event) => update('pricePerAdditionalKm', event.target.value)}
+                                    />
+                                    {visibilityPicker(
+                                        'show_price_per_additional_km',
+                                        form.showPricePerAdditionalKm,
+                                        (visible) => update('showPricePerAdditionalKm', visible),
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="block text-sm">
-                                <label
-                                    htmlFor="rental-deposit"
-                                    className="mb-1 block font-medium"
-                                >
-                                    {t(
-                                        'settings.rental.deposit',
-                                        'Caution ({{currency}})',
-                                        { currency: currencyCode() },
-                                    )}
-                                </label>
-                                <Input
-                                    id="rental-deposit"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    placeholder="0"
-                                    value={form.deposit}
-                                    onChange={(event) =>
-                                        update('deposit', event.target.value)
-                                    }
+                            <div className="mt-6 flex items-start justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-700">
+                                <div>
+                                    <label htmlFor="color-reservation-rows" className="block text-sm font-medium">
+                                        {t('settings.rental.colorRows', 'Color reservation rows by status')}
+                                    </label>
+                                    <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'settings.rental.colorRowsHint',
+                                            'Every table listing reservations gets light row colors matching each status, making large lists easier to scan.',
+                                        )}
+                                    </p>
+                                </div>
+                                <Switcher
+                                    id="color-reservation-rows"
+                                    name="color_reservation_rows"
+                                    checked={form.colorReservationRows}
+                                    onChange={(checked) => update('colorReservationRows', checked)}
                                 />
-                                {visibilityPicker(
-                                    'show_deposit_amount',
-                                    form.showDeposit,
-                                    (visible) => update('showDeposit', visible),
-                                )}
                             </div>
 
-                            <div className="block text-sm">
-                                <label
-                                    htmlFor="rental-franchise"
-                                    className="mb-1 block font-medium"
-                                >
-                                    {t(
-                                        'settings.rental.franchise',
-                                        'Franchise ({{currency}})',
-                                        { currency: currencyCode() },
-                                    )}
-                                </label>
-                                <Input
-                                    id="rental-franchise"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    placeholder="0"
-                                    value={form.franchise}
-                                    onChange={(event) =>
-                                        update('franchise', event.target.value)
-                                    }
+                            <div className="mt-6 flex items-start justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-700">
+                                <div>
+                                    <label htmlFor="digital-signature-enabled" className="block text-sm font-medium">
+                                        {t('settings.rental.digitalSignature', 'Online contract signing')}
+                                    </label>
+                                    <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'settings.rental.digitalSignatureHint',
+                                            'Let clients sign the rental contract from a one-time link instead of signing a printed copy. The signature is printed on the invoice.',
+                                        )}
+                                    </p>
+                                </div>
+                                <Switcher
+                                    id="digital-signature-enabled"
+                                    name="digital_signature_enabled"
+                                    checked={form.digitalSignatureEnabled}
+                                    onChange={(checked) => update('digitalSignatureEnabled', checked)}
                                 />
-                                {visibilityPicker(
-                                    'show_franchise_amount',
-                                    form.showFranchise,
-                                    (visible) =>
-                                        update('showFranchise', visible),
-                                )}
                             </div>
 
-                            <div className="block text-sm">
-                                <label
-                                    htmlFor="rental-max-mileage"
-                                    className="mb-1 block font-medium"
-                                >
-                                    {t(
-                                        'settings.rental.maxMileage',
-                                        'Maximum mileage (km)',
-                                    )}
-                                </label>
-                                <Input
-                                    id="rental-max-mileage"
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    placeholder="0"
-                                    value={form.maxMileage}
-                                    onChange={(event) =>
-                                        update('maxMileage', event.target.value)
-                                    }
-                                />
-                                {visibilityPicker(
-                                    'show_max_mileage',
-                                    form.showMaxMileage,
-                                    (visible) =>
-                                        update('showMaxMileage', visible),
-                                )}
+                            <div className="mt-4 flex justify-end">
+                                <Button type="submit" variant="solid" loading={saving}>
+                                    {t('settings.rental.save', 'Save settings')}
+                                </Button>
                             </div>
+                        </form>
 
+                        <div className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700">
                             <div className="block text-sm">
-                                <label
-                                    htmlFor="rental-price-per-additional-km"
-                                    className="mb-1 block font-medium"
-                                >
-                                    {t(
-                                        'settings.rental.pricePerAdditionalKm',
-                                        'Additional kilometer price ({{currency}}/km)',
-                                        { currency: currencyCode() },
-                                    )}
+                                <label className="mb-1 block font-medium">
+                                    {t('settings.rental.agencySignature', 'Agency signature')}
                                 </label>
-                                <Input
-                                    id="rental-price-per-additional-km"
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
-                                    placeholder="0"
-                                    value={form.pricePerAdditionalKm}
-                                    onChange={(event) =>
-                                        update(
-                                            'pricePerAdditionalKm',
-                                            event.target.value,
-                                        )
-                                    }
-                                />
-                                {visibilityPicker(
-                                    'show_price_per_additional_km',
-                                    form.showPricePerAdditionalKm,
-                                    (visible) =>
-                                        update(
-                                            'showPricePerAdditionalKm',
-                                            visible,
-                                        ),
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="mt-6 flex items-start justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-700">
-                            <div>
-                                <label
-                                    htmlFor="color-reservation-rows"
-                                    className="block text-sm font-medium"
-                                >
+                                <p className="max-w-xl text-xs text-gray-500 dark:text-gray-400">
                                     {t(
-                                        'settings.rental.colorRows',
-                                        'Color reservation rows by status',
-                                    )}
-                                </label>
-                                <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
-                                    {t(
-                                        'settings.rental.colorRowsHint',
-                                        'Every table listing reservations gets light row colors matching each status, making large lists easier to scan.',
+                                        'settings.rental.agencySignatureHint',
+                                        'Upload an image or draw the signature online. It is printed on contracts and invoices next to “Le loueur”. Staff can still sign by hand when no signature is set.',
                                     )}
                                 </p>
                             </div>
-                            <Switcher
-                                id="color-reservation-rows"
-                                name="color_reservation_rows"
-                                checked={form.colorReservationRows}
-                                onChange={(checked) =>
-                                    update('colorReservationRows', checked)
-                                }
-                            />
-                        </div>
 
-                        <div className="mt-6 flex items-start justify-between gap-4 border-t border-gray-200 pt-4 dark:border-gray-700">
-                            <div>
-                                <label
-                                    htmlFor="digital-signature-enabled"
-                                    className="block text-sm font-medium"
-                                >
-                                    {t(
-                                        'settings.rental.digitalSignature',
-                                        'Online contract signing',
-                                    )}
-                                </label>
-                                <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
-                                    {t(
-                                        'settings.rental.digitalSignatureHint',
-                                        'Let clients sign the rental contract from a one-time link instead of signing a printed copy. The signature is printed on the invoice.',
-                                    )}
-                                </p>
-                            </div>
-                            <Switcher
-                                id="digital-signature-enabled"
-                                name="digital_signature_enabled"
-                                checked={form.digitalSignatureEnabled}
-                                onChange={(checked) =>
-                                    update('digitalSignatureEnabled', checked)
+                            <Segment
+                                className="mt-4 w-fit"
+                                size="sm"
+                                value={signatureMode}
+                                onChange={(value) =>
+                                    setSignatureMode(value as SignatureMode)
                                 }
-                            />
-                        </div>
+                            >
+                                <Segment.Item value="upload">
+                                    {t(
+                                        'settings.rental.agencySignatureModeUpload',
+                                        'Upload image',
+                                    )}
+                                </Segment.Item>
+                                <Segment.Item value="draw">
+                                    {t(
+                                        'settings.rental.agencySignatureModeDraw',
+                                        'Draw online',
+                                    )}
+                                </Segment.Item>
+                            </Segment>
 
-                        <div className="mt-4 flex justify-end">
-                            <Button type="submit" variant="solid" loading={saving}>
-                                {t('settings.rental.save', 'Save settings')}
-                            </Button>
+                            {signatureMode === 'upload' ? (
+                                <div className="mt-3 flex flex-wrap items-end gap-3">
+                                    <Upload
+                                        className="w-fit"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        showList={false}
+                                        uploadLimit={1}
+                                        disabled={uploadingSignature}
+                                        beforeUpload={validateSignature}
+                                        onChange={(file) => void handleSignatureUpload(file)}
+                                    >
+                                        <div className="flex h-24 w-64 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-2 dark:border-gray-600 dark:bg-gray-800">
+                                            {signature ? (
+                                                <img
+                                                    src={signature}
+                                                    alt={t('settings.rental.agencySignaturePreview', 'Agency signature')}
+                                                    className="max-h-20 max-w-full object-contain"
+                                                />
+                                            ) : (
+                                                <span className="text-center text-xs text-gray-500 dark:text-gray-400">
+                                                    {t('settings.rental.agencySignatureEmpty', 'Click to upload a PNG or JPG image')}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </Upload>
+                                    {signature ? (
+                                        <Button
+                                            type="button"
+                                            variant="default"
+                                            size="sm"
+                                            loading={removingSignature}
+                                            onClick={handleSignatureRemove}
+                                        >
+                                            {t('settings.rental.agencySignatureRemove', 'Remove signature')}
+                                        </Button>
+                                    ) : null}
+                                </div>
+                            ) : (
+                                <div className="mt-3 max-w-xl">
+                                    {signature ? (
+                                        <div className="mb-3 flex items-center gap-3">
+                                            <img
+                                                src={signature}
+                                                alt={t('settings.rental.agencySignaturePreview', 'Agency signature')}
+                                                className="h-16 w-48 rounded-lg border border-gray-200 bg-white object-contain p-1 dark:border-gray-700"
+                                            />
+                                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                {t(
+                                                    'settings.rental.agencySignatureCurrent',
+                                                    'Current saved signature',
+                                                )}
+                                            </span>
+                                        </div>
+                                    ) : null}
+                                    <SignaturePad
+                                        ref={padRef}
+                                        onChange={setPadEmpty}
+                                        hint={t(
+                                            'settings.rental.agencySignatureDrawPlaceholder',
+                                            'Draw the signature here',
+                                        )}
+                                    />
+                                    <div className="mt-3 flex flex-wrap gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="solid"
+                                            size="sm"
+                                            loading={uploadingSignature}
+                                            disabled={padEmpty || uploadingSignature}
+                                            onClick={() => void handleSignatureDrawSave()}
+                                        >
+                                            {t(
+                                                'settings.rental.agencySignatureDrawSave',
+                                                'Save drawn signature',
+                                            )}
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            variant="default"
+                                            size="sm"
+                                            disabled={padEmpty || uploadingSignature}
+                                            onClick={() => padRef.current?.clear()}
+                                        >
+                                            {t(
+                                                'settings.rental.agencySignatureDrawClear',
+                                                'Clear',
+                                            )}
+                                        </Button>
+                                        {signature ? (
+                                            <Button
+                                                type="button"
+                                                variant="default"
+                                                size="sm"
+                                                loading={removingSignature}
+                                                onClick={handleSignatureRemove}
+                                            >
+                                                {t('settings.rental.agencySignatureRemove', 'Remove signature')}
+                                            </Button>
+                                        ) : null}
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                    </form>
+                    </>
                 )}
             </div>
         </SettingsLayout>

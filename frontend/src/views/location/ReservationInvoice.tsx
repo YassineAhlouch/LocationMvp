@@ -743,9 +743,23 @@ const ReservationInvoice = () => {
                     <div className="sig-row">
                         <div className="sig-item">
                             <span className="sig-label">Fait le :</span>
-                            <div className="sig-line">{faitLe}</div>
+                            <div className="sig-line sig-line-date">{faitLe}</div>
                         </div>
-                        <div className="sig-item sig-item-client">
+                        <div className="sig-item sig-item-signature">
+                            <span className="sig-label">Le loueur :</span>
+                            {agency?.signature ? (
+                                <div className="sig-signed">
+                                    <img
+                                        className="sig-image"
+                                        src={agency.signature}
+                                        alt="Signature de l'agence"
+                                    />
+                                </div>
+                            ) : (
+                                <div className="sig-line" />
+                            )}
+                        </div>
+                        <div className="sig-item sig-item-signature sig-item-client">
                             <span className="sig-label">Le locataire :</span>
                             {signature.signed && signature.image ? (
                                 <div className="sig-signed">

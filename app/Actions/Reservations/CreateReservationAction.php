@@ -108,6 +108,9 @@ class CreateReservationAction
                 'franchise_amount' => $data['franchise_amount'] ?? $agency?->default_franchise_amount ?? $car->franchise_amount,
                 'max_mileage' => $data['max_mileage'] ?? $agency?->default_max_mileage ?? 0,
                 'price_per_additional_km' => $data['price_per_additional_km'] ?? $agency?->default_price_per_additional_km ?? 0,
+                // Frozen so a later agency signature change never rewrites an
+                // already issued contract. The file is kept while referenced.
+                'agency_signature_path' => $agency?->signature_path,
                 'remarks' => $data['remarks'] ?? null,
                 'created_by' => $actor->id,
             ]);

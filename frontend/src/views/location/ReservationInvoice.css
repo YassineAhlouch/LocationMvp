@@ -376,8 +376,12 @@
     width: 45mm;
     height: 5mm;
 }
+.reservation-contract .sig-line-date {
+    width: 30mm;
+}
 
 /* Captured online signature printed above the locataire line. */
+.reservation-contract .sig-item-signature,
 .reservation-contract .sig-item-client {
     align-items: flex-start;
 }

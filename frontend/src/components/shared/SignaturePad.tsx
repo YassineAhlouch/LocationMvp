@@ -10,6 +10,8 @@ export type SignaturePadHandle = {
 type SignaturePadProps = {
     ref?: Ref<SignaturePadHandle>
     onChange?: (empty: boolean) => void
+    /** Placeholder shown while the canvas is blank; views pass a translated string. */
+    hint?: string
 }
 
 type Point = { x: number; y: number }
@@ -19,7 +21,7 @@ type Point = { x: number; y: number }
  * stylus and touch; the bitmap is exported as a transparent PNG data URL and
  * then printed on the invoice like a scanned signature.
  */
-const SignaturePad = ({ ref, onChange }: SignaturePadProps) => {
+const SignaturePad = ({ ref, onChange, hint = 'Signez ici' }: SignaturePadProps) => {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const drawingRef = useRef(false)
     const lastPointRef = useRef<Point | null>(null)
@@ -182,7 +184,7 @@ const SignaturePad = ({ ref, onChange }: SignaturePadProps) => {
             />
             {empty ? (
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-gray-400">
-                    Signez ici
+                    {hint}
                 </span>
             ) : null}
         </div>

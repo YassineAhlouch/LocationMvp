@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'ice',
     'rc',
     'logo_path',
+    'signature_path',
     'daily_mileage_allowance',
     'extra_mileage_fee_per_km',
     'default_tax_rate',
