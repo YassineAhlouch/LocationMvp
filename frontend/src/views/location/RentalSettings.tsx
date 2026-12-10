@@ -579,6 +579,25 @@ const RentalSettings = () => {
                                     )}
                                 </div>
                                 <div className="block text-sm">
+                                    <label htmlFor="rental-deposit" className="mb-1 block font-medium">
+                                        {t('settings.rental.deposit', 'Caution ({{currency}})', { currency: currencyCode() })}
+                                    </label>
+                                    <Input
+                                        id="rental-deposit"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0"
+                                        value={form.deposit}
+                                        onChange={(event) => update('deposit', event.target.value)}
+                                    />
+                                    {visibilityPicker(
+                                        'show_deposit_amount',
+                                        form.showDeposit,
+                                        (visible) => update('showDeposit', visible),
+                                    )}
+                                </div>
+                                <div className="block text-sm">
                                     <label htmlFor="rental-franchise" className="mb-1 block font-medium">
                                         {t('settings.rental.franchise', 'Franchise ({{currency}})', { currency: currencyCode() })}
                                     </label>
