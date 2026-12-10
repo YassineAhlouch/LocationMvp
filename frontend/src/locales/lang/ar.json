@@ -1635,7 +1635,16 @@
             "agencySignatureFailed": "تعذّر حفظ توقيع الوكالة",
             "agencySignatureRemoveFailed": "تعذّر حذف توقيع الوكالة",
             "agencySignatureType": "حمّل صورة PNG أو JPG أو WebP.",
-            "agencySignatureSize": "يجب ألا يتجاوز حجم الصورة 2 ميغابايت."
+            "agencySignatureSize": "يجب ألا يتجاوز حجم الصورة 2 ميغابايت.",
+            "agencyStamp": "ختم الوكالة",
+            "agencyStampHint": "حمّل صورة الختم الرسمي للوكالة. يُطبع على العقود والفواتير بجانب التوقيع.",
+            "agencyStampPreview": "ختم الوكالة",
+            "agencyStampEmpty": "انقر لتحميل صورة PNG أو JPG",
+            "agencyStampRemove": "حذف الختم",
+            "agencyStampSaved": "تم حفظ ختم الوكالة",
+            "agencyStampRemoved": "تم حذف ختم الوكالة",
+            "agencyStampFailed": "تعذّر حفظ ختم الوكالة",
+            "agencyStampRemoveFailed": "تعذّر حذف ختم الوكالة"
         },
         "profile": {
             "title": "المعلومات الأساسية",

@@ -747,13 +747,26 @@ const ReservationInvoice = () => {
                         </div>
                         <div className="sig-item sig-item-signature">
                             <span className="sig-label">Le loueur :</span>
-                            {agency?.signature ? (
+                            {agency?.signature || agency?.stamp ? (
                                 <div className="sig-signed">
-                                    <img
-                                        className="sig-image"
-                                        src={agency.signature}
-                                        alt="Signature de l'agence"
-                                    />
+                                    <div
+                                        className={`sig-artwork${agency?.stamp ? ' has-stamp' : ''}`}
+                                    >
+                                        {agency?.signature ? (
+                                            <img
+                                                className="sig-image"
+                                                src={agency.signature}
+                                                alt="Signature de l'agence"
+                                            />
+                                        ) : null}
+                                        {agency?.stamp ? (
+                                            <img
+                                                className="stamp-image"
+                                                src={agency.stamp}
+                                                alt="Cachet de l'agence"
+                                            />
+                                        ) : null}
+                                    </div>
                                 </div>
                             ) : (
                                 <div className="sig-line" />

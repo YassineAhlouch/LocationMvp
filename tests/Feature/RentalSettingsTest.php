@@ -562,4 +562,91 @@ class RentalSettingsTest extends TestCase
             )
             ->assertForbidden();
     }
+
+    public function test_agency_stamp_can_be_uploaded_and_is_returned(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $response = $this->actingAs($actor, 'sanctum')
+            ->post(
+                '/api/v1/settings/stamp',
+                ['file' => UploadedFile::fake()->image('stamp.png', 400, 400)],
+                ['Accept' => 'application/json'],
+            );
+
+        $response->assertOk();
+
+        $path = $agency->refresh()->stamp_path;
+
+        $this->assertNotNull($path);
+        $this->assertStringStartsWith('/storage/agencies/stamps/', $path);
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', $path));
+
+        $response->assertJsonPath('stamp', $path);
+    }
+
+    public function test_agency_stamp_can_be_removed(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        Storage::disk('public')->put('agencies/stamps/stamp.png', 'stamp');
+        $agency->update(['stamp_path' => '/storage/agencies/stamps/stamp.png']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->deleteJson('/api/v1/settings/stamp')
+            ->assertOk()
+            ->assertJsonPath('stamp', null);
+
+        $this->assertNull($agency->refresh()->stamp_path);
+        Storage::disk('public')->assertMissing('agencies/stamps/stamp.png');
+    }
+
+    public function test_removing_the_agency_stamp_keeps_the_file_an_issued_reservation_references(): void
+    {
+        Storage::fake('public');
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        Storage::disk('public')->put('agencies/stamps/old.png', 'old stamp');
+        $agency->update(['stamp_path' => '/storage/agencies/stamps/old.png']);
+
+        Reservation::factory()->create([
+            'agency_id' => $agency->id,
+            'car_id' => $this->car($agency)->id,
+            'primary_client_id' => $this->client($agency)->id,
+            'agency_stamp_path' => '/storage/agencies/stamps/old.png',
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->deleteJson('/api/v1/settings/stamp')
+            ->assertOk()
+            ->assertJsonPath('stamp', null);
+
+        Storage::disk('public')->assertExists('agencies/stamps/old.png');
+    }
+
+    public function test_creating_a_reservation_freezes_the_agency_stamp(): void
+    {
+        $agency = Agency::factory()->create([
+            'stamp_path' => '/storage/agencies/stamps/stamp.png',
+        ]);
+        $actor = $this->actor($agency, ['reservations.*']);
+        $car = $this->car($agency);
+        $client = $this->client($agency);
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/reservations', $this->storePayload($car, $client))
+            ->assertCreated();
+
+        $reservation = Reservation::query()->latest('id')->firstOrFail();
+
+        $this->assertSame(
+            '/storage/agencies/stamps/stamp.png',
+            $reservation->agency_stamp_path,
+        );
+    }
 }

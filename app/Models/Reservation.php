@@ -55,6 +55,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'signature_signed_at',
     'signature_signed_ip',
     'agency_signature_path',
+    'agency_stamp_path',
 ])]
 class Reservation extends Model
 {

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'rc',
     'logo_path',
     'signature_path',
+    'stamp_path',
     'daily_mileage_allowance',
     'extra_mileage_fee_per_km',
     'default_tax_rate',

@@ -433,6 +433,27 @@ export const apiDeleteAgencySignature = () =>
         method: 'delete',
     })
 
+/**
+ * The agency stamp is separate from the signature and saved immediately, so
+ * the printed document always reflects the artwork the administrator just set.
+ */
+export const apiUploadAgencyStamp = (file: File) => {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    return ApiService.fetchDataWithAxios<Agency, FormData>({
+        url: '/v1/settings/stamp',
+        method: 'post',
+        data: formData,
+    })
+}
+
+export const apiDeleteAgencyStamp = () =>
+    ApiService.fetchDataWithAxios<Agency>({
+        url: '/v1/settings/stamp',
+        method: 'delete',
+    })
+
 // ---- Subscription --------------------------------------------------------
 
 /**

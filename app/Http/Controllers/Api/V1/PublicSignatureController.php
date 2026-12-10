@@ -73,6 +73,7 @@ class PublicSignatureController extends Controller
                 // Freeze the agency artwork current at the actual signing
                 // moment, so a later signature change cannot alter it.
                 'agency_signature_path' => $reservation->agency?->signature_path,
+                'agency_stamp_path' => $reservation->agency?->stamp_path,
             ]);
 
         if ($signed === 0) {

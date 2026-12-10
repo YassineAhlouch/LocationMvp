@@ -211,7 +211,9 @@ class ReservationContractTest extends TestCase
     {
         $this->agency->update(['signature_path' => '/storage/agencies/signatures/signature.png']);
         $actor = $this->actor(['reservations.view']);
-        $reservation = $this->reservation();
+        $reservation = $this->reservation([
+            'agency_signature_path' => '/storage/agencies/signatures/signature.png',
+        ]);
 
         $this->actingAs($actor, 'sanctum')
             ->getJson("/api/v1/reservations/{$reservation->id}/contract")
@@ -239,6 +241,60 @@ class ReservationContractTest extends TestCase
             ->getJson("/api/v1/reservations/{$reservation->id}/contract")
             ->assertOk()
             ->assertJsonPath('agency.signature', '/storage/agencies/signatures/original.png');
+    }
+
+    public function test_contract_returns_the_agency_stamp_for_the_printed_document(): void
+    {
+        $this->agency->update(['stamp_path' => '/storage/agencies/stamps/stamp.png']);
+        $actor = $this->actor(['reservations.view']);
+        $reservation = $this->reservation([
+            'agency_stamp_path' => '/storage/agencies/stamps/stamp.png',
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}/contract")
+            ->assertOk()
+            ->assertJsonPath('agency.stamp', '/storage/agencies/stamps/stamp.png');
+    }
+
+    public function test_contract_keeps_the_stamp_the_reservation_was_issued_with(): void
+    {
+        $this->agency->update([
+            'stamp_path' => '/storage/agencies/stamps/original.png',
+        ]);
+
+        $actor = $this->actor(['reservations.view']);
+        $reservation = $this->reservation([
+            'agency_stamp_path' => '/storage/agencies/stamps/original.png',
+        ]);
+
+        // The agency later replaces its artwork.
+        $this->agency->update([
+            'stamp_path' => '/storage/agencies/stamps/new.png',
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}/contract")
+            ->assertOk()
+            ->assertJsonPath('agency.stamp', '/storage/agencies/stamps/original.png');
+    }
+
+    public function test_contract_issued_without_artwork_stays_blank_when_the_agency_adds_it_later(): void
+    {
+        $actor = $this->actor(['reservations.view']);
+        $reservation = $this->reservation();
+
+        // The agency adds artwork after this contract was issued.
+        $this->agency->update([
+            'signature_path' => '/storage/agencies/signatures/new.png',
+            'stamp_path' => '/storage/agencies/stamps/new.png',
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}/contract")
+            ->assertOk()
+            ->assertJsonPath('agency.signature', null)
+            ->assertJsonPath('agency.stamp', null);
     }
 
     public function test_agency_endpoint_returns_the_authenticated_users_agency(): void

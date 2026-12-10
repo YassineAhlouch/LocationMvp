@@ -1662,7 +1662,16 @@
             "agencySignatureFailed": "Impossible d'enregistrer la signature de l'agence",
             "agencySignatureRemoveFailed": "Impossible de supprimer la signature de l'agence",
             "agencySignatureType": "Téléversez une image PNG, JPG ou WebP.",
-            "agencySignatureSize": "L'image doit faire 2 Mo ou moins."
+            "agencySignatureSize": "L'image doit faire 2 Mo ou moins.",
+            "agencyStamp": "Cachet de l'agence",
+            "agencyStampHint": "Téléversez une image du cachet officiel de l'agence. Il est imprimé sur les contrats et factures à côté de la signature.",
+            "agencyStampPreview": "Cachet de l'agence",
+            "agencyStampEmpty": "Cliquez pour téléverser une image PNG ou JPG",
+            "agencyStampRemove": "Supprimer le cachet",
+            "agencyStampSaved": "Cachet de l'agence enregistré",
+            "agencyStampRemoved": "Cachet de l'agence supprimé",
+            "agencyStampFailed": "Impossible d'enregistrer le cachet de l'agence",
+            "agencyStampRemoveFailed": "Impossible de supprimer le cachet de l'agence"
         },
         "profile": {
             "title": "Informations de base",

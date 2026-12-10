@@ -111,6 +111,7 @@ class CreateReservationAction
                 // Frozen so a later agency signature change never rewrites an
                 // already issued contract. The file is kept while referenced.
                 'agency_signature_path' => $agency?->signature_path,
+                'agency_stamp_path' => $agency?->stamp_path,
                 'remarks' => $data['remarks'] ?? null,
                 'created_by' => $actor->id,
             ]);

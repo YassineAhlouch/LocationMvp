@@ -32,6 +32,8 @@ class AgencyResource extends JsonResource
             // Signature artwork printed where the agency (loueur) signs the
             // contract. Null means staff sign the printed copy by hand.
             'signature' => $this->signature_path,
+            // Official stamp printed next to the agency signature.
+            'stamp' => $this->stamp_path,
             'daily_mileage_allowance' => (int) $this->daily_mileage_allowance,
             'extra_mileage_fee_per_km' => (float) $this->extra_mileage_fee_per_km,
             // Null means "not configured": the booking engine falls back to

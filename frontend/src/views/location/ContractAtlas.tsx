@@ -413,12 +413,25 @@ const ContractAtlas = ({ contract }: { contract: ReservationContract }) => {
             <div className="signs">
                 <div className="sign-side">
                     <div className="sig-box">
-                        {agency?.signature ? (
-                            <img
-                                className="sig-image"
-                                src={agency.signature}
-                                alt="Signature de l'agence"
-                            />
+                        {agency?.signature || agency?.stamp ? (
+                            <div
+                                className={`sig-artwork${agency?.stamp ? ' has-stamp' : ''}`}
+                            >
+                                {agency?.signature ? (
+                                    <img
+                                        className="sig-image"
+                                        src={agency.signature}
+                                        alt="Signature de l'agence"
+                                    />
+                                ) : null}
+                                {agency?.stamp ? (
+                                    <img
+                                        className="stamp-image"
+                                        src={agency.stamp}
+                                        alt="Cachet de l'agence"
+                                    />
+                                ) : null}
+                            </div>
                         ) : null}
                     </div>
                     <div className="cap">

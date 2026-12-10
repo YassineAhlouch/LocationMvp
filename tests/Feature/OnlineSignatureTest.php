@@ -273,6 +273,32 @@ class OnlineSignatureTest extends TestCase
         );
     }
 
+    public function test_signing_freezes_the_agency_stamp_current_at_that_moment(): void
+    {
+        $reservation = $this->reservation([
+            'agency_stamp_path' => '/storage/agencies/stamps/old.png',
+        ]);
+        $link = $this->issuedLink($reservation);
+
+        // The agency replaced its stamp between booking and signing.
+        $this->agency->update([
+            'stamp_path' => '/storage/agencies/stamps/new.png',
+        ]);
+
+        $this->postJson('/api/v1/signature/'.$link['token'], [
+            'signer_name' => 'Jane Doe',
+            'signature' => self::PNG,
+            'consent' => true,
+        ])
+            ->assertOk()
+            ->assertJsonPath('agency.stamp', '/storage/agencies/stamps/new.png');
+
+        $this->assertSame(
+            '/storage/agencies/stamps/new.png',
+            $reservation->refresh()->agency_stamp_path,
+        );
+    }
+
     public function test_a_second_signature_is_rejected_without_overwriting_the_first(): void
     {
         $reservation = $this->reservation();

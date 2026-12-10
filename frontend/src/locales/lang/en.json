@@ -1662,7 +1662,16 @@
             "agencySignatureFailed": "Could not save the agency signature",
             "agencySignatureRemoveFailed": "Could not remove the agency signature",
             "agencySignatureType": "Upload a PNG, JPG or WebP image.",
-            "agencySignatureSize": "The image must be 2 MB or smaller."
+            "agencySignatureSize": "The image must be 2 MB or smaller.",
+            "agencyStamp": "Agency stamp",
+            "agencyStampHint": "Upload an image of the official agency stamp. It is printed on contracts and invoices next to the signature.",
+            "agencyStampPreview": "Agency stamp",
+            "agencyStampEmpty": "Click to upload a PNG or JPG image",
+            "agencyStampRemove": "Remove stamp",
+            "agencyStampSaved": "Agency stamp saved",
+            "agencyStampRemoved": "Agency stamp removed",
+            "agencyStampFailed": "Could not save the agency stamp",
+            "agencyStampRemoveFailed": "Could not remove the agency stamp"
         },
         "profile": {
             "title": "Basic information",

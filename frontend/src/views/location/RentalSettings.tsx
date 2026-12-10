@@ -17,9 +17,11 @@ import { useSessionUser } from '@/store/authStore'
 import { AGENCY_SWR_KEY } from '@/constants/agency.constant'
 import {
     apiDeleteAgencySignature,
+    apiDeleteAgencyStamp,
     apiGetAgency,
     apiUpdateAgencyRentalSettings,
     apiUploadAgencySignature,
+    apiUploadAgencyStamp,
 } from '@/services/LocationService'
 import { currencyCode } from './shared'
 import { isVerbGranted } from './PermissionChecklist'
@@ -92,8 +94,8 @@ const nullableNumber = (value: string): number | null => {
     return trimmed === '' ? null : Number(trimmed)
 }
 
-const SIGNATURE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const SIGNATURE_MAX_BYTES = 2 * 1024 * 1024
+const ARTWORK_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const ARTWORK_MAX_BYTES = 2 * 1024 * 1024
 
 type SignatureMode = 'upload' | 'draw'
 
@@ -129,10 +131,13 @@ const RentalSettings = () => {
 
     const [form, setForm] = useState<RentalSettingsForm>(emptyForm)
     const [signature, setSignature] = useState<string | null>(null)
+    const [stamp, setStamp] = useState<string | null>(null)
     const [signatureMode, setSignatureMode] = useState<SignatureMode>('upload')
     const [padEmpty, setPadEmpty] = useState(true)
     const [uploadingSignature, setUploadingSignature] = useState(false)
     const [removingSignature, setRemovingSignature] = useState(false)
+    const [uploadingStamp, setUploadingStamp] = useState(false)
+    const [removingStamp, setRemovingStamp] = useState(false)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const padRef = useRef<SignaturePadHandle>(null)
@@ -145,6 +150,7 @@ const RentalSettings = () => {
                 if (active) {
                     setForm(fromAgency(agency))
                     setSignature(agency.signature)
+                    setStamp(agency.stamp)
                 }
             })
             .catch(() => {
@@ -226,21 +232,21 @@ const RentalSettings = () => {
         }
     }
 
-    const validateSignature = (files: FileList | null): boolean | string => {
+    const validateArtwork = (files: FileList | null): boolean | string => {
         const file = files?.[0]
 
         if (!file) {
             return true
         }
 
-        if (!SIGNATURE_MIME_TYPES.includes(file.type)) {
+        if (!ARTWORK_MIME_TYPES.includes(file.type)) {
             return t(
                 'settings.rental.agencySignatureType',
                 'Upload a PNG, JPG or WebP image.',
             )
         }
 
-        if (file.size > SIGNATURE_MAX_BYTES) {
+        if (file.size > ARTWORK_MAX_BYTES) {
             return t(
                 'settings.rental.agencySignatureSize',
                 'The image must be 2 MB or smaller.',
@@ -315,6 +321,74 @@ const RentalSettings = () => {
             )
         } finally {
             setRemovingSignature(false)
+        }
+    }
+
+    const handleStampUpload = async (file: File): Promise<boolean> => {
+        setUploadingStamp(true)
+
+        try {
+            const agency = await apiUploadAgencyStamp(file)
+            setStamp(agency.stamp)
+            void mutate(AGENCY_SWR_KEY, agency, false)
+
+            toast.push(
+                <Notification
+                    type="success"
+                    title={t(
+                        'settings.rental.agencyStampSaved',
+                        'Agency stamp saved',
+                    )}
+                />,
+            )
+
+            return true
+        } catch {
+            toast.push(
+                <Notification
+                    type="danger"
+                    title={t(
+                        'settings.rental.agencyStampFailed',
+                        'Could not save the agency stamp',
+                    )}
+                />,
+            )
+
+            return false
+        } finally {
+            setUploadingStamp(false)
+        }
+    }
+
+    const handleStampRemove = async () => {
+        setRemovingStamp(true)
+
+        try {
+            const agency = await apiDeleteAgencyStamp()
+            setStamp(agency.stamp)
+            void mutate(AGENCY_SWR_KEY, agency, false)
+
+            toast.push(
+                <Notification
+                    type="success"
+                    title={t(
+                        'settings.rental.agencyStampRemoved',
+                        'Agency stamp removed',
+                    )}
+                />,
+            )
+        } catch {
+            toast.push(
+                <Notification
+                    type="danger"
+                    title={t(
+                        'settings.rental.agencyStampRemoveFailed',
+                        'Could not remove the agency stamp',
+                    )}
+                />,
+            )
+        } finally {
+            setRemovingStamp(false)
         }
     }
 
@@ -598,7 +672,7 @@ const RentalSettings = () => {
                                         showList={false}
                                         uploadLimit={1}
                                         disabled={uploadingSignature}
-                                        beforeUpload={validateSignature}
+                                        beforeUpload={validateArtwork}
                                         onChange={(file) => void handleSignatureUpload(file)}
                                     >
                                         <div className="flex h-24 w-64 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-2 dark:border-gray-600 dark:bg-gray-800">
@@ -692,6 +766,57 @@ const RentalSettings = () => {
                                     </div>
                                 </div>
                             )}
+                        </div>
+
+                        <div className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+                            <div className="block text-sm">
+                                <label className="mb-1 block font-medium">
+                                    {t('settings.rental.agencyStamp', 'Agency stamp')}
+                                </label>
+                                <p className="max-w-xl text-xs text-gray-500 dark:text-gray-400">
+                                    {t(
+                                        'settings.rental.agencyStampHint',
+                                        'Upload an image of the official agency stamp. It is printed on contracts and invoices next to the signature.',
+                                    )}
+                                </p>
+                            </div>
+
+                            <div className="mt-3 flex flex-wrap items-end gap-3">
+                                <Upload
+                                    className="w-fit"
+                                    accept="image/png,image/jpeg,image/webp"
+                                    showList={false}
+                                    uploadLimit={1}
+                                    disabled={uploadingStamp}
+                                    beforeUpload={validateArtwork}
+                                    onChange={(file) => void handleStampUpload(file)}
+                                >
+                                    <div className="flex h-24 w-64 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-2 dark:border-gray-600 dark:bg-gray-800">
+                                        {stamp ? (
+                                            <img
+                                                src={stamp}
+                                                alt={t('settings.rental.agencyStampPreview', 'Agency stamp')}
+                                                className="max-h-20 max-w-full object-contain"
+                                            />
+                                        ) : (
+                                            <span className="text-center text-xs text-gray-500 dark:text-gray-400">
+                                                {t('settings.rental.agencyStampEmpty', 'Click to upload a PNG or JPG image')}
+                                            </span>
+                                        )}
+                                    </div>
+                                </Upload>
+                                {stamp ? (
+                                    <Button
+                                        type="button"
+                                        variant="default"
+                                        size="sm"
+                                        loading={removingStamp}
+                                        onClick={handleStampRemove}
+                                    >
+                                        {t('settings.rental.agencyStampRemove', 'Remove stamp')}
+                                    </Button>
+                                ) : null}
+                            </div>
                         </div>
                     </>
                 )}

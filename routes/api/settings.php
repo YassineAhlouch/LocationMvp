@@ -40,4 +40,10 @@ Route::middleware('permission:settings.manage')->group(function () {
 
     Route::delete('settings/signature', [SettingsController::class, 'destroySignature'])
         ->name('settings.signature.destroy');
+
+    Route::post('settings/stamp', [SettingsController::class, 'updateStamp'])
+        ->name('settings.stamp.update');
+
+    Route::delete('settings/stamp', [SettingsController::class, 'destroyStamp'])
+        ->name('settings.stamp.destroy');
 });

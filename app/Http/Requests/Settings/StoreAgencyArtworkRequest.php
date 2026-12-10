@@ -4,7 +4,7 @@ namespace App\Http\Requests\Settings;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreAgencySignatureRequest extends FormRequest
+class StoreAgencyArtworkRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -12,9 +12,10 @@ class StoreAgencySignatureRequest extends FormRequest
     }
 
     /**
-     * Signature artwork is a single web image printed at a small size on the
-     * contract, so a modest cap keeps uploads responsive. SVG is excluded on
-     * purpose — it can carry script and the public disk serves it verbatim.
+     * Agency artwork (signature or stamp) is a single web image printed at a
+     * small size on the contract, so a modest cap keeps uploads responsive.
+     * SVG is excluded on purpose — it can carry script and the public disk
+     * serves it verbatim.
      *
      * @return array<string, array<int, mixed>>
      */

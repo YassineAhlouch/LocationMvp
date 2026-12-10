@@ -274,6 +274,26 @@
     object-fit: contain;
 }
 
+.atlas-contract .sig-artwork {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2mm;
+    width: 100%;
+    height: 100%;
+}
+
+.atlas-contract .sig-artwork.has-stamp .sig-image {
+    width: 28mm;
+    height: 22mm;
+}
+
+.atlas-contract .stamp-image {
+    width: 18mm;
+    height: 18mm;
+    object-fit: contain;
+}
+
 .atlas-contract .sign-side .cap {
     margin-top: 1.5mm;
     font-weight: 700;

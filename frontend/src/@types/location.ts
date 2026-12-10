@@ -719,6 +719,8 @@ export type Agency = {
     logo: string | null
     /** Uploaded agency signature printed where the agency (loueur) signs. */
     signature: string | null
+    /** Official agency stamp printed next to the signature. */
+    stamp: string | null
     daily_mileage_allowance: number
     extra_mileage_fee_per_km: number
     default_tax_rate: number | null

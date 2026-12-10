@@ -66,10 +66,12 @@ class ReservationContractService
     }
 
     /**
-     * The agency letterhead printed on one reservation. The signature is the
-     * snapshot taken when the booking was created/signed, so replacing the
-     * agency artwork never rewrites a contract that was already issued.
-     * Reservations predating the snapshot fall back to the live signature.
+     * The agency letterhead printed on one reservation. The signature and
+     * stamp are the snapshots taken when the booking was created/signed, so
+     * replacing the agency artwork never rewrites a contract that was already
+     * issued. A null snapshot means the contract was issued without that
+     * artwork, so it keeps printing the blank line for a handwritten signature
+     * instead of picking up artwork added by the agency later.
      *
      * @return array<string, mixed>
      */
@@ -77,8 +79,8 @@ class ReservationContractService
     {
         $letterhead = (new AgencyResource($agency))->resolve();
 
-        $letterhead['signature'] = $reservation->agency_signature_path
-            ?? $letterhead['signature'];
+        $letterhead['signature'] = $reservation->agency_signature_path;
+        $letterhead['stamp'] = $reservation->agency_stamp_path;
 
         return $letterhead;
     }

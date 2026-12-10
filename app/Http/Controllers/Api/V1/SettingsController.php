@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Settings\StoreAgencySignatureRequest;
+use App\Http\Requests\Settings\StoreAgencyArtworkRequest;
 use App\Http\Requests\Settings\UpdateAgencyCurrencyRequest;
 use App\Http\Requests\Settings\UpdateAgencyRentalSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencySystemSettingsRequest;
@@ -149,34 +149,29 @@ class SettingsController extends Controller
     /**
      * Store the agency's signature artwork. It is printed automatically where
      * the agency (loueur) signs the contract, so staff never have to paste it
-     * by hand. Replacing it deletes the previous file.
+     * by hand.
      */
-    public function updateSignature(StoreAgencySignatureRequest $request): JsonResponse
+    public function updateSignature(StoreAgencyArtworkRequest $request): JsonResponse
     {
-        $agency = $request->user()->agency;
-
-        abort_if($agency === null, 404, 'No agency is associated with this account.');
-
-        $previous = $agency->signature_path;
-
-        $path = $request->file('file')->store('agencies/signatures', 'public');
-
-        $agency->update(['signature_path' => '/storage/'.$path]);
-
-        $this->deleteSignatureFile($previous);
-
-        $this->logActivity(
-            'settings',
-            'updated',
-            $agency,
-            $request->user(),
-            'Agency signature updated',
-            ['signature_path' => $previous],
-            ['signature_path' => $agency->signature_path],
+        return $this->storeArtwork(
+            $request,
+            'signature_path',
+            'agencies/signatures',
+            'Agency signature',
         );
+    }
 
-        return response()->json(
-            (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
+    /**
+     * Store the agency's official stamp, printed next to the signature on
+     * contracts and invoices.
+     */
+    public function updateStamp(StoreAgencyArtworkRequest $request): JsonResponse
+    {
+        return $this->storeArtwork(
+            $request,
+            'stamp_path',
+            'agencies/stamps',
+            'Agency stamp',
         );
     }
 
@@ -186,25 +181,83 @@ class SettingsController extends Controller
      */
     public function destroySignature(Request $request): JsonResponse
     {
+        return $this->destroyArtwork($request, 'signature_path', 'Agency signature');
+    }
+
+    /**
+     * Remove the uploaded stamp; documents then print only the signature (or
+     * a blank line when that is missing too).
+     */
+    public function destroyStamp(Request $request): JsonResponse
+    {
+        return $this->destroyArtwork($request, 'stamp_path', 'Agency stamp');
+    }
+
+    /**
+     * Save one artwork column and drop the file it replaces. Files still
+     * referenced by issued reservations are retained.
+     */
+    private function storeArtwork(
+        StoreAgencyArtworkRequest $request,
+        string $column,
+        string $directory,
+        string $label,
+    ): JsonResponse {
         $agency = $request->user()->agency;
 
         abort_if($agency === null, 404, 'No agency is associated with this account.');
 
-        $previous = $agency->signature_path;
+        $previous = $agency->{$column};
+
+        $path = $request->file('file')->store($directory, 'public');
+
+        $agency->update([$column => '/storage/'.$path]);
+
+        $this->deleteArtworkFile($previous);
+
+        $this->logActivity(
+            'settings',
+            'updated',
+            $agency,
+            $request->user(),
+            $label.' updated',
+            [$column => $previous],
+            [$column => $agency->{$column}],
+        );
+
+        return response()->json(
+            (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
+        );
+    }
+
+    /**
+     * Clear one artwork column and delete its file when nothing references
+     * it anymore.
+     */
+    private function destroyArtwork(
+        Request $request,
+        string $column,
+        string $label,
+    ): JsonResponse {
+        $agency = $request->user()->agency;
+
+        abort_if($agency === null, 404, 'No agency is associated with this account.');
+
+        $previous = $agency->{$column};
 
         if ($previous !== null) {
-            $agency->update(['signature_path' => null]);
+            $agency->update([$column => null]);
 
-            $this->deleteSignatureFile($previous);
+            $this->deleteArtworkFile($previous);
 
             $this->logActivity(
                 'settings',
                 'updated',
                 $agency,
                 $request->user(),
-                'Agency signature removed',
-                ['signature_path' => $previous],
-                ['signature_path' => null],
+                $label.' removed',
+                [$column => $previous],
+                [$column => null],
             );
         }
 
@@ -217,15 +270,22 @@ class SettingsController extends Controller
      * Public URLs are stored as /storage/... so they resolve through the app;
      * the disk path is the same value without that prefix. A file still
      * referenced by an issued reservation is kept, because that contract must
-     * keep the signature it was printed with.
+     * keep the artwork it was printed with.
      */
-    private function deleteSignatureFile(?string $url): void
+    private function deleteArtworkFile(?string $url): void
     {
         if ($url === null) {
             return;
         }
 
-        if (Reservation::query()->where('agency_signature_path', $url)->exists()) {
+        $isReferenced = Reservation::query()
+            ->where(function ($query) use ($url) {
+                $query->where('agency_signature_path', $url)
+                    ->orWhere('agency_stamp_path', $url);
+            })
+            ->exists();
+
+        if ($isReferenced) {
             return;
         }
 
