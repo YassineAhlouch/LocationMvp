@@ -34,6 +34,8 @@ class AgencyFactory extends Factory
                 ['name' => 'Classic (letterhead)'],
             )->getKey(),
             'is_active' => true,
+            'apply_signature' => true,
+            'apply_stamp' => true,
         ];
     }
 }

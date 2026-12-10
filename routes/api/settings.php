@@ -35,6 +35,9 @@ Route::middleware('permission:settings.manage')->group(function () {
     Route::patch('settings/system', [SettingsController::class, 'updateSystemSettings'])
         ->name('settings.system.update');
 
+    Route::patch('settings/artwork', [SettingsController::class, 'updateArtworkSettings'])
+        ->name('settings.artwork.update');
+
     Route::post('settings/signature', [SettingsController::class, 'updateSignature'])
         ->name('settings.signature.update');
 

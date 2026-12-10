@@ -1663,6 +1663,9 @@
             "agencySignatureRemoveFailed": "Could not remove the agency signature",
             "agencySignatureType": "Upload a PNG, JPG or WebP image.",
             "agencySignatureSize": "The image must be 2 MB or smaller.",
+            "agencySignatureApply": "Apply the signature on reservations",
+            "agencySignatureApplyHint": "When unchecked, new reservations are issued without the signature. Contracts already issued keep theirs.",
+            "agencySignatureApplyFailed": "Could not update the signature setting",
             "agencyStamp": "Agency stamp",
             "agencyStampHint": "Upload an image of the official agency stamp. It is printed on contracts and invoices next to the signature.",
             "agencyStampPreview": "Agency stamp",
@@ -1671,7 +1674,10 @@
             "agencyStampSaved": "Agency stamp saved",
             "agencyStampRemoved": "Agency stamp removed",
             "agencyStampFailed": "Could not save the agency stamp",
-            "agencyStampRemoveFailed": "Could not remove the agency stamp"
+            "agencyStampRemoveFailed": "Could not remove the agency stamp",
+            "agencyStampApply": "Apply the stamp on reservations",
+            "agencyStampApplyHint": "When unchecked, new reservations are issued without the stamp. Contracts already issued keep theirs.",
+            "agencyStampApplyFailed": "Could not update the stamp setting"
         },
         "profile": {
             "title": "Basic information",

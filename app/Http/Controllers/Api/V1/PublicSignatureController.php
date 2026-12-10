@@ -62,6 +62,7 @@ class PublicSignatureController extends Controller
 
         // Atomic guard: two simultaneous submits must not overwrite each
         // other; the first one to flip signed_at wins.
+        $agency = $reservation->agency;
         $signed = Reservation::query()
             ->whereKey($reservation->id)
             ->whereNull('signature_signed_at')
@@ -71,9 +72,14 @@ class PublicSignatureController extends Controller
                 'signature_signed_at' => now(),
                 'signature_signed_ip' => $request->ip(),
                 // Freeze the agency artwork current at the actual signing
-                // moment, so a later signature change cannot alter it.
-                'agency_signature_path' => $reservation->agency?->signature_path,
-                'agency_stamp_path' => $reservation->agency?->stamp_path,
+                // moment, so a later artwork change cannot alter it. The apply
+                // flags disable the artwork for contracts signed from now on.
+                'agency_signature_path' => $agency !== null && $agency->apply_signature
+                    ? $agency->signature_path
+                    : null,
+                'agency_stamp_path' => $agency !== null && $agency->apply_stamp
+                    ? $agency->stamp_path
+                    : null,
             ]);
 
         if ($signed === 0) {

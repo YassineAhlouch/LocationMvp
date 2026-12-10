@@ -299,6 +299,35 @@ class OnlineSignatureTest extends TestCase
         );
     }
 
+    public function test_signing_with_artwork_disabled_freezes_no_artwork(): void
+    {
+        $reservation = $this->reservation([
+            'agency_signature_path' => '/storage/agencies/signatures/old.png',
+            'agency_stamp_path' => '/storage/agencies/stamps/old.png',
+        ]);
+        $link = $this->issuedLink($reservation);
+
+        // The agency stops applying its artwork before the client signs.
+        $this->agency->update([
+            'apply_signature' => false,
+            'apply_stamp' => false,
+        ]);
+
+        $this->postJson('/api/v1/signature/'.$link['token'], [
+            'signer_name' => 'Jane Doe',
+            'signature' => self::PNG,
+            'consent' => true,
+        ])
+            ->assertOk()
+            ->assertJsonPath('agency.signature', null)
+            ->assertJsonPath('agency.stamp', null);
+
+        $reservation->refresh();
+
+        $this->assertNull($reservation->agency_signature_path);
+        $this->assertNull($reservation->agency_stamp_path);
+    }
+
     public function test_a_second_signature_is_rejected_without_overwriting_the_first(): void
     {
         $reservation = $this->reservation();

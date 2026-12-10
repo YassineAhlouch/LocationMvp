@@ -649,4 +649,46 @@ class RentalSettingsTest extends TestCase
             $reservation->agency_stamp_path,
         );
     }
+
+    public function test_artwork_apply_flags_can_be_toggled(): void
+    {
+        $agency = Agency::factory()->create();
+        $actor = $this->actor($agency, ['settings.manage']);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson('/api/v1/settings/artwork', [
+                'apply_signature' => false,
+                'apply_stamp' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('apply_signature', false)
+            ->assertJsonPath('apply_stamp', false);
+
+        $agency->refresh();
+
+        $this->assertFalse($agency->apply_signature);
+        $this->assertFalse($agency->apply_stamp);
+    }
+
+    public function test_new_reservations_are_issued_without_artwork_when_the_apply_flags_are_off(): void
+    {
+        $agency = Agency::factory()->create([
+            'signature_path' => '/storage/agencies/signatures/signature.png',
+            'stamp_path' => '/storage/agencies/stamps/stamp.png',
+            'apply_signature' => false,
+            'apply_stamp' => false,
+        ]);
+        $actor = $this->actor($agency, ['reservations.*']);
+        $car = $this->car($agency);
+        $client = $this->client($agency);
+
+        $this->actingAs($actor, 'sanctum')
+            ->postJson('/api/v1/reservations', $this->storePayload($car, $client))
+            ->assertCreated();
+
+        $reservation = Reservation::query()->latest('id')->firstOrFail();
+
+        $this->assertNull($reservation->agency_signature_path);
+        $this->assertNull($reservation->agency_stamp_path);
+    }
 }

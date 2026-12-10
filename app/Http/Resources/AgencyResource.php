@@ -34,6 +34,9 @@ class AgencyResource extends JsonResource
             'signature' => $this->signature_path,
             // Official stamp printed next to the agency signature.
             'stamp' => $this->stamp_path,
+            // Whether the uploaded artwork is applied to reservations.
+            'apply_signature' => (bool) ($this->apply_signature ?? true),
+            'apply_stamp' => (bool) ($this->apply_stamp ?? true),
             'daily_mileage_allowance' => (int) $this->daily_mileage_allowance,
             'extra_mileage_fee_per_km' => (float) $this->extra_mileage_fee_per_km,
             // Null means "not configured": the booking engine falls back to

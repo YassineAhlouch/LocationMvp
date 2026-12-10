@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'logo_path',
     'signature_path',
     'stamp_path',
+    'apply_signature',
+    'apply_stamp',
     'daily_mileage_allowance',
     'extra_mileage_fee_per_km',
     'default_tax_rate',
@@ -61,6 +63,8 @@ class Agency extends Model
             'show_price_per_additional_km' => 'boolean',
             'color_reservation_rows' => 'boolean',
             'digital_signature_enabled' => 'boolean',
+            'apply_signature' => 'boolean',
+            'apply_stamp' => 'boolean',
             'default_period' => PeriodPreset::class,
             'is_active' => 'boolean',
         ];

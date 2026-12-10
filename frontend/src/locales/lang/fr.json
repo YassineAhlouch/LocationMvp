@@ -1663,6 +1663,9 @@
             "agencySignatureRemoveFailed": "Impossible de supprimer la signature de l'agence",
             "agencySignatureType": "Téléversez une image PNG, JPG ou WebP.",
             "agencySignatureSize": "L'image doit faire 2 Mo ou moins.",
+            "agencySignatureApply": "Appliquer la signature sur les réservations",
+            "agencySignatureApplyHint": "Si décoché, les nouvelles réservations sont émises sans la signature. Les contrats déjà émis conservent la leur.",
+            "agencySignatureApplyFailed": "Impossible de modifier le réglage de la signature",
             "agencyStamp": "Cachet de l'agence",
             "agencyStampHint": "Téléversez une image du cachet officiel de l'agence. Il est imprimé sur les contrats et factures à côté de la signature.",
             "agencyStampPreview": "Cachet de l'agence",
@@ -1671,7 +1674,10 @@
             "agencyStampSaved": "Cachet de l'agence enregistré",
             "agencyStampRemoved": "Cachet de l'agence supprimé",
             "agencyStampFailed": "Impossible d'enregistrer le cachet de l'agence",
-            "agencyStampRemoveFailed": "Impossible de supprimer le cachet de l'agence"
+            "agencyStampRemoveFailed": "Impossible de supprimer le cachet de l'agence",
+            "agencyStampApply": "Appliquer le cachet sur les réservations",
+            "agencyStampApplyHint": "Si décoché, les nouvelles réservations sont émises sans le cachet. Les contrats déjà émis conservent le leur.",
+            "agencyStampApplyFailed": "Impossible de modifier le réglage du cachet"
         },
         "profile": {
             "title": "Informations de base",

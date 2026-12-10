@@ -110,8 +110,14 @@ class CreateReservationAction
                 'price_per_additional_km' => $data['price_per_additional_km'] ?? $agency?->default_price_per_additional_km ?? 0,
                 // Frozen so a later agency signature change never rewrites an
                 // already issued contract. The file is kept while referenced.
-                'agency_signature_path' => $agency?->signature_path,
-                'agency_stamp_path' => $agency?->stamp_path,
+                // The apply flags decide whether the artwork is used at all;
+                // disabling them only affects reservations issued from now on.
+                'agency_signature_path' => $agency !== null && $agency->apply_signature
+                    ? $agency->signature_path
+                    : null,
+                'agency_stamp_path' => $agency !== null && $agency->apply_stamp
+                    ? $agency->stamp_path
+                    : null,
                 'remarks' => $data['remarks'] ?? null,
                 'created_by' => $actor->id,
             ]);

@@ -22,6 +22,7 @@ import {
     apiUpdateAgencyRentalSettings,
     apiUploadAgencySignature,
     apiUploadAgencyStamp,
+    apiUpdateAgencyArtworkSettings,
 } from '@/services/LocationService'
 import { currencyCode } from './shared'
 import { isVerbGranted } from './PermissionChecklist'
@@ -132,12 +133,15 @@ const RentalSettings = () => {
     const [form, setForm] = useState<RentalSettingsForm>(emptyForm)
     const [signature, setSignature] = useState<string | null>(null)
     const [stamp, setStamp] = useState<string | null>(null)
+    const [applySignature, setApplySignature] = useState(true)
+    const [applyStamp, setApplyStamp] = useState(true)
     const [signatureMode, setSignatureMode] = useState<SignatureMode>('upload')
     const [padEmpty, setPadEmpty] = useState(true)
     const [uploadingSignature, setUploadingSignature] = useState(false)
     const [removingSignature, setRemovingSignature] = useState(false)
     const [uploadingStamp, setUploadingStamp] = useState(false)
     const [removingStamp, setRemovingStamp] = useState(false)
+    const [updatingArtwork, setUpdatingArtwork] = useState(false)
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const padRef = useRef<SignaturePadHandle>(null)
@@ -151,6 +155,8 @@ const RentalSettings = () => {
                     setForm(fromAgency(agency))
                     setSignature(agency.signature)
                     setStamp(agency.stamp)
+                    setApplySignature(agency.apply_signature)
+                    setApplyStamp(agency.apply_stamp)
                 }
             })
             .catch(() => {
@@ -389,6 +395,62 @@ const RentalSettings = () => {
             )
         } finally {
             setRemovingStamp(false)
+        }
+    }
+
+    const handleApplySignatureChange = async (checked: boolean) => {
+        const previous = applySignature
+        setApplySignature(checked)
+        setUpdatingArtwork(true)
+
+        try {
+            const agency = await apiUpdateAgencyArtworkSettings({
+                apply_signature: checked,
+            })
+            setApplySignature(agency.apply_signature)
+            setApplyStamp(agency.apply_stamp)
+            void mutate(AGENCY_SWR_KEY, agency, false)
+        } catch {
+            setApplySignature(previous)
+            toast.push(
+                <Notification
+                    type="danger"
+                    title={t(
+                        'settings.rental.agencySignatureApplyFailed',
+                        'Could not update the signature setting',
+                    )}
+                />,
+            )
+        } finally {
+            setUpdatingArtwork(false)
+        }
+    }
+
+    const handleApplyStampChange = async (checked: boolean) => {
+        const previous = applyStamp
+        setApplyStamp(checked)
+        setUpdatingArtwork(true)
+
+        try {
+            const agency = await apiUpdateAgencyArtworkSettings({
+                apply_stamp: checked,
+            })
+            setApplySignature(agency.apply_signature)
+            setApplyStamp(agency.apply_stamp)
+            void mutate(AGENCY_SWR_KEY, agency, false)
+        } catch {
+            setApplyStamp(previous)
+            toast.push(
+                <Notification
+                    type="danger"
+                    title={t(
+                        'settings.rental.agencyStampApplyFailed',
+                        'Could not update the stamp setting',
+                    )}
+                />,
+            )
+        } finally {
+            setUpdatingArtwork(false)
         }
     }
 
@@ -766,6 +828,35 @@ const RentalSettings = () => {
                                     </div>
                                 </div>
                             )}
+
+                            <div className="mt-4 flex items-start justify-between gap-4 border-t border-gray-200 pt-3 dark:border-gray-700">
+                                <div>
+                                    <label
+                                        htmlFor="apply-signature"
+                                        className="block text-sm font-medium"
+                                    >
+                                        {t(
+                                            'settings.rental.agencySignatureApply',
+                                            'Apply the signature on reservations',
+                                        )}
+                                    </label>
+                                    <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'settings.rental.agencySignatureApplyHint',
+                                            'When unchecked, new reservations are issued without the signature. Contracts already issued keep theirs.',
+                                        )}
+                                    </p>
+                                </div>
+                                <Switcher
+                                    id="apply-signature"
+                                    name="apply_signature"
+                                    checked={applySignature}
+                                    disabled={updatingArtwork}
+                                    onChange={(checked) =>
+                                        void handleApplySignatureChange(checked)
+                                    }
+                                />
+                            </div>
                         </div>
 
                         <div className="max-w-4xl rounded-xl border border-gray-200 p-4 dark:border-gray-700">
@@ -816,6 +907,35 @@ const RentalSettings = () => {
                                         {t('settings.rental.agencyStampRemove', 'Remove stamp')}
                                     </Button>
                                 ) : null}
+                            </div>
+
+                            <div className="mt-4 flex items-start justify-between gap-4 border-t border-gray-200 pt-3 dark:border-gray-700">
+                                <div>
+                                    <label
+                                        htmlFor="apply-stamp"
+                                        className="block text-sm font-medium"
+                                    >
+                                        {t(
+                                            'settings.rental.agencyStampApply',
+                                            'Apply the stamp on reservations',
+                                        )}
+                                    </label>
+                                    <p className="mt-1 max-w-xl text-xs text-gray-500 dark:text-gray-400">
+                                        {t(
+                                            'settings.rental.agencyStampApplyHint',
+                                            'When unchecked, new reservations are issued without the stamp. Contracts already issued keep theirs.',
+                                        )}
+                                    </p>
+                                </div>
+                                <Switcher
+                                    id="apply-stamp"
+                                    name="apply_stamp"
+                                    checked={applyStamp}
+                                    disabled={updatingArtwork}
+                                    onChange={(checked) =>
+                                        void handleApplyStampChange(checked)
+                                    }
+                                />
                             </div>
                         </div>
                     </>

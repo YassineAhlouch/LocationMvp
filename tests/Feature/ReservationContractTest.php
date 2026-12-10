@@ -297,6 +297,27 @@ class ReservationContractTest extends TestCase
             ->assertJsonPath('agency.stamp', null);
     }
 
+    public function test_disabling_artwork_does_not_change_already_issued_contracts(): void
+    {
+        $actor = $this->actor(['reservations.view']);
+        $reservation = $this->reservation([
+            'agency_signature_path' => '/storage/agencies/signatures/signature.png',
+            'agency_stamp_path' => '/storage/agencies/stamps/stamp.png',
+        ]);
+
+        // The agency stops applying its artwork from now on.
+        $this->agency->update([
+            'apply_signature' => false,
+            'apply_stamp' => false,
+        ]);
+
+        $this->actingAs($actor, 'sanctum')
+            ->getJson("/api/v1/reservations/{$reservation->id}/contract")
+            ->assertOk()
+            ->assertJsonPath('agency.signature', '/storage/agencies/signatures/signature.png')
+            ->assertJsonPath('agency.stamp', '/storage/agencies/stamps/stamp.png');
+    }
+
     public function test_agency_endpoint_returns_the_authenticated_users_agency(): void
     {
         $actor = $this->actor([]);

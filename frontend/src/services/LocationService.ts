@@ -454,6 +454,20 @@ export const apiDeleteAgencyStamp = () =>
         method: 'delete',
     })
 
+/**
+ * Switches that decide whether the uploaded signature/stamp is applied to
+ * reservations. Already-issued contracts keep their frozen artwork.
+ */
+export const apiUpdateAgencyArtworkSettings = (settings: {
+    apply_signature?: boolean
+    apply_stamp?: boolean
+}) =>
+    ApiService.fetchDataWithAxios<Agency>({
+        url: '/v1/settings/artwork',
+        method: 'patch',
+        data: settings,
+    })
+
 // ---- Subscription --------------------------------------------------------
 
 /**

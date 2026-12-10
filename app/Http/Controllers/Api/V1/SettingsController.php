@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\StoreAgencyArtworkRequest;
+use App\Http\Requests\Settings\UpdateAgencyArtworkSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencyCurrencyRequest;
 use App\Http\Requests\Settings\UpdateAgencyRentalSettingsRequest;
 use App\Http\Requests\Settings\UpdateAgencySystemSettingsRequest;
@@ -172,6 +173,37 @@ class SettingsController extends Controller
             'stamp_path',
             'agencies/stamps',
             'Agency stamp',
+        );
+    }
+
+    /**
+     * Toggle whether the uploaded signature and/or stamp is applied to
+     * reservations. Already-issued contracts keep their frozen artwork; the
+     * switch only affects reservations created or signed from now on.
+     */
+    public function updateArtworkSettings(UpdateAgencyArtworkSettingsRequest $request): JsonResponse
+    {
+        $agency = $request->user()->agency;
+
+        abort_if($agency === null, 404, 'No agency is associated with this account.');
+
+        $fields = ['apply_signature', 'apply_stamp'];
+        $old = $agency->only($fields);
+
+        $agency->update($request->validated());
+
+        $this->logActivity(
+            'settings',
+            'updated',
+            $agency,
+            $request->user(),
+            'Agency artwork settings updated',
+            $old,
+            $agency->only($fields),
+        );
+
+        return response()->json(
+            (new AgencyResource($agency->fresh()->load(['invoiceTemplate', 'currency'])))->resolve(),
         );
     }
 

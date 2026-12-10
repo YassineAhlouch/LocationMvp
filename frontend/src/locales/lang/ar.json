@@ -1636,6 +1636,9 @@
             "agencySignatureRemoveFailed": "تعذّر حذف توقيع الوكالة",
             "agencySignatureType": "حمّل صورة PNG أو JPG أو WebP.",
             "agencySignatureSize": "يجب ألا يتجاوز حجم الصورة 2 ميغابايت.",
+            "agencySignatureApply": "تطبيق التوقيع على الحجوزات",
+            "agencySignatureApplyHint": "عند إلغاء التحديد، تُصدر الحجوزات الجديدة بدون التوقيع. تحتفظ العقود الصادرة بالفعل بتوقيعها.",
+            "agencySignatureApplyFailed": "تعذّر تحديث إعداد التوقيع",
             "agencyStamp": "ختم الوكالة",
             "agencyStampHint": "حمّل صورة الختم الرسمي للوكالة. يُطبع على العقود والفواتير بجانب التوقيع.",
             "agencyStampPreview": "ختم الوكالة",
@@ -1644,7 +1647,10 @@
             "agencyStampSaved": "تم حفظ ختم الوكالة",
             "agencyStampRemoved": "تم حذف ختم الوكالة",
             "agencyStampFailed": "تعذّر حفظ ختم الوكالة",
-            "agencyStampRemoveFailed": "تعذّر حذف ختم الوكالة"
+            "agencyStampRemoveFailed": "تعذّر حذف ختم الوكالة",
+            "agencyStampApply": "تطبيق الختم على الحجوزات",
+            "agencyStampApplyHint": "عند إلغاء التحديد، تُصدر الحجوزات الجديدة بدون الختم. تحتفظ العقود الصادرة بالفعل بختمها.",
+            "agencyStampApplyFailed": "تعذّر تحديث إعداد الختم"
         },
         "profile": {
             "title": "المعلومات الأساسية",

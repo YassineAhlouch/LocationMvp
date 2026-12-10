@@ -721,6 +721,10 @@ export type Agency = {
     signature: string | null
     /** Official agency stamp printed next to the signature. */
     stamp: string | null
+    /** Whether the signature is applied to reservations. */
+    apply_signature: boolean
+    /** Whether the stamp is applied to reservations. */
+    apply_stamp: boolean
     daily_mileage_allowance: number
     extra_mileage_fee_per_km: number
     default_tax_rate: number | null
