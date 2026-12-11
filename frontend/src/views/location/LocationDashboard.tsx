@@ -9,6 +9,7 @@ import Avatar from '@/components/ui/Avatar'
 import GrowShrinkTag from '@/components/shared/GrowShrinkTag'
 import Divider from '@/components/shared/Divider'
 import Progress from '@/components/ui/Progress'
+import Pagination from '@/components/ui/Pagination'
 import { TbSum } from 'react-icons/tb'
 import { Rectangle } from 'recharts'
 import { LineChart, BarChart, PieChart } from '@/components/shared/Chart'
@@ -718,82 +719,112 @@ type TopVehiclesProps = {
     vehicles: CarReport[]
 }
 
+const TOP_VEHICLES_PAGE_SIZE = 8
+
 const TopVehicles = ({ vehicles }: TopVehiclesProps) => {
     const { t } = useTranslation()
+    const [pageIndex, setPageIndex] = useState(1)
+
+    const pageCount = Math.max(
+        1,
+        Math.ceil(vehicles.length / TOP_VEHICLES_PAGE_SIZE),
+    )
+    const currentPage = Math.min(pageIndex, pageCount)
+    const visibleVehicles = vehicles.slice(
+        (currentPage - 1) * TOP_VEHICLES_PAGE_SIZE,
+        currentPage * TOP_VEHICLES_PAGE_SIZE,
+    )
+
+    useEffect(() => {
+        setPageIndex(1)
+    }, [vehicles])
+
     return (
         <Card bodyClass="p-0">
             <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
                 <h5>{t('dashboard.topPerformingVehicles')}</h5>
             </div>
             {vehicles.length > 0 ? (
-                <Table>
-                    <THead>
-                        <Tr>
-                            <Th>{t('dashboard.vehicle')}</Th>
-                            <Th>{t('dashboard.revenue')}</Th>
-                            <Th>{t('dashboard.expenses')}</Th>
-                            <Th>{t('dashboard.margin')}</Th>
-                            <Th>{t('dashboard.bookedDays')}</Th>
-                        </Tr>
-                    </THead>
-                    <TBody>
-                        {vehicles.map((vehicle) => (
-                            <Tr key={vehicle.car_id}>
-                                <Td>
-                                    <Link
-                                        to={`${APPS_PREFIX_PATH}/vehicules/${vehicle.car_id}/overview`}
-                                        className="group flex items-center gap-2"
-                                    >
-                                        <Avatar
-                                            shape="round"
-                                            size={35}
-                                            className="vehicle-avatar shrink-0"
-                                            src={vehicle.image ?? undefined}
-                                            icon={<LiCar />}
-                                            alt={vehicle.registration_number}
-                                        />
-                                        <div>
-                                            <span className="font-medium heading-text group-hover:text-primary">
-                                                {
-                                                    vehicle.registration_number
-                                                }
-                                            </span>
-                                            {vehicle.brand && (
-                                                <div className="text-xs text-gray-500 dark:text-gray-400">
-                                                    {vehicle.brand}
-                                                    {vehicle.model
-                                                        ? ` · ${vehicle.model}`
-                                                        : ''}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </Link>
-                                </Td>
-                                <Td className="heading-text">
-                                    {money(vehicle.revenue)}
-                                </Td>
-                                <Td className="heading-text">
-                                    {money(vehicle.expenses)}
-                                </Td>
-                                <Td>
-                                    <span
-                                        className={classNames(
-                                            'heading-text font-medium',
-                                            vehicle.margin >= 0
-                                                ? 'text-success'
-                                                : 'text-error',
-                                        )}
-                                    >
-                                        {money(vehicle.margin)}
-                                    </span>
-                                </Td>
-                                <Td className="heading-text">
-                                    {vehicle.booked_days}
-                                </Td>
+                <>
+                    <Table compact>
+                        <THead>
+                            <Tr>
+                                <Th>{t('dashboard.vehicle')}</Th>
+                                <Th>{t('dashboard.revenue')}</Th>
+                                <Th>{t('dashboard.expenses')}</Th>
+                                <Th>{t('dashboard.margin')}</Th>
+                                <Th>{t('dashboard.bookedDays')}</Th>
                             </Tr>
-                        ))}
-                    </TBody>
-                </Table>
+                        </THead>
+                        <TBody>
+                            {visibleVehicles.map((vehicle) => (
+                                <Tr key={vehicle.car_id}>
+                                    <Td>
+                                        <Link
+                                            to={`${APPS_PREFIX_PATH}/vehicules/${vehicle.car_id}/overview`}
+                                            className="group flex items-center gap-2"
+                                        >
+                                            <Avatar
+                                                shape="round"
+                                                size={30}
+                                                className="vehicle-avatar shrink-0"
+                                                src={vehicle.image ?? undefined}
+                                                icon={<LiCar />}
+                                                alt={vehicle.registration_number}
+                                            />
+                                            <div>
+                                                <span className="font-medium heading-text group-hover:text-primary">
+                                                    {
+                                                        vehicle.registration_number
+                                                    }
+                                                </span>
+                                                {vehicle.brand && (
+                                                    <div className="text-xs text-gray-500 dark:text-gray-400">
+                                                        {vehicle.brand}
+                                                        {vehicle.model
+                                                            ? ` · ${vehicle.model}`
+                                                            : ''}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </Link>
+                                    </Td>
+                                    <Td className="heading-text">
+                                        {money(vehicle.revenue)}
+                                    </Td>
+                                    <Td className="heading-text">
+                                        {money(vehicle.expenses)}
+                                    </Td>
+                                    <Td>
+                                        <span
+                                            className={classNames(
+                                                'heading-text font-medium',
+                                                vehicle.margin >= 0
+                                                    ? 'text-success'
+                                                    : 'text-error',
+                                            )}
+                                        >
+                                            {money(vehicle.margin)}
+                                        </span>
+                                    </Td>
+                                    <Td className="heading-text">
+                                        {vehicle.booked_days}
+                                    </Td>
+                                </Tr>
+                            ))}
+                        </TBody>
+                    </Table>
+                    {pageCount > 1 && (
+                        <div className="flex items-center justify-end border-t border-gray-200 p-3 dark:border-gray-700">
+                            <Pagination
+                                pageSize={TOP_VEHICLES_PAGE_SIZE}
+                                currentPage={currentPage}
+                                total={vehicles.length}
+                                onChange={setPageIndex}
+                            />
+                        </div>
+                    )}
+                </>
             ) : (
                 <div className="flex items-center justify-center p-8 text-sm text-gray-400">
                     No vehicle data available
