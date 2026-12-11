@@ -926,8 +926,8 @@ const CarStatistics = ({ carId, range }: CarStatisticsProps) => {
                         })}
                     </p>
                 </div>
-                <div className="max-h-[420px] overflow-auto">
-                    <Table className="text-nowrap">
+                <div className="max-h-[70vh] overflow-auto">
+                    <Table className="text-nowrap" compact>
                         <THead>
                             <Tr>
                                 <Th>#</Th>
