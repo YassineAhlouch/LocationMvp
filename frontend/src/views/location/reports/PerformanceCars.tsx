@@ -4,6 +4,7 @@ import Card from '@/components/ui/Card'
 import Table from '@/components/ui/Table'
 import Button from '@/components/ui/Button'
 import Skeleton from '@/components/ui/Skeleton'
+import Pagination from '@/components/ui/Pagination'
 import IconFrame from '@/components/shared/IconFrame'
 import { BarChart } from '@/components/shared/Chart'
 import { colors } from '@/constants/colors.constant'
@@ -27,6 +28,8 @@ import { useDefaultPeriodRange } from '../useDefaultPeriodRange'
 
 const { Tr, Th, Td, THead, TBody } = Table
 
+const CARS_PAGE_SIZE = 10
+
 const compactMAD = (value: number) => {
     if (Math.abs(value) >= 1e6) {
         return `${(value / 1e6).toFixed(1)}M`
@@ -43,6 +46,7 @@ const PerformanceCars = () => {
     const [cars, setCars] = useState<CarReport[]>([])
     const [loading, setLoading] = useState(true)
     const [historyCar, setHistoryCar] = useState<CarReport | null>(null)
+    const [pageIndex, setPageIndex] = useState(1)
 
     const period = useMemo(() => rangeToQuery(range), [range])
 
@@ -57,6 +61,17 @@ const PerformanceCars = () => {
     useEffect(() => {
         fetchReports()
     }, [fetchReports])
+
+    useEffect(() => {
+        setPageIndex(1)
+    }, [cars])
+
+    const pageCount = Math.max(1, Math.ceil(cars.length / CARS_PAGE_SIZE))
+    const currentPage = Math.min(pageIndex, pageCount)
+    const visibleCars = cars.slice(
+        (currentPage - 1) * CARS_PAGE_SIZE,
+        currentPage * CARS_PAGE_SIZE,
+    )
 
     const totals = useMemo(
         () =>
@@ -186,7 +201,7 @@ const PerformanceCars = () => {
                     <h5>{t('reports.cars.title', 'Vehicle performance')}</h5>
                 </div>
                 {loading ? (
-                    <Table hoverable={false} className="whitespace-nowrap">
+                    <Table hoverable={false} className="whitespace-nowrap" compact>
                         <THead>
                             <Tr>
                                 <Th>{t('reports.cars.columns.vehicle', 'Vehicle')}</Th>
@@ -217,7 +232,7 @@ const PerformanceCars = () => {
                         </TBody>
                     </Table>
                 ) : cars.length > 0 ? (
-                    <Table className="whitespace-nowrap">
+                    <Table className="whitespace-nowrap" compact>
                         <THead>
                             <Tr>
                                 <Th>{t('reports.cars.columns.vehicle', 'Vehicle')}</Th>
@@ -231,7 +246,7 @@ const PerformanceCars = () => {
                             </Tr>
                         </THead>
                         <TBody>
-                            {cars.map((car) => (
+                            {visibleCars.map((car) => (
                                 <Tr key={car.car_id}>
                                     <Td>
                                         <div className="flex items-center gap-2">
@@ -309,6 +324,16 @@ const PerformanceCars = () => {
                             'No vehicle data available',
                         )}
                     />
+                )}
+                {!loading && cars.length > 0 && pageCount > 1 && (
+                    <div className="flex items-center justify-end border-t border-gray-200 p-3 dark:border-gray-700">
+                        <Pagination
+                            pageSize={CARS_PAGE_SIZE}
+                            currentPage={currentPage}
+                            total={cars.length}
+                            onChange={setPageIndex}
+                        />
+                    </div>
                 )}
             </Card>
 

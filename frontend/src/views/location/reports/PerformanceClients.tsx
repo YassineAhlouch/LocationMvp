@@ -5,6 +5,7 @@ import Table from '@/components/ui/Table'
 import Tag from '@/components/ui/Tag'
 import Button from '@/components/ui/Button'
 import Skeleton from '@/components/ui/Skeleton'
+import Pagination from '@/components/ui/Pagination'
 import { BarChart } from '@/components/shared/Chart'
 import { colors } from '@/constants/colors.constant'
 import { apiGetClientReports } from '@/services/LocationService'
@@ -18,6 +19,8 @@ import type { ReportMetric } from './shared'
 import type { ClientReport } from '@/@types/location'
 import { useDefaultPeriodRange } from '../useDefaultPeriodRange'
 const { Tr, Th, Td, THead, TBody } = Table
+
+const CLIENTS_PAGE_SIZE = 10
 
 const compactMAD = (value: number) => {
     if (Math.abs(value) >= 1e6) {
@@ -37,6 +40,7 @@ const PerformanceClients = () => {
     const [historyClient, setHistoryClient] = useState<ClientReport | null>(
         null,
     )
+    const [pageIndex, setPageIndex] = useState(1)
 
     const period = useMemo(() => rangeToQuery(range), [range])
 
@@ -51,6 +55,20 @@ const PerformanceClients = () => {
     useEffect(() => {
         fetchReports()
     }, [fetchReports])
+
+    useEffect(() => {
+        setPageIndex(1)
+    }, [clients])
+
+    const pageCount = Math.max(
+        1,
+        Math.ceil(clients.length / CLIENTS_PAGE_SIZE),
+    )
+    const currentPage = Math.min(pageIndex, pageCount)
+    const visibleClients = clients.slice(
+        (currentPage - 1) * CLIENTS_PAGE_SIZE,
+        currentPage * CLIENTS_PAGE_SIZE,
+    )
 
     const totals = useMemo(
         () =>
@@ -182,7 +200,7 @@ const PerformanceClients = () => {
                     <h5>{t('reports.clients.title', 'Client performance')}</h5>
                 </div>
                 {loading ? (
-                    <Table hoverable={false} className="whitespace-nowrap">
+                    <Table hoverable={false} className="whitespace-nowrap" compact>
                         <THead>
                             <Tr>
                                 <Th>{t('reports.clients.columns.client', 'Client')}</Th>
@@ -214,7 +232,7 @@ const PerformanceClients = () => {
                         </TBody>
                     </Table>
                 ) : clients.length > 0 ? (
-                    <Table className="whitespace-nowrap">
+                    <Table className="whitespace-nowrap" compact>
                         <THead>
                             <Tr>
                                 <Th>{t('reports.clients.columns.client', 'Client')}</Th>
@@ -229,7 +247,7 @@ const PerformanceClients = () => {
                             </Tr>
                         </THead>
                         <TBody>
-                            {clients.map((client) => (
+                            {visibleClients.map((client) => (
                                 <Tr key={client.client_id}>
                                     <Td>
                                         <div className="flex items-center gap-2">
@@ -300,6 +318,16 @@ const PerformanceClients = () => {
                             'No client data available',
                         )}
                     />
+                )}
+                {!loading && clients.length > 0 && pageCount > 1 && (
+                    <div className="flex items-center justify-end border-t border-gray-200 p-3 dark:border-gray-700">
+                        <Pagination
+                            pageSize={CLIENTS_PAGE_SIZE}
+                            currentPage={currentPage}
+                            total={clients.length}
+                            onChange={setPageIndex}
+                        />
+                    </div>
                 )}
             </Card>
 

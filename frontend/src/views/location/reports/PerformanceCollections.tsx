@@ -248,7 +248,7 @@ const PerformanceCollections = () => {
                         <Skeleton height={120} />
                     </div>
                 ) : (
-                    <Table>
+                    <Table compact>
                         <THead>
                             <Tr>
                                 <Th>{t('reports.collections.columns.status', 'Status')}</Th>
