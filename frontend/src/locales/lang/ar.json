@@ -824,6 +824,7 @@
             "financing": {
                 "installmentsCountLabel": "عدد الأقساط",
                 "installmentsCountHint": "يُحسب من المبلغ الممول ومبلغ القسط. يمكنك تغييره.",
+                "unpaidScheduleNotice": "سيؤدي حفظ هذه التغييرات إلى إعادة إنشاء {{n}} قسطًا غير مدفوع. تبقى الأقساط المدفوعة دون تغيير.",
                 "lenderPlaceholder": "البنك أو الممول",
                 "notesPlaceholder": "ملاحظات اختيارية عن هذا التمويل",
                 "leaveBlank": "اتركه فارغًا لتمويل",

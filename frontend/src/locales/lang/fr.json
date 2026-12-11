@@ -851,6 +851,7 @@
             "financing": {
                 "installmentsCountLabel": "Nombre d'échéances",
                 "installmentsCountHint": "Calculé à partir du montant financé et du montant de l'échéance. Vous pouvez toujours le modifier.",
+                "unpaidScheduleNotice": "L'enregistrement de ces modifications régénérera les {{n}} échéances non payées. Les échéances déjà payées restent inchangées.",
                 "lenderPlaceholder": "Banque ou prêteur",
                 "notesPlaceholder": "Notes facultatives sur ce financement",
                 "leaveBlank": "Laissez vide pour financer",

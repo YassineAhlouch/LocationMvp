@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Alert from '@/components/ui/Alert'
 import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { Form, FormItem } from '@/components/ui/Form'
@@ -20,6 +21,7 @@ import type { Translator } from './shared'
 type CarFinancingDialogProps = {
     carId: number
     financing: CarFinancing | null
+    pendingInstallmentsCount?: number
     isOpen: boolean
     onClose: () => void
     onSaved: () => void
@@ -146,6 +148,7 @@ const calculateInstallmentCount = (
 const CarFinancingDialog = ({
     carId,
     financing,
+    pendingInstallmentsCount = 0,
     isOpen,
     onClose,
     onSaved,
@@ -266,6 +269,15 @@ const CarFinancingDialog = ({
 
     return (
         <Form onSubmit={onSubmit}>
+            {financing && pendingInstallmentsCount > 0 && (
+                <Alert showIcon type="warning" className="mb-5">
+                    {t(
+                        'cars.overview.financing.unpaidScheduleNotice',
+                        'Saving these changes will regenerate the {{n}} unpaid installment(s). Installments already paid stay unchanged.',
+                        { n: pendingInstallmentsCount },
+                    )}
+                </Alert>
+            )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormItem
                     label={`${t('activity.field.purchase_date', 'Purchase date')}`}

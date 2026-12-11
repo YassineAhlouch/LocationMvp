@@ -2,7 +2,6 @@
 
 namespace App\Services\Cars;
 
-use App\Enums\InstallmentStatus;
 use App\Models\Car;
 use App\Models\CarFinancing;
 use App\Models\CarInstallment;
@@ -53,11 +52,10 @@ final class CarFinancingService
 
         $financing->save();
 
-        // Only rebuild the schedule while nothing has been settled — paid rows
-        // are committed money and must never be silently rewritten.
-        if ($scheduleChanged && ! $financing->installments()->where('status', InstallmentStatus::Paid)->exists()) {
-            $financing->installments()->delete();
-            $financing->generateInstallments();
+        // Rebuild the schedule when the terms move. Paid rows are kept — they
+        // are committed money — while the pending rows follow the new terms.
+        if ($scheduleChanged) {
+            $financing->rebuildInstallments();
         }
 
         $financing->load('installments');

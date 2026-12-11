@@ -170,6 +170,92 @@ class CarFinancingTest extends TestCase
         );
     }
 
+    public function test_update_rebuilds_the_schedule_and_keeps_paid_installments(): void
+    {
+        $actor = $this->actor(['financing.manage']);
+        $car = $this->car();
+        $financing = CarFinancing::factory()->create([
+            'car_id' => $car->id,
+            'installments_count' => 8,
+            'installment_amount' => 10000,
+            'financed_amount' => 80000,
+            'first_due_date' => today()->addMonth()->startOfMonth()->toDateString(),
+        ]);
+
+        $paid = $financing->installments()->orderBy('installment_number')->first();
+        $paid->markPaid(today(), 'CHQ-1', 10000.0);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson("/api/v1/cars/{$car->id}/financing", [
+                'installments_count' => 4,
+                'installment_amount' => 20000,
+                'financed_amount' => 80000,
+            ])
+            ->assertOk()
+            ->assertJsonPath('installments_count', 4);
+
+        $rows = $financing->installments()->orderBy('installment_number')->get();
+
+        $this->assertCount(4, $rows);
+        $this->assertSame($paid->id, $rows[0]->id);
+        $this->assertSame(InstallmentStatus::Paid, $rows[0]->status);
+        $this->assertSame('CHQ-1', $rows[0]->reference);
+        $this->assertEqualsWithDelta(10000, (float) $rows[0]->amount, 0.01);
+        $this->assertEqualsWithDelta(20000, (float) $rows[1]->amount, 0.01);
+        $this->assertEqualsWithDelta(20000, (float) $rows[2]->amount, 0.01);
+        $this->assertEqualsWithDelta(30000, (float) $rows[3]->amount, 0.01);
+        $this->assertSame(InstallmentStatus::Pending, $rows[3]->status);
+        $this->assertEqualsWithDelta(
+            80000,
+            $rows->sum(fn ($installment) => (float) $installment->amount),
+            0.01,
+        );
+    }
+
+    public function test_update_keeps_a_paid_installment_outside_the_prefix(): void
+    {
+        $actor = $this->actor(['financing.manage']);
+        $car = $this->car();
+        $financing = CarFinancing::factory()->create([
+            'car_id' => $car->id,
+            'installments_count' => 4,
+            'installment_amount' => 10000,
+            'financed_amount' => 40000,
+            'first_due_date' => today()->addMonth()->startOfMonth()->toDateString(),
+        ]);
+
+        $paid = $financing->installments()
+            ->where('installment_number', 3)
+            ->firstOrFail();
+        $paid->markPaid(today(), 'CHQ-3', 10000.0);
+
+        $this->actingAs($actor, 'sanctum')
+            ->patchJson("/api/v1/cars/{$car->id}/financing", [
+                'installments_count' => 4,
+                'installment_amount' => 5000,
+                'financed_amount' => 40000,
+            ])
+            ->assertOk();
+
+        $rows = $financing->installments()->orderBy('installment_number')->get();
+
+        $this->assertCount(4, $rows);
+        $this->assertSame(
+            [1, 2, 3, 4],
+            $rows->pluck('installment_number')->all(),
+        );
+        $this->assertSame($paid->id, $rows[2]->id);
+        $this->assertSame(InstallmentStatus::Paid, $rows[2]->status);
+        $this->assertEqualsWithDelta(5000, (float) $rows[0]->amount, 0.01);
+        $this->assertEqualsWithDelta(5000, (float) $rows[1]->amount, 0.01);
+        $this->assertEqualsWithDelta(20000, (float) $rows[3]->amount, 0.01);
+        $this->assertEqualsWithDelta(
+            40000,
+            $rows->sum(fn ($installment) => (float) $installment->amount),
+            0.01,
+        );
+    }
+
     public function test_marking_an_installment_paid_records_date_and_logs_activity(): void
     {
         $actor = $this->actor(['financing.manage']);

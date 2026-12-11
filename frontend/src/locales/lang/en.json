@@ -851,6 +851,7 @@
             "financing": {
                 "installmentsCountLabel": "Number of installments",
                 "installmentsCountHint": "Calculated from the financed amount and installment amount. You can still change it.",
+                "unpaidScheduleNotice": "Saving these changes will regenerate the {{n}} unpaid installment(s). Installments already paid stay unchanged.",
                 "lenderPlaceholder": "Bank or lender",
                 "notesPlaceholder": "Optional notes about this financing",
                 "leaveBlank": "Leave blank to finance",

@@ -1085,6 +1085,12 @@ const CarStatistics = ({ carId, range }: CarStatisticsProps) => {
                 <CarFinancingDialog
                     carId={carId}
                     financing={data.financing}
+                    pendingInstallmentsCount={
+                        installments.filter(
+                            (installment) =>
+                                installment.status !== 'paid',
+                        ).length
+                    }
                     isOpen={financingOpen}
                     onClose={() => setFinancingOpen(false)}
                     onSaved={load}

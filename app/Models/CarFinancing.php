@@ -71,17 +71,65 @@ class CarFinancing extends Model
      */
     public function generateInstallments(): void
     {
+        $this->installments()->createMany($this->makeInstallmentRows());
+    }
+
+    /**
+     * Rebuild the schedule after the terms change. Paid rows are committed
+     * money, so they are kept untouched; pending rows are replaced and the
+     * outstanding balance is spread over the numbers still free.
+     */
+    public function rebuildInstallments(): void
+    {
+        $paid = $this->installments()
+            ->where('status', InstallmentStatus::Paid)
+            ->get();
+
+        $this->installments()
+            ->where('status', '!=', InstallmentStatus::Paid)
+            ->delete();
+
+        $paidNumbers = $paid
+            ->pluck('installment_number')
+            ->map(fn ($number): int => (int) $number)
+            ->all();
+
+        $this->installments()->createMany($this->makeInstallmentRows(
+            $paidNumbers,
+            round((float) $paid->sum('amount'), 2),
+        ));
+    }
+
+    /**
+     * @param  array<int, int>  $skipNumbers
+     * @return array<int, array<string, mixed>>
+     */
+    private function makeInstallmentRows(
+        array $skipNumbers = [],
+        float $alreadyPaid = 0.0,
+    ): array {
         $count = max(1, (int) $this->installments_count);
         $installment = round((float) $this->installment_amount, 2);
         $financed = round((float) $this->financed_amount, 2);
         $firstDue = $this->first_due_date->copy();
 
+        $numbers = array_values(array_filter(
+            range(1, $count),
+            fn (int $number): bool => ! in_array($number, $skipNumbers, true),
+        ));
+
+        if ($numbers === []) {
+            return [];
+        }
+
+        $outstanding = round($financed - $alreadyPaid, 2);
+        $lastNumber = $numbers[array_key_last($numbers)];
         $rows = [];
         $allocated = 0.0;
 
-        for ($number = 1; $number <= $count; $number++) {
-            $amount = $number === $count
-                ? round($financed - $allocated, 2)
+        foreach ($numbers as $number) {
+            $amount = $number === $lastNumber
+                ? round($outstanding - $allocated, 2)
                 : $installment;
 
             // Guard a mis-entered schedule (financed < count × amount): keep
@@ -101,6 +149,6 @@ class CarFinancing extends Model
             ];
         }
 
-        $this->installments()->createMany($rows);
+        return $rows;
     }
 }
