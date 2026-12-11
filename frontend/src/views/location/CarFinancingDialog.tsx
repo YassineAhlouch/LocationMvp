@@ -126,6 +126,23 @@ const buildPayload = (
     }
 }
 
+/**
+ * Number of payments needed to cover the financed amount. Amounts are entered
+ * in cents, so a ratio within one cent of a whole number is treated as exact
+ * (e.g. 10 000 / 3 333.33 should be 3 payments, not 4).
+ */
+const calculateInstallmentCount = (
+    financed: number,
+    installmentAmount: number,
+): number => {
+    const raw = financed / installmentAmount
+    const nearest = Math.round(raw)
+    const remainder = Math.abs(financed - nearest * installmentAmount)
+
+    // The tiny tolerance absorbs floating-point noise around the cent.
+    return remainder <= 0.01 + 1e-6 ? Math.max(1, nearest) : Math.ceil(raw)
+}
+
 const CarFinancingDialog = ({
     carId,
     financing,
@@ -141,6 +158,8 @@ const CarFinancingDialog = ({
         control,
         watch,
         reset,
+        getValues,
+        setValue,
         formState: { errors },
     } = useForm<CarFinancingFormValues>({
         resolver: zodResolver(
@@ -160,6 +179,43 @@ const CarFinancingDialog = ({
     const purchasePrice = Number(watch('purchase_price') || 0)
     const downPayment = Number(watch('down_payment') || 0)
     const derivedFinanced = Math.max(0, purchasePrice - downPayment)
+
+    /**
+     * Keep the installment count in sync with the amounts, but only when a
+     * source field changes so a manual override of the count is preserved.
+     */
+    const autoCalcInstallments = (
+        overrides: Partial<CarFinancingFormValues>,
+    ) => {
+        const values = { ...getValues(), ...overrides }
+        const financedRaw = values.financed_amount?.trim()
+        const financed = financedRaw
+            ? Number(financedRaw)
+            : Math.max(
+                  0,
+                  Number(values.purchase_price || 0) -
+                      Number(values.down_payment || 0),
+              )
+        const installmentAmount = Number(values.installment_amount || 0)
+
+        if (
+            !Number.isFinite(financed) ||
+            !Number.isFinite(installmentAmount) ||
+            financed <= 0 ||
+            installmentAmount <= 0
+        ) {
+            return
+        }
+
+        setValue(
+            'installments_count',
+            String(calculateInstallmentCount(financed, installmentAmount)),
+            {
+                shouldDirty: true,
+                shouldValidate: true,
+            },
+        )
+    }
 
     const onSubmit = handleSubmit(async (values) => {
         setSubmitting(true)
@@ -233,7 +289,17 @@ const CarFinancingDialog = ({
                         name="purchase_price"
                         control={control}
                         render={({ field }) => (
-                            <Input type="number" step="0.01" {...field} />
+                            <Input
+                                type="number"
+                                step="0.01"
+                                {...field}
+                                onChange={(e) => {
+                                    field.onChange(e)
+                                    autoCalcInstallments({
+                                        purchase_price: e.target.value,
+                                    })
+                                }}
+                            />
                         )}
                     />
                 </FormItem>
@@ -246,7 +312,17 @@ const CarFinancingDialog = ({
                         name="down_payment"
                         control={control}
                         render={({ field }) => (
-                            <Input type="number" step="0.01" {...field} />
+                            <Input
+                                type="number"
+                                step="0.01"
+                                {...field}
+                                onChange={(e) => {
+                                    field.onChange(e)
+                                    autoCalcInstallments({
+                                        down_payment: e.target.value,
+                                    })
+                                }}
+                            />
                         )}
                     />
                 </FormItem>
@@ -264,6 +340,12 @@ const CarFinancingDialog = ({
                                 step="0.01"
                                 placeholder={String(derivedFinanced)}
                                 {...field}
+                                onChange={(e) => {
+                                    field.onChange(e)
+                                    autoCalcInstallments({
+                                        financed_amount: e.target.value,
+                                    })
+                                }}
                             />
                         )}
                     />
@@ -281,7 +363,17 @@ const CarFinancingDialog = ({
                         name="installment_amount"
                         control={control}
                         render={({ field }) => (
-                            <Input type="number" step="0.01" {...field} />
+                            <Input
+                                type="number"
+                                step="0.01"
+                                {...field}
+                                onChange={(e) => {
+                                    field.onChange(e)
+                                    autoCalcInstallments({
+                                        installment_amount: e.target.value,
+                                    })
+                                }}
+                            />
                         )}
                     />
                 </FormItem>
@@ -300,6 +392,12 @@ const CarFinancingDialog = ({
                             <Input type="number" step="1" {...field} />
                         )}
                     />
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        {t(
+                            'cars.overview.financing.installmentsCountHint',
+                            'Calculated from the financed amount and installment amount. You can still change it.',
+                        )}
+                    </p>
                 </FormItem>
                 <FormItem
                     label={t('activity.field.first_due_date', 'First due date')}

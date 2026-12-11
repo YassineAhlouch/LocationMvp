@@ -823,6 +823,7 @@
             },
             "financing": {
                 "installmentsCountLabel": "عدد الأقساط",
+                "installmentsCountHint": "يُحسب من المبلغ الممول ومبلغ القسط. يمكنك تغييره.",
                 "lenderPlaceholder": "البنك أو الممول",
                 "notesPlaceholder": "ملاحظات اختيارية عن هذا التمويل",
                 "leaveBlank": "اتركه فارغًا لتمويل",
